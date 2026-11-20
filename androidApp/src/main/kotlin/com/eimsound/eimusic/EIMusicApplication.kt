@@ -7,30 +7,16 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import com.eimsound.eimusic.di.androidPlatformModule
 import org.koin.android.ext.koin.androidContext
-import org.koin.dsl.module
 
 class EIMusicApplication : Application() {
-    companion object {
-        lateinit var instance: EIMusicApplication
-            private set
-        const val FOREGROUND_SERVICE_CHANNEL_ID = "eimusic_foreground"
-        const val NEW_MESSAGE_CHANNEL_ID = "eimusic_new_message"
-    }
-
     override fun onCreate() {
-        super<Application>.onCreate()
-        instance = this
+        super.onCreate()
+        AndroidAppContext.application = this
         AppStateProvider.start()
-        initKoin() {
+        initKoin(androidPlatformModule()) {
             androidContext(this@EIMusicApplication)
-            modules(module {
-                single<EIMusicMediaController> {
-                    EIMusicMediaController().apply {
-                        connect()
-                    }
-                }
-            })
         }
 
         // 创建前台服务通知通道
@@ -42,7 +28,7 @@ class EIMusicApplication : Application() {
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                FOREGROUND_SERVICE_CHANNEL_ID,
+                AndroidAppContext.FOREGROUND_SERVICE_CHANNEL_ID,
                 "播放控制",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
@@ -62,7 +48,7 @@ class EIMusicApplication : Application() {
 
     private fun createMessageNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channelId = NEW_MESSAGE_CHANNEL_ID
+            val channelId = AndroidAppContext.NEW_MESSAGE_CHANNEL_ID
             val name = "新消息提醒"
             val importance = NotificationManager.IMPORTANCE_DEFAULT
 

@@ -1,11 +1,11 @@
 package com.eimsound.eimusic
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
+import com.eimsound.eimusic.di.desktopPlatformModule
 import com.eimsound.eimusic.window.WindowFrame
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.app_name
@@ -14,11 +14,10 @@ import org.jetbrains.compose.resources.stringResource
 import java.awt.Dimension
 import kotlin.system.exitProcess
 
-val LocalWindowScope = staticCompositionLocalOf<FrameWindowScope?> { null }
 
 fun main() {
     FileKit.init(appId = "EIMusic")
-    initKoin()
+    initKoin(desktopPlatformModule())
 
     application {
         val state = rememberWindowState(
