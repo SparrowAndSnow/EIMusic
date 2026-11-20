@@ -74,7 +74,7 @@ import eimusic.composeapp.generated.resources.together_message_hint
 import eimusic.composeapp.generated.resources.together_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 import kotlin.time.Instant
 
 @Composable

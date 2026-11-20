@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil3.compose.rememberAsyncImagePainter
 import com.eimsound.eimusic.theme.LocalPalette
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.graphic_eq_24px
@@ -58,8 +57,8 @@ fun TrackImage(
                 )
             }
         }else{
-            Image(
-                painter = rememberAsyncImagePainter(image),
+            AppImage(
+                url = image,
                 contentDescription = image,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop

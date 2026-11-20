@@ -30,7 +30,7 @@ import eimusic.composeapp.generated.resources.welcome_no_music_yet
 import eimusic.composeapp.generated.resources.welcome_sync_failed
 import eimusic.composeapp.generated.resources.welcome_trending_now
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
 fun WelcomeView() {

@@ -61,7 +61,7 @@ import eimusic.composeapp.generated.resources.skip_previous_fill_24px
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 

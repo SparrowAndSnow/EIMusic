@@ -60,6 +60,7 @@ import com.eimsound.eimusic.resolver.track.NeteaseUriResolver
 import com.eimsound.eimusic.resolver.track.TrackUriResolver
 import com.eimsound.eimusic.route.SearchResultRoute
 import com.eimsound.eimusic.route.routes
+import com.eimsound.eimusic.util.appMainDispatcher
 import com.eimsound.eimusic.util.ProxyUtils
 import com.eimsound.eimusic.factory.ShareLinkResolverFactory
 import com.eimsound.eimusic.factory.TrackRepositoryFactory
@@ -99,10 +100,10 @@ import com.eimsound.eimusic.views.MyView
 import com.eimsound.eimusic.views.SearchResultView
 import com.eimsound.eimusic.views.SettingView
 import com.eimsound.eimusic.views.WelcomeView
-import org.koin.compose.koinInject
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinInject
+import com.eimsound.eimusic.di.koinViewModel
 import org.koin.core.context.startKoin
-import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
@@ -213,38 +214,34 @@ fun AppEnvironment(content: @Composable () -> Unit) {
     }
 }
 
-val systemModule = module {
-    single<IStorage>(createdAtStart = true) { Storage() }
-
-    // Avoid constructing SQLDelight on wasm: its platform has no configured driver.
-    // Browser repositories intentionally live for the page session; other targets
-    // retain their existing SQLDelight repositories and schema behavior.
-    if (getPlatform().type == PlatformType.WASM) {
-        single<PlaylistRepository> { InMemoryRepositories.playlist }
-        single<LibraryRepository> { InMemoryRepositories.library }
-        single<SessionRepository> { InMemoryRepositories.session }
-    } else {
-        single(createdAtStart = true) { createEIMusicDatabase() }
-        single { DbPlaylistRepository(get()) }
-        single { DbLibraryRepository(get()) }
-        single { DbSessionRepository(get()) }
-        single<PlaylistRepository> { get<DbPlaylistRepository>() }
-        single<LibraryRepository> { get<DbLibraryRepository>() }
-        single<SessionRepository> { get<DbSessionRepository>() }
-    }
-
+/**
+ * 跨平台服务。平台实现由各入口的 platformModule 注入。
+ */
+val commonModule = module {
     single<AppConfig> { get<IStorage>().get(AppConfig()) }
-
-    single<IMediaPlayerController>(createdAtStart = true) { MediaPlayerController(get()) }
 
     single<AuthStore> { AuthStore(lazy { get() }, get()) }
 
-    single<TogetherSyncManager> { TogetherSyncManager(get(), get(), Dispatchers.Main.immediate) }
-    single { TogetherStore(get(), get(), get(), dispatcher = Dispatchers.Main.immediate) }
+    single<TogetherSyncManager> { TogetherSyncManager(get(), get(), appMainDispatcher) }
+    single { TogetherStore(get(), get(), get(), dispatcher = appMainDispatcher) }
+}
 
-    single<NotificationService> {
-        NotificationService(get<SettingViewModel>().notificationState)
-    }
+/** SQLDelight 数据库与仓储；Wasm 改用 [inMemoryModule]。 */
+val databaseModule = module {
+    single(createdAtStart = true) { createEIMusicDatabase() }
+    single { DbPlaylistRepository(get()) }
+    single { DbLibraryRepository(get()) }
+    single { DbSessionRepository(get()) }
+    single<PlaylistRepository> { get<DbPlaylistRepository>() }
+    single<LibraryRepository> { get<DbLibraryRepository>() }
+    single<SessionRepository> { get<DbSessionRepository>() }
+}
+
+/** 浏览器会话内的内存仓储。 */
+val inMemoryModule = module {
+    single<PlaylistRepository> { InMemoryRepositories.playlist }
+    single<LibraryRepository> { InMemoryRepositories.library }
+    single<SessionRepository> { InMemoryRepositories.session }
 }
 
 fun networkModule() = module {
@@ -258,8 +255,6 @@ fun networkModule() = module {
     single<TogetherWebSocketClient> { TogetherWebSocketClient(get<AppConfig>().server.ws, get(), get()) }
 
     single<UpdateApi> { GitHubUpdateApi(get()) }
-
-    single<UpdateService> { UpdateService(get()) }
 }
 
 val externalApiModule = module {
@@ -288,26 +283,36 @@ val viewModelModule = module {
     single(createdAtStart = true) { SettingViewModel(get()) }
     single(createdAtStart = true) { DefaultLayoutViewModel(get()) }
     single(createdAtStart = true) { PlayingListViewModel(get(), get()) }
-    single { PlaybackStore(get(), get(), get(), get(), get(), Dispatchers.Main.immediate) }
+    single { PlaybackStore(get(), get(), get(), get(), get(), appMainDispatcher) }
     single(createdAtStart = true) { PlayerViewModel(get(), get(), get()) }
     single { ConfigViewModel(get()) }
-    viewModel { AuthViewModel(get()) }
-    viewModel { ChannelViewModel(get(), get()) }
+    single { AuthViewModel(get()) }
+    single { ChannelViewModel(get(), get()) }
     single { SearchStore(get(), get()) }
-    viewModel { SearchResultViewModel(get()) }
+    single { SearchResultViewModel(get()) }
     single { PlaylistStore(get(), get(), get(), get()) }
-    viewModel { MyViewModel(get()) }
-    viewModel { TrackListViewModel(get(), get()) }
-    viewModel { WelcomeViewModel(get()) }
+    single { MyViewModel(get()) }
+    single { TrackListViewModel(get(), get()) }
+    single { WelcomeViewModel(get()) }
     single { LocalStore(get(), ::loadTrackFiles) }
-    viewModel { LocalViewModel(get()) }
-    viewModel { UpdateViewModel(get(), AppVersion.VERSION_NAME, getPlatform().type) }
+    single { LocalViewModel(get()) }
+    single { UpdateViewModel(get(), AppVersion.VERSION_NAME, getPlatform().type) }
 }
 
-fun initKoin(appDeclaration: KoinAppDeclaration = {}) =
+fun initKoin(
+    platformModule: Module,
+    appDeclaration: KoinAppDeclaration = {},
+) =
     startKoin {
         appDeclaration()
-        modules(systemModule, viewModelModule, networkModule(), externalApiModule, repositoryModule)
+        modules(
+            commonModule,
+            platformModule,
+            viewModelModule,
+            networkModule(),
+            externalApiModule,
+            repositoryModule,
+        )
     }.also { koinApp ->
         val koin = koinApp.koin
         // Register actual resolver / repository instances in the shared factories.

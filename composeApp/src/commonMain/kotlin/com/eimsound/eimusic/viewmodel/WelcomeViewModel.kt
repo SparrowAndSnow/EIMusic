@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.Result
 import com.eimsound.eimusic.factory.TrackRepositoryFactory
@@ -20,7 +18,7 @@ data class WelcomeUiState(
 
 class WelcomeViewModel(
     private val trackRepositoryFactory: TrackRepositoryFactory
-) : ViewModel() {
+) : AppViewModel() {
 
     private val _state = MutableStateFlow(WelcomeUiState())
     val state: StateFlow<WelcomeUiState> = _state.asStateFlow()

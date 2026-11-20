@@ -2,7 +2,7 @@ package com.eimsound.eimusic.util
 
 import android.content.Intent
 import androidx.core.net.toUri
-import com.eimsound.eimusic.EIMusicApplication
+import com.eimsound.eimusic.AndroidAppContext
 import com.eimsound.eimusic.PlatformType
 import com.eimsound.eimusic.network.UpdateApi
 import com.eimsound.eimusic.network.models.NetworkResult
@@ -20,7 +20,7 @@ actual class UpdateService actual constructor(private val updateApi: UpdateApi) 
         val url = updateInfo.downloadUrl ?: return false
         if (!url.startsWith("https://") && !url.startsWith("http://")) return false
         return try {
-            EIMusicApplication.instance.startActivity(
+            AndroidAppContext.application.startActivity(
                 Intent(Intent.ACTION_VIEW, url.toUri()).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }

@@ -9,7 +9,7 @@ import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.library_local_subtitle
 import eimusic.composeapp.generated.resources.route_local
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
 fun LocalView() {

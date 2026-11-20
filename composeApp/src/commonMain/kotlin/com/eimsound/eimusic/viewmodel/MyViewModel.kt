@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.playlist.PlaylistStore
@@ -23,7 +21,7 @@ data class MyState(
 /** composeApp 的薄壳：歌单逻辑在 shared PlaylistStore。 */
 class MyViewModel(
     private val store: PlaylistStore,
-) : ViewModel() {
+) : AppViewModel() {
     private val _state = MutableStateFlow(MyState())
     val state: StateFlow<MyState> = _state.asStateFlow()
 

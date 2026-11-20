@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.storage.IStorage
@@ -20,7 +18,7 @@ data class ConfigState(
     val sources: Map<TrackSource, List<String>> = emptyMap()
 )
 
-class ConfigViewModel(private val storage: IStorage) : ViewModel() {
+class ConfigViewModel(private val storage: IStorage) : AppViewModel() {
     private val _configState = MutableStateFlow(
         storage.get(AppConfig()).let {
             ConfigState(

@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.rememberAsyncImagePainter
+import com.eimsound.eimusic.components.AppImage
 import com.eimsound.eimusic.components.ColumnList
 import com.eimsound.eimusic.components.LoadingStateView
 import com.eimsound.eimusic.components.MessageStateView
@@ -171,8 +171,8 @@ private fun PlaylistCollectionItem(
                     modifier = Modifier.size(24.dp)
                 )
             } else {
-                Image(
-                    painter = rememberAsyncImagePainter(model = image),
+                AppImage(
+                    url = image,
                     contentDescription = name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

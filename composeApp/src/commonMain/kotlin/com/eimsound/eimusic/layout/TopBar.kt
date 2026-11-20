@@ -33,7 +33,7 @@ import com.eimsound.eimusic.theme.LocalRadii
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.search_24px
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.koinInject
+import com.eimsound.eimusic.di.koinInject
 
 @Composable
 fun TopBar(onSearch: (String) -> Unit) {

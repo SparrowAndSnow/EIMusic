@@ -1,8 +1,6 @@
 package com.eimsound.eimusic.viewmodel
 
 import androidx.compose.ui.platform.Clipboard
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.PlayingListEvent
 import com.eimsound.eimusic.music.AddTrackStrategy
@@ -19,7 +17,7 @@ import kotlinx.coroutines.launch
 class TrackListViewModel(
     val controller: IMediaPlayerController,
     private val playbackStore: PlaybackStore,
-) : ViewModel() {
+) : AppViewModel() {
     val state = controller.state
 
     fun play(tracks: List<Track>, track: Track) {

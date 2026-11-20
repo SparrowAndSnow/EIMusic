@@ -42,7 +42,7 @@ import com.eimsound.eimusic.views.components.setting.SettingNotification
 import com.eimsound.eimusic.views.components.setting.SettingProxy
 import com.eimsound.eimusic.views.components.setting.SettingTheme
 import com.eimsound.eimusic.views.components.setting.SettingUpdate
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
 fun SettingView(showLoginDialog: Boolean) {

@@ -3,11 +3,11 @@ package com.eimsound.eimusic.util
 import android.content.Context
 import android.provider.MediaStore
 import androidx.core.net.toUri
-import com.eimsound.eimusic.EIMusicApplication
+import com.eimsound.eimusic.AndroidAppContext
 import com.eimsound.eimusic.music.Track
 
 actual suspend fun loadTrackFiles(dirs: Set<String>): List<Track> {
-    return queryAllAudio(EIMusicApplication.instance)
+    return queryAllAudio(AndroidAppContext.application)
 }
 
 fun queryAllAudio(context: Context): List<Track> {

@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.local.LocalStore
 import com.eimsound.eimusic.music.Track
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,7 +9,7 @@ import kotlinx.coroutines.flow.stateIn
 
 class LocalViewModel(
     private val store: LocalStore,
-) : ViewModel() {
+) : AppViewModel() {
     val tracks: StateFlow<List<Track>> = store.state
         .map { it.tracks }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())

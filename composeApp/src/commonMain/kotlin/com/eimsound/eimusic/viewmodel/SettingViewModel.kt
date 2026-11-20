@@ -1,13 +1,11 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
-import com.eimsound.eimusic.util.openDirectoryPicker
 import io.github.vinceglb.filekit.PlatformFile
+import com.eimsound.eimusic.util.openDirectoryPicker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,7 +37,7 @@ data class NotificationState(
     val enabledNotificationSound: Boolean = true
 )
 
-class SettingViewModel(private val storage: IStorage) : ViewModel() {
+class SettingViewModel(private val storage: IStorage) : AppViewModel() {
     private val _themeState = MutableStateFlow(
         ThemeState(
             darkMode = storage.get(Settings::darkMode, false),

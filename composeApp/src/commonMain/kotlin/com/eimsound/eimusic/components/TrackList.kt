@@ -23,7 +23,7 @@ import com.eimsound.eimusic.util.rememberAutoHideHeaderState
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.TrackListViewModel
 import com.eimsound.eimusic.views.components.my.LocalPlaylistPickerDialog
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 import kotlin.reflect.KProperty1
 
 @Composable

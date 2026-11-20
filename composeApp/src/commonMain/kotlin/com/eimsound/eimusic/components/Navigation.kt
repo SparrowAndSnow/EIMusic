@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,7 +54,7 @@ import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.chevron_left_24px
 import eimusic.composeapp.generated.resources.chevron_right_24px
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.koinInject
+import com.eimsound.eimusic.di.koinInject
 
 private val RailExpandedWidth = 236.dp
 private val RailCollapsedWidth = 90.dp
@@ -64,11 +63,16 @@ private val RailIconSlotWidth = 24.dp
 private val RailShape = RoundedCornerShape(16.dp)
 private val RailItemShape = RoundedCornerShape(16.dp)
 
+enum class NavigationLayoutType {
+    NavigationBar,
+    NavigationRail,
+}
+
 @Composable
 fun Navigation(
     modifier: Modifier = Modifier,
     backStack: MutableList<Route>,
-    navigationLayoutType: NavigationSuiteType,
+    navigationLayoutType: NavigationLayoutType,
     isDrawerExpanded: Boolean = true,
     onToggleDrawer: () -> Unit = {},
     content: @Composable () -> Unit = {}
@@ -85,7 +89,7 @@ fun Navigation(
         }
     }
 
-    if (navigationLayoutType == NavigationSuiteType.NavigationBar) {
+    if (navigationLayoutType == NavigationLayoutType.NavigationBar) {
         Column(modifier = modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().weight(1f)) { content() }
             CompactBottomNavigation(
@@ -412,4 +416,4 @@ private fun CompactBottomNavigation(
 }
 
 @Composable
-expect fun navigationLayoutType(): NavigationSuiteType
+expect fun navigationLayoutType(): NavigationLayoutType

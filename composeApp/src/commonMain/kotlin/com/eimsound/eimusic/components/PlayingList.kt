@@ -24,7 +24,7 @@ import eimusic.composeapp.generated.resources.delete_24px
 import eimusic.composeapp.generated.resources.my_location_fill_24px
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
 fun PlayingList() {

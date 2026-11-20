@@ -1,6 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlaybackEvent
@@ -13,7 +12,7 @@ import com.eimsound.eimusic.storage.IStorage
 class PlayingListViewModel(
     private val storage: IStorage,
     private val controller: IMediaPlayerController
-) : ViewModel() {
+) : AppViewModel() {
     val state = controller.state
 //    fun sendTrackListChanged(tracks: List<Track>, track: Track?, source: EventSource = EventSource.User) {
 //        if (tracks.isEmpty()) return

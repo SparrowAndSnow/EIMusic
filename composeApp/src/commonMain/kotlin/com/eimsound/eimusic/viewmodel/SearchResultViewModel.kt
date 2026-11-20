@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.search.SearchStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +16,7 @@ data class SearchResultState(
 
 class SearchResultViewModel(
     private val store: SearchStore,
-) : ViewModel() {
+) : AppViewModel() {
     private val _state = MutableStateFlow(SearchResultState())
     val state: StateFlow<SearchResultState> = _state.asStateFlow()
 

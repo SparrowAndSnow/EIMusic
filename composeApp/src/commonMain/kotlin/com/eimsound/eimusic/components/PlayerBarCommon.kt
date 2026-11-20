@@ -37,7 +37,7 @@ import eimusic.composeapp.generated.resources.queue_music_24px
 import eimusic.composeapp.generated.resources.skip_next_fill_24px
 import eimusic.composeapp.generated.resources.skip_previous_fill_24px
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
 fun CommonPlayerBar(

@@ -47,7 +47,7 @@ import eimusic.composeapp.generated.resources.my_title
 import eimusic.composeapp.generated.resources.ok
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
+import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
 fun MyView() {

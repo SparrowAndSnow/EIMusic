@@ -235,12 +235,6 @@ fun Volume(
                 activeTrackColor = palette.accent,
                 inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
             ),
-            track = { sliderState ->
-                SliderDefaults.Track(
-                    sliderState = sliderState,
-                    modifier = Modifier.height(4.dp)
-                )
-            }
         )
     }
 }

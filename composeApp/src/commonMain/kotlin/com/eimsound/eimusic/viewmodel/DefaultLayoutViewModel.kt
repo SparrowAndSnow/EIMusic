@@ -1,6 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
 import com.eimsound.eimusic.layout.SidebarComponent
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.Settings
@@ -12,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class DefaultLayoutViewModel(
     private val storage: IStorage
-) : ViewModel() {
+) : AppViewModel() {
     private val _sideBarState = MutableStateFlow(SideBarState())
     val sideBarState: StateFlow<SideBarState> = _sideBarState.asStateFlow()
 

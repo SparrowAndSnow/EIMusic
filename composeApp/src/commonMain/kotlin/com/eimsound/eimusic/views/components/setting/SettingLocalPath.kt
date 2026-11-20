@@ -15,13 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.eimsound.eimusic.viewmodel.LocalPathsState
 import com.eimsound.eimusic.views.SettingSection
+import io.github.vinceglb.filekit.PlatformFile
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.add_24px
 import eimusic.composeapp.generated.resources.setting_add_local_path
 import eimusic.composeapp.generated.resources.setting_local
 import eimusic.composeapp.generated.resources.setting_local_paths
 import eimusic.composeapp.generated.resources.setting_tap_to_remove
-import io.github.vinceglb.filekit.PlatformFile
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 

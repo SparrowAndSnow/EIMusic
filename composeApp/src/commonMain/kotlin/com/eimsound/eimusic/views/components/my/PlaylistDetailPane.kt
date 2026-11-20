@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.rememberAsyncImagePainter
+import com.eimsound.eimusic.components.AppImage
 import com.eimsound.eimusic.components.LoadingStateView
 import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.components.TrackList
@@ -205,8 +205,8 @@ private fun PlaylistHeader(
             contentAlignment = Alignment.Center
         ) {
             if (hasImage) {
-                Image(
-                    painter = rememberAsyncImagePainter(mediaList.image),
+                AppImage(
+                    url = mediaList.image,
                     contentDescription = mediaList.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
