@@ -27,8 +27,8 @@ scripts/*
 # C interop 构建产物（miniaudio / anyascii 静态库）
 terminalApp/src/nativeInterop/cinterop/*.o
 terminalApp/src/nativeInterop/cinterop/*.a
-nativeAudio/src/nativeInterop/cinterop/*.o
-nativeAudio/src/nativeInterop/cinterop/*.a
+nativePlatform/src/nativeInterop/cinterop/*.o
+nativePlatform/src/nativeInterop/cinterop/*.a
 
 # 服务端 SQLite 数据库
 /server/eimusic.db

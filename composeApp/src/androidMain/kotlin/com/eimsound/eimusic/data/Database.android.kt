@@ -4,7 +4,7 @@ import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.eimsound.eimusic.AndroidAppContext
 import com.eimsound.eimusic.db.EIMusicDatabase
 
-actual fun createEIMusicDatabase(): EIMusicDatabase {
+fun createEIMusicDatabase(): EIMusicDatabase {
     val driver = AndroidSqliteDriver(
         schema = EIMusicDatabase.Schema,
         context = AndroidAppContext.application,

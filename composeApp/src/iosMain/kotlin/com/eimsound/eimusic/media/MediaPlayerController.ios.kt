@@ -41,15 +41,15 @@ import platform.Foundation.NSURL
 
 /** AVPlayer-backed iOS implementation; state remains the source of truth for queue operations. */
 @OptIn(ExperimentalForeignApi::class)
-actual class MediaPlayerController actual constructor(
+class IosMediaPlayerController(
     private val trackUriResolverFactory: TrackUriResolverFactory,
 ) : IMediaPlayerController {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val player = AVPlayer()
     private val _state = MutableStateFlow(PlayerState())
-    actual override val state: StateFlow<PlayerState> = _state.asStateFlow()
+    override val state: StateFlow<PlayerState> = _state.asStateFlow()
     private val _event = MutableSharedFlow<PlaybackEvent>(extraBufferCapacity = 16)
-    actual override val event: SharedFlow<PlaybackEvent> = _event.asSharedFlow()
+    override val event: SharedFlow<PlaybackEvent> = _event.asSharedFlow()
     private var resolveJob: Job? = null
     private var playGeneration = 0L
     private var endObserver: Any? = null
@@ -82,7 +82,7 @@ actual class MediaPlayerController actual constructor(
         }
     }
 
-    actual override fun queue(medias: List<Track>, prepareOver: () -> Unit) {
+    override fun queue(medias: List<Track>, prepareOver: () -> Unit) {
         ++playGeneration
         resolveJob?.cancel()
         _state.update { it.copy(queue = medias, current = null, index = 0, position = 0, duration = 0, isLoading = false, playState = PlayState.STOPPED) }
@@ -91,7 +91,7 @@ actual class MediaPlayerController actual constructor(
         prepareOver()
     }
 
-    actual override fun play(media: Track, origin: PlaybackOrigin) {
+    override fun play(media: Track, origin: PlaybackOrigin) {
         val playOrigin = origin
         val trackChanged = _state.value.current?.id != media.id
         val generation = ++playGeneration
@@ -112,7 +112,7 @@ actual class MediaPlayerController actual constructor(
         }
     }
 
-    actual override fun next(isAudioCompleted: Boolean, origin: PlaybackOrigin) {
+    override fun next(isAudioCompleted: Boolean, origin: PlaybackOrigin) {
         if (_state.value.playMode is PlayMode.RepeatOne) {
             seek(0, {}, origin)
             return
@@ -122,7 +122,7 @@ actual class MediaPlayerController actual constructor(
         target?.let { play(it, origin) }
     }
 
-    actual override fun previous(origin: PlaybackOrigin) {
+    override fun previous(origin: PlaybackOrigin) {
         if (_state.value.playMode is PlayMode.RepeatOne) {
             seek(0, {}, origin)
             return
@@ -132,7 +132,7 @@ actual class MediaPlayerController actual constructor(
         target?.let { play(it, origin) }
     }
 
-    actual override fun playState(state: PlayState, origin: PlaybackOrigin) {
+    override fun playState(state: PlayState, origin: PlaybackOrigin) {
         val changed = _state.value.playState != state
         when (state) {
             PlayState.PLAYING -> {
@@ -150,18 +150,18 @@ actual class MediaPlayerController actual constructor(
         if (changed) _event.tryEmit(PlaybackEvent.PlayStateChanged(state == PlayState.PLAYING, Duration(_state.value.position), origin.toEventSource()))
     }
 
-    actual override fun playMode(mode: PlayMode, origin: PlaybackOrigin) {
+    override fun playMode(mode: PlayMode, origin: PlaybackOrigin) {
         if (_state.value.playMode != mode) _event.tryEmit(PlaybackEvent.PlayModeChanged(mode, origin.toEventSource()))
         _state.update { it.copy(playMode = mode) }
     }
 
-    actual override fun volume(volume: Float, isMuted: Boolean) {
+    override fun volume(volume: Float, isMuted: Boolean) {
         val normalized = volume.coerceIn(0f, 1f)
         player.volume = if (isMuted) 0f else normalized
         _state.update { it.copy(volume = normalized, isMute = isMuted) }
     }
 
-    actual override fun seek(millis: Long, seekOver: () -> Unit, origin: PlaybackOrigin) {
+    override fun seek(millis: Long, seekOver: () -> Unit, origin: PlaybackOrigin) {
         val target = millis.coerceAtLeast(0)
         val changed = _state.value.position != target
         _state.update { it.copy(position = target) }
@@ -171,7 +171,7 @@ actual class MediaPlayerController actual constructor(
         if (changed) _event.tryEmit(PlaybackEvent.Seek(Duration(target), seekOver, origin.toEventSource()))
     }
 
-    actual override fun release() {
+    override fun release() {
         ++playGeneration
         resolveJob?.cancel()
         endObserver?.let { NSNotificationCenter.defaultCenter.removeObserver(it) }
@@ -200,15 +200,15 @@ actual class MediaPlayerController actual constructor(
         }
     }
 
-    actual override fun nextTrack(): Track? {
+    override fun nextTrack(): Track? {
         return _state.value.nextTrackCandidate()
     }
 
-    actual override fun previousTrack(): Track? {
+    override fun previousTrack(): Track? {
         return _state.value.previousTrackCandidate()
     }
 
-    actual override fun sync(syncState: SyncState) {
+    override fun sync(syncState: SyncState) {
         syncState.trackList?.let { tracks -> updateQueue(tracks) }
         syncState.playMode?.let { playMode(it, PlaybackOrigin.RemoteSync) }
         val track = syncState.track
@@ -237,15 +237,15 @@ actual class MediaPlayerController actual constructor(
         }
     }
 
-    actual override fun addTrack(media: Track, index: Int) {
+    override fun addTrack(media: Track, index: Int) {
         _state.update { it.withTrackAdded(media, index) }
     }
 
-    actual override fun updateQueue(tracks: List<Track>) {
+    override fun updateQueue(tracks: List<Track>) {
         _state.update { state -> state.copy(queue = tracks, index = tracks.indexOfFirst { it.id == state.current?.id }.coerceAtLeast(0)) }
     }
 
-    actual override fun moveTrack(from: Int, to: Int) {
+    override fun moveTrack(from: Int, to: Int) {
         _state.update { state ->
             if (from !in state.queue.indices || to !in state.queue.indices || from == to) state
             else {
@@ -255,7 +255,7 @@ actual class MediaPlayerController actual constructor(
         }
     }
 
-    actual override fun removeTrack(index: Int) {
+    override fun removeTrack(index: Int) {
         _state.update { it.withTrackRemoved(index) }
     }
 

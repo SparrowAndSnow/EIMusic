@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.sound.sampled.AudioSystem
 
-actual class NotificationService actual constructor(
+class DesktopNotificationService(
     private val state: StateFlow<NotificationState>,
-) {
+) : NotificationService {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var cachedSoundBytes: ByteArray? = null
 
@@ -33,7 +33,7 @@ actual class NotificationService actual constructor(
         }
     }
 
-    actual suspend fun playSound() {
+    override suspend fun playSound() {
         if (state.value.enabledNotification) {
             val bytes = loadSoundResource()
             if (bytes != null) {
@@ -65,7 +65,7 @@ actual class NotificationService actual constructor(
 
     }
 
-    actual suspend fun notify(title: String, content: String) {
+    override suspend fun notify(title: String, content: String) {
         if (state.value.enabledNotification && state.value.enabledNotificationSound) {
             val bytes = loadSoundResource()
             if (bytes != null) {

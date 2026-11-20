@@ -12,7 +12,8 @@ import com.eimsound.eimusic.db.DbSessionRepository
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
 import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.db.createEIMusicDatabase
+import com.eimsound.eimusic.db.createNativeEIMusicDatabase
+import com.eimsound.eimusic.nativeConfigDir
 import com.eimsound.eimusic.factory.ShareLinkResolverFactory
 import com.eimsound.eimusic.factory.TrackRepositoryFactory
 import com.eimsound.eimusic.factory.TrackUriResolverFactory
@@ -65,7 +66,7 @@ fun systemModule() = module {
         )
     }
     single<IStorage> { NativeStorage() }
-    single(createdAtStart = true) { createEIMusicDatabase() }
+    single(createdAtStart = true) { createNativeEIMusicDatabase(nativeConfigDir(), TuiLogger::log) }
     single { DbPlaylistRepository(get()) }
     single { DbLibraryRepository(get()) }
     single { DbSessionRepository(get()) }

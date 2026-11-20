@@ -1,16 +1,19 @@
 package com.eimsound.eimusic.views
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import com.eimsound.eimusic.components.LoadingStateView
 import com.eimsound.eimusic.viewmodel.SearchResultViewModel
 import com.eimsound.eimusic.views.components.LibraryPane
-import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
 fun SearchResultView(query: String) {
-    val searchResultViewModel = koinViewModel<SearchResultViewModel>()
+    val searchResultViewModel = rememberSearchResultViewModel()
+    DisposableEffect(searchResultViewModel) {
+        onDispose { disposeSearchResultViewModel(searchResultViewModel) }
+    }
     val state = searchResultViewModel.state.collectAsState()
     LaunchedEffect(query){
         searchResultViewModel.search(query)

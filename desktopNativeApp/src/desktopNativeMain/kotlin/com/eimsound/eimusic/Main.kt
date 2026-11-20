@@ -9,9 +9,11 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.eimsound.eimusic.di.desktopNativePlatformModule
 import com.eimsound.eimusic.util.DesktopNativeUiDispatcher
+import com.eimsound.eimusic.util.installAppMainDispatcher
 import io.github.vinceglb.filekit.FileKit
 
 fun main() {
+    installAppMainDispatcher(DesktopNativeUiDispatcher)
     FileKit.init(appId = "EIMusic")
     initKoin(desktopNativePlatformModule())
 

@@ -15,9 +15,9 @@ import com.eimsound.eimusic.composeapp.R
 import com.eimsound.eimusic.viewmodel.NotificationState
 import kotlinx.coroutines.flow.StateFlow
 
-actual class NotificationService actual constructor(
+class AndroidNotificationService(
     private val state: StateFlow<NotificationState>,
-) {
+) : NotificationService {
     private fun playNotificationSound() {
         !AppStateProvider.isAppInForeground || return
 
@@ -67,13 +67,13 @@ actual class NotificationService actual constructor(
         }
     }
 
-    actual suspend fun notify(title: String, content: String) {
+    override suspend fun notify(title: String, content: String) {
         state.value.enabledNotification || return
         !AppStateProvider.isAppInForeground || return
         backgroundNotify(title, content, state.value.enabledNotificationSound)
     }
 
-    actual suspend fun playSound() {
+    override suspend fun playSound() {
         playNotificationSound()
     }
 }

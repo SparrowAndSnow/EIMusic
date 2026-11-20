@@ -9,7 +9,7 @@
 | Android | ✅ | `:androidApp:assembleDebug` 通过；CI 构建 debug APK，Release 使用签名 release APK |
 | iOS | 🚧 | Kotlin 模拟器目标编译通过，Xcode 链接和运行待验证 |
 | Desktop (JVM) | ✅ | `:desktopApp:run`，不发布 Desktop 发行包 |
-| Desktop Native | 🚧 | Linux x64 编译、链接与启动已验证；音频通过共享 `nativeAudio` 接入 miniaudio |
+| Desktop Native | 🚧 | Linux x64 编译、链接与启动已验证；音频通过共享 `nativePlatform` 接入 miniaudio |
 | Web（wasmJs） | 🚧 | Kotlin 编译通过，浏览器运行待验证 |
 | Terminal Linux | ✅ | Release 二进制已构建；Debug 链接已加入 CI |
 | Terminal Windows | ✅ | Release workflow 曾成功构建；MSYS2 shell 下 Debug/Release 链接路径待新 workflow 实际运行验证 |
@@ -21,9 +21,10 @@
 ## 模块
 
 - `composeApp` — Compose Multiplatform 共享 UI 库（页面、VM、资源、UI actual）
+- `composeUi` — 无业务依赖的公共 Compose 布局模块；当前承载播放器栏与曲目列表布局，平台入口由 `composeApp` 组合业务状态和交互
 - `desktopApp` — JVM 桌面应用入口与 Compose Desktop 打包
-- `desktopNativeApp` — Compose Native 桌面应用入口；界面与 Native actual 位于 `composeApp`
-- `nativeAudio` — GUI/TUI 共用的 Kotlin/Native miniaudio 封装（cinterop、设备、流、释放）
+- `desktopNativeApp` — Compose Native 桌面应用入口、Native-only DI、数据库与文件存储、配置路径和 SDL UI dispatcher；共享页面仍由 `composeApp` 提供
+- `nativePlatform` — GUI/TUI 共用的 Kotlin/Native 音频、原生存储、SQLite 工厂和平台配置目录实现
 - `androidApp` — Android 应用入口
 - `wasmApp` — wasmJs 浏览器应用入口
 - `iosAppShared` — iOS framework 入口（导出 `ComposeApp` framework）
@@ -33,8 +34,8 @@
 - `server` — Ktor 服务端（认证、房间同步、网易云接口代理）
 - `terminalApp` — 基于 Mosaic 的终端（TUI）客户端
 
-依赖注入：`composeApp/commonMain` 提供跨平台 `commonModule`；Android、JVM、iOS、Wasm、Desktop Native 各入口提供 `platformModule`，统一通过 `initKoin(platformModule)` 注入播放器、存储、数据库和仓储。
-- Desktop Native 的 `appMainDispatcher` 通过 `ComposeWindow.runOnUiThread` 接入 SDL UI 线程；`PlaybackStore`/`PlaybackEventBridge` 使用 `Dispatchers.Default`，避免磁盘/网络阻塞 UI。
+依赖注入：`composeApp/commonMain` 提供跨平台 `commonModule` 与接收平台数据库工厂的 SQLDelight 仓储模块；Desktop Native 的 platform module、数据库、文件存储和配置路径由 `desktopNativeApp` 提供，并通过 `initKoin(platformModule)` 注入。其他平台由各自入口创建当前数据库工厂和 `IStorage` 实现。
+- Desktop Native 入口在初始化 Koin 前把 SDL `ComposeWindow` dispatcher 注入 composeApp 的 `appMainDispatcher` actual；`PlaybackStore`/`PlaybackEventBridge` 使用 `Dispatchers.Default`，避免磁盘/网络阻塞 UI。
 
 ## 技术栈
 
@@ -50,8 +51,8 @@
 - JDK 25（`server` 使用 `jvmToolchain(25)`，CI 也使用 JDK 25；Gradle 可通过 foojay resolver 自动下载）
 - Android SDK platform 37（构建 Android 端时需要）
 - terminalApp 使用 JitPack 仓库中的 `com.github.SparrowAndSnow.mosaic:mosaic-runtime:0.19.1`，无需单独检出 Mosaic。
-- `nativeAudio` 按需下载 miniaudio 0.11.25 头文件并编译静态库；terminalApp 按需下载 AnyAscii 固定提交的 C 源码/头文件，以及 Windows 所需的 SQLite 3.54.1 amalgamation。下载文件通过 SHA-256 校验并缓存到 Gradle 用户目录。
-- 可先联网执行 `./gradlew :nativeAudio:prepareMiniaudioSources :terminalApp:prepareAnyasciiSources` 预热缓存。构建 Windows 可执行文件时，还可运行 `./gradlew :terminalApp:prepareSqliteSources`。缓存有效后可用 `--offline` 构建。
+- `nativePlatform` 按需下载 miniaudio 0.11.25 头文件，并负责 Windows SQLite 3.54.1 amalgamation；terminalApp 按需下载 AnyAscii 固定提交的 C 源码/头文件。下载文件通过 SHA-256 校验并缓存到 Gradle 用户目录。
+- 可先联网执行 `./gradlew :nativePlatform:prepareMiniaudioSources :terminalApp:prepareAnyasciiSources` 预热缓存。构建 Windows 可执行文件时，还可运行 `./gradlew :nativePlatform:prepareSqliteSources`。缓存有效后可用 `--offline` 构建。
 
 - Release 的 Android 签名依赖仓库 Secrets：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`；未配置时 release workflow 会直接失败。
   - `ANDROID_KEYSTORE_BASE64` 可用 `base64 -w0 release.keystore` 生成；keystore 生成后请离线备份，不要提交到仓库。
@@ -128,7 +129,7 @@ Web 开发中：
 
 ## 测试
 
-- `./gradlew :nativeAudio:linuxX64Test`：本地 WAV 播放、暂停/恢复/seek smoke test。
+- `./gradlew :nativePlatform:linuxX64Test`：本地 WAV 播放、暂停/恢复/seek smoke test。
 - 设置 `EIMUSIC_TEST_STREAM_URL=http://127.0.0.1:8765/01%20LATIN%20VIBES.flac` 可额外测试网络流（需本地 HTTP 服务）。
 
 ## CI / Release
@@ -142,7 +143,7 @@ Web 开发中：
 - Web（wasmJs）的设置、歌单、历史和播放会话暂存内存，刷新页面会清空。
 - 已发布 [v0.1.0 测试 Release](https://github.com/SparrowAndSnow/EIMusic/releases/tag/v0.1.0)；客户端版本检查可直接读取 GitHub Releases。
 - terminal Release 资产名为 `eimusic-linux-x64.kexe`、`eimusic-windows-x64.exe` 和 `eimusic-macos-arm64.kexe`；更新器优先按平台精确匹配新名称，并兼容旧版 `eimusic.kexe` / `eimusic.exe`，缺少对应资产时回退到 Release 页面。
-- server 没有测试；`nativeAudio` 有 Linux x64 音频 smoke test；composeApp/terminalApp 缺少平台级测试（shared 已有 JVM 测试）。
+- server 没有测试；`nativePlatform` 有 Linux x64 音频 smoke test；composeApp/terminalApp 缺少平台级测试（shared 已有 JVM 测试）。
 - terminalApp 更新检查只显示下载地址，不自动替换二进制。
 
 ## License

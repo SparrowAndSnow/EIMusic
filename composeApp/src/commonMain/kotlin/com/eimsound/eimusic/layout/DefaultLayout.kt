@@ -76,7 +76,8 @@ fun DefaultLayout(
                 },
                 entryProvider = entryProvider {
                     builder()
-                }
+                },
+                entryDecorators = rememberNavEntryDecorators()
             )
         }
     }

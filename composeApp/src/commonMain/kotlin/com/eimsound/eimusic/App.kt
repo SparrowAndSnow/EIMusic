@@ -13,12 +13,11 @@ import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.ui.Modifier
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
 import com.eimsound.eimusic.auth.AuthStore
-import com.eimsound.eimusic.data.Storage
 import com.eimsound.eimusic.data.InMemoryRepositories
-import com.eimsound.eimusic.data.createEIMusicDatabase
 import com.eimsound.eimusic.db.DbLibraryRepository
 import com.eimsound.eimusic.db.DbPlaylistRepository
 import com.eimsound.eimusic.db.DbSessionRepository
+import com.eimsound.eimusic.db.EIMusicDatabase
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
 import com.eimsound.eimusic.db.SessionRepository
@@ -28,7 +27,6 @@ import com.eimsound.eimusic.layout.DefaultLayout
 import com.eimsound.eimusic.layout.SideBar
 import com.eimsound.eimusic.layout.SidebarComponent
 import com.eimsound.eimusic.layout.TopBar
-import com.eimsound.eimusic.media.MediaPlayerController
 import com.eimsound.eimusic.media.NotificationService
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.config.AppConfig
@@ -88,7 +86,6 @@ import com.eimsound.eimusic.viewmodel.LocalViewModel
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.PlayerViewModel
 import com.eimsound.eimusic.viewmodel.PlayingListViewModel
-import com.eimsound.eimusic.viewmodel.SearchResultViewModel
 import com.eimsound.eimusic.viewmodel.SettingViewModel
 import com.eimsound.eimusic.viewmodel.TrackListViewModel
 import com.eimsound.eimusic.viewmodel.UpdateViewModel
@@ -227,8 +224,8 @@ val commonModule = module {
 }
 
 /** SQLDelight 数据库与仓储；Wasm 改用 [inMemoryModule]。 */
-val databaseModule = module {
-    single(createdAtStart = true) { createEIMusicDatabase() }
+fun databaseModule(createDatabase: () -> EIMusicDatabase) = module {
+    single(createdAtStart = true) { createDatabase() }
     single { DbPlaylistRepository(get()) }
     single { DbLibraryRepository(get()) }
     single { DbSessionRepository(get()) }
@@ -290,7 +287,6 @@ val viewModelModule = module {
     single { AuthViewModel(get()) }
     single { ChannelViewModel(get(), get()) }
     single { SearchStore(get(), get()) }
-    single { SearchResultViewModel(get()) }
     single { PlaylistStore(get(), get(), get(), get()) }
     single { MyViewModel(get()) }
     single { TrackListViewModel(get(), get()) }

@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 import org.w3c.dom.HTMLAudioElement
 
 /** Browser audio element player. Resolved stream URLs can be refreshed by the resolver. */
-actual class MediaPlayerController actual constructor(
+class WasmMediaPlayerController(
     private val trackUriResolverFactory: TrackUriResolverFactory,
 ) : IMediaPlayerController {
     private var audio: HTMLAudioElement? = null
@@ -47,8 +47,8 @@ actual class MediaPlayerController actual constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val mutableState = MutableStateFlow(PlayerState())
     private val mutableEvent = MutableSharedFlow<PlaybackEvent>(extraBufferCapacity = 16)
-    actual override val state: StateFlow<PlayerState> = mutableState.asStateFlow()
-    actual override val event: SharedFlow<PlaybackEvent> = mutableEvent.asSharedFlow()
+    override val state: StateFlow<PlayerState> = mutableState.asStateFlow()
+    override val event: SharedFlow<PlaybackEvent> = mutableEvent.asSharedFlow()
 
     private fun element(): HTMLAudioElement = audio ?:
         (document.createElement("audio") as HTMLAudioElement).also { el ->
@@ -97,13 +97,13 @@ actual class MediaPlayerController actual constructor(
             }
         }
 
-    actual override fun queue(medias: List<Track>, prepareOver: () -> Unit) {
+    override fun queue(medias: List<Track>, prepareOver: () -> Unit) {
         val currentId = mutableState.value.current?.id
         mutableState.value = mutableState.value.copy(queue = medias, index = medias.indexOfFirst { it.id == currentId }.coerceAtLeast(0))
         prepareOver()
     }
 
-    actual override fun play(media: Track, origin: PlaybackOrigin) {
+    override fun play(media: Track, origin: PlaybackOrigin) {
         playResolved(media, origin, isAudioCompleted = false)
     }
 
@@ -174,17 +174,17 @@ actual class MediaPlayerController actual constructor(
         }
     }
 
-    actual override fun next(isAudioCompleted: Boolean, origin: PlaybackOrigin) {
+    override fun next(isAudioCompleted: Boolean, origin: PlaybackOrigin) {
         val current = mutableState.value
         current.nextTrackCandidate()?.let { playResolved(it, origin, isAudioCompleted) }
             ?: run { playState(PlayState.STOPPED, origin) }
     }
 
-    actual override fun previous(origin: PlaybackOrigin) {
+    override fun previous(origin: PlaybackOrigin) {
         mutableState.value.previousTrackCandidate()?.let { play(it, origin) }
     }
 
-    actual override fun playState(state: PlayState, origin: PlaybackOrigin) {
+    override fun playState(state: PlayState, origin: PlaybackOrigin) {
         val current = mutableState.value
         if (current.playState == state) return
         val el = element()
@@ -222,19 +222,19 @@ actual class MediaPlayerController actual constructor(
         mutableEvent.tryEmit(PlaybackEvent.PlayStateChanged(state == PlayState.PLAYING, Duration(mutableState.value.position), origin.toEventSource()))
     }
 
-    actual override fun playMode(mode: PlayMode, origin: PlaybackOrigin) {
+    override fun playMode(mode: PlayMode, origin: PlaybackOrigin) {
         if (mutableState.value.playMode == mode) return
         mutableState.value = mutableState.value.copy(playMode = mode)
         mutableEvent.tryEmit(PlaybackEvent.PlayModeChanged(mode, origin.toEventSource()))
     }
 
-    actual override fun volume(volume: Float, isMuted: Boolean) {
+    override fun volume(volume: Float, isMuted: Boolean) {
         val normalized = volume.coerceIn(0f, 1f)
         element().let { it.volume = normalized.toDouble(); it.muted = isMuted }
         mutableState.value = mutableState.value.copy(volume = normalized, isMute = isMuted)
     }
 
-    actual override fun seek(millis: Long, seekOver: () -> Unit, origin: PlaybackOrigin) {
+    override fun seek(millis: Long, seekOver: () -> Unit, origin: PlaybackOrigin) {
         val position = millis.coerceAtLeast(0)
         if (mutableState.value.position == position) {
             seekOver()
@@ -252,7 +252,7 @@ actual class MediaPlayerController actual constructor(
         seekOver()
     }
 
-    actual override fun release() {
+    override fun release() {
         invalidatePendingPlayback()
         scope.cancel()
         audio?.pause()
@@ -261,10 +261,10 @@ actual class MediaPlayerController actual constructor(
         mutableState.value = PlayerState()
     }
 
-    actual override fun nextTrack(): Track? = mutableState.value.nextTrackCandidate()
-    actual override fun previousTrack(): Track? = mutableState.value.previousTrackCandidate()
+    override fun nextTrack(): Track? = mutableState.value.nextTrackCandidate()
+    override fun previousTrack(): Track? = mutableState.value.previousTrackCandidate()
 
-    actual override fun sync(syncState: SyncState) {
+    override fun sync(syncState: SyncState) {
         syncState.trackList?.let { queue(it) {} }
         syncState.playMode?.let { playMode(it, PlaybackOrigin.RemoteSync) }
         syncState.track?.let { play(it, PlaybackOrigin.RemoteSync) }
@@ -272,17 +272,17 @@ actual class MediaPlayerController actual constructor(
         syncState.playState?.let { playState(it, PlaybackOrigin.RemoteSync) }
     }
 
-    actual override fun addTrack(media: Track, index: Int) { mutableState.value = mutableState.value.withTrackAdded(media, index) }
-    actual override fun updateQueue(tracks: List<Track>) {
+    override fun addTrack(media: Track, index: Int) { mutableState.value = mutableState.value.withTrackAdded(media, index) }
+    override fun updateQueue(tracks: List<Track>) {
         mutableState.value = mutableState.value.copy(queue = tracks, index = tracks.indexOfFirst { it.id == mutableState.value.current?.id }.coerceAtLeast(0))
     }
-    actual override fun moveTrack(from: Int, to: Int) {
+    override fun moveTrack(from: Int, to: Int) {
         val queue = mutableState.value.queue.toMutableList()
         if (from !in queue.indices || to !in queue.indices) return
         queue.add(to, queue.removeAt(from))
         updateQueue(queue)
     }
-    actual override fun removeTrack(index: Int) { mutableState.value = mutableState.value.withTrackRemoved(index) }
+    override fun removeTrack(index: Int) { mutableState.value = mutableState.value.withTrackRemoved(index) }
     override fun restore(queue: List<Track>, currentId: TrackId?) {
         val current = queue.firstOrNull { it.id == currentId }
         mutableState.value = mutableState.value.copy(queue = queue, current = current, index = queue.indexOf(current).coerceAtLeast(0), playState = PlayState.PAUSED)

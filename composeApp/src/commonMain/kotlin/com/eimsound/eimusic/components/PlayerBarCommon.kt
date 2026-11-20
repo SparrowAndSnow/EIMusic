@@ -15,7 +15,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -38,6 +37,7 @@ import eimusic.composeapp.generated.resources.skip_next_fill_24px
 import eimusic.composeapp.generated.resources.skip_previous_fill_24px
 import org.jetbrains.compose.resources.painterResource
 import com.eimsound.eimusic.di.koinViewModel
+import com.eimsound.eimusic.composeui.PlayerBarLayout
 
 @Composable
 fun CommonPlayerBar(
@@ -52,20 +52,11 @@ fun CommonPlayerBar(
     val state by playerViewModel.state.collectAsState()
     val sideBarState by defaultLayoutViewModel.sideBarState.collectAsState()
 
-    Surface(
+    PlayerBarLayout(
         modifier = Modifier.fillMaxWidth(),
         shape = radii.medium,
         color = palette.surfaceGlass,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
             TrackImage(
                 modifier = Modifier.size(56.dp),
                 image = state.current?.album?.image,
@@ -132,7 +123,6 @@ fun CommonPlayerBar(
                     tint = if (sideBarState.showSideBar) palette.accent else palette.textSecondary
                 )
             }
-        }
     }
 
     if (state.isLoading) {

@@ -5,6 +5,7 @@ import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.factory.TrackRepositoryFactory
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,6 +14,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 data class SearchState(
@@ -43,16 +46,30 @@ class SearchStore(
         recordRecentSearch(query)
         _state.update { it.copy(isLoading = true, error = null) }
         scope.launch {
-            runCatching {
-                val repo = trackRepositoryFactory.get(TrackSource.NETEASE)
-                when (val result = repo.search(query)) {
-                    is Result.Success -> _state.update { it.copy(results = result.data, isLoading = false) }
-                    is Result.Error -> _state.update { it.copy(error = result.message, isLoading = false) }
-                }
-            }.onFailure { error ->
-                _state.update { it.copy(error = "Exception: ${error.message}", isLoading = false) }
+            when (val result = searchTracksFromRepository(query)) {
+                is Result.Success -> _state.update { it.copy(results = result.data, isLoading = false) }
+                is Result.Error -> _state.update { it.copy(error = result.message, isLoading = false) }
             }
         }
+    }
+
+    /** Search without storing page results in the shared state; only search history is shared. */
+    suspend fun searchTracks(query: String): Result<List<Track>> {
+        if (query.isBlank()) return Result.Success(emptyList())
+        recordRecentSearch(query)
+        return searchTracksFromRepository(query)
+    }
+
+    private suspend fun searchTracksFromRepository(query: String): Result<List<Track>> = try {
+        val repository = trackRepositoryFactory.get(TrackSource.NETEASE)
+        repository.search(query).also {
+            // Some repository implementations may absorb cancellation and return normally.
+            currentCoroutineContext().ensureActive()
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Throwable) {
+        Result.Error("Exception: ${error.message}")
     }
 
     fun reset() {

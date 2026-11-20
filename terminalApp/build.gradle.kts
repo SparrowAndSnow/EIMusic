@@ -138,26 +138,12 @@ buildConfig {
 }
 
 val cinteropDir = project.file("src/nativeInterop/cinterop")
-val nativeAudioCinteropDir = project(":nativeAudio").file("src/nativeInterop/cinterop")
+val nativePlatformLibDir = project(":nativePlatform").layout.buildDirectory.dir("native-libs")
 val nativeCacheRoot = gradle.gradleUserHomeDir.resolve("caches/eimusic-native")
-val sqliteCacheDir = nativeCacheRoot.resolve("sqlite/3.54.1")
 val anyasciiCacheDir = nativeCacheRoot.resolve("anyascii/389992a997665f77aced7e09839c9d1de0296d4f")
 
 /** Fetches a pinned source artifact, verifies it, and atomically publishes selected files to the Gradle cache. */
 
-val prepareSqliteSources = tasks.register("prepareSqliteSources", FetchNativeSource::class) {
-    archiveUrl.set("https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip")
-    archiveSha256.set("0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9")
-    archiveName.set("sqlite-amalgamation-3540100.zip")
-    filesInArchive.set(listOf("sqlite3.c", "sqlite3.h"))
-    directFiles.set(emptyMap())
-    outputSha256.set(mapOf(
-        "sqlite3.c" to "0c657666d819f261cc4007526ad57e1669de9949df7a8ea847aa284a2bf0ee52",
-        "sqlite3.h" to "d6c84557261893439b341d2e6c35187ae3ea24fbfd843ad94616f72d89242b8c"
-    ))
-    destination.set(sqliteCacheDir)
-    offline.set(gradle.startParameter.isOffline)
-}
 val prepareAnyasciiSources = tasks.register("prepareAnyasciiSources", FetchNativeSource::class) {
     directFiles.set(mapOf(
         "anyascii.c" to "https://raw.githubusercontent.com/anyascii/anyascii/389992a997665f77aced7e09839c9d1de0296d4f/impl/c/anyascii.c",
@@ -191,7 +177,7 @@ kotlin {
         }
 
         nativeMain.dependencies {
-            implementation(projects.nativeAudio)
+            implementation(projects.nativePlatform)
             implementation(libs.atomicfu)
             implementation(libs.ktor.client.curl)
             implementation(libs.sqldelight.native.driver)
@@ -210,7 +196,7 @@ kotlin {
                 baseName = "eimusic"
                 entryPoint = "com.eimsound.eimusic.main"
                 linkerOpts.add("-L${cinteropDir.absolutePath}")
-                linkerOpts.add("-L${nativeAudioCinteropDir.absolutePath}")
+                linkerOpts.add("-L${nativePlatformLibDir.get().dir("linuxX64").asFile.absolutePath}")
                 linkerOpts.add("-lminiaudio")
                 linkerOpts.add("-lanyascii")
                 linkerOpts.add("-lm")
@@ -238,7 +224,7 @@ kotlin {
                 baseName = "eimusic"
                 entryPoint = "com.eimsound.eimusic.main"
                 linkerOpts.add("-L${cinteropDir.absolutePath}")
-                linkerOpts.add("-L${nativeAudioCinteropDir.absolutePath}")
+                linkerOpts.add("-L${nativePlatformLibDir.get().dir("macosArm64").asFile.absolutePath}")
                 linkerOpts.add("-lminiaudio")
                 linkerOpts.add("-lanyascii")
                 linkerOpts.add("-lm")
@@ -261,10 +247,10 @@ kotlin {
                 baseName = "eimusic"
                 entryPoint = "com.eimsound.eimusic.main"
                 linkerOpts.add("-L${cinteropDir.absolutePath}")
-                linkerOpts.add("-L${nativeAudioCinteropDir.absolutePath}")
+                linkerOpts.add("-L${nativePlatformLibDir.get().dir("mingwX64").asFile.absolutePath}")
                 linkerOpts.add("-lminiaudio")
                 linkerOpts.add("-lanyascii")
-                // Windows 没有系统 libsqlite3，使用下方 compileSqliteMingwX64 构建的静态库
+                // Windows 没有系统 libsqlite3，使用 nativePlatform 提供的静态库
                 linkerOpts.add("-lsqlite3")
             }
         }
@@ -318,34 +304,18 @@ tasks.matching { it.name.startsWith("link") && it.name.contains("MingwX64") }.co
     dependsOn(compileAnyasciiMingwX64)
 }
 
-/** Compile the downloaded SQLite amalgamation into a static library for Windows. */
-val compileSqliteMingwX64 = tasks.register("compileSqliteMingwX64", Exec::class) {
-    val dir = project.file("src/nativeInterop/cinterop")
-    workingDir = dir
-    description = "Compiles sqlite3.c into libsqlite3.a (Windows)"
-    commandLine(
-        "cmd", "/c",
-        "x86_64-w64-mingw32-gcc -c -O2 -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_COLUMN_METADATA " +
-            "\"${sqliteCacheDir.resolve("sqlite3.c").absolutePath}\" -o sqlite3.o && " +
-            "ar rcs \"${dir.resolve("libsqlite3.a").absolutePath}\" sqlite3.o"
-    )
-    inputs.files(sqliteCacheDir.resolve("sqlite3.c"), sqliteCacheDir.resolve("sqlite3.h"))
-    outputs.files(dir.resolve("libsqlite3.a"), dir.resolve("sqlite3.o"))
-    dependsOn(prepareSqliteSources)
-}
-
 tasks.matching { it.name.startsWith("cinteropAnyascii") }.configureEach {
     dependsOn(prepareAnyasciiSources)
     inputs.files(anyasciiCacheDir.resolve("anyascii.h"), cinteropDir.resolve("anyascii_helper.h"))
 }
 
 tasks.matching { it.name.startsWith("link") && it.name.contains("LinuxX64") }.configureEach {
-    dependsOn(":nativeAudio:compileMiniaudioLinux")
+    dependsOn(":nativePlatform:compileMiniaudioLinux")
 }
 tasks.matching { it.name.startsWith("link") && it.name.contains("MacosArm64") }.configureEach {
-    dependsOn(":nativeAudio:compileMiniaudioMacosArm64")
+    dependsOn(":nativePlatform:compileMiniaudioMacosArm64")
 }
 tasks.matching { it.name.startsWith("link") && it.name.contains("MingwX64") }.configureEach {
-    dependsOn(":nativeAudio:compileMiniaudioMingwX64")
-    dependsOn(compileSqliteMingwX64)
+    dependsOn(":nativePlatform:compileMiniaudioMingwX64")
+    dependsOn(":nativePlatform:compileSqliteMingwX64")
 }

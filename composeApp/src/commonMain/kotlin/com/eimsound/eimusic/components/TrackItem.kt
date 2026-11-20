@@ -1,18 +1,10 @@
 package com.eimsound.eimusic.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -26,13 +18,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.music.AddTrackStrategy
 import com.eimsound.eimusic.music.Artist
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.theme.LocalPalette
+import com.eimsound.eimusic.composeui.TrackRowLayout
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.artists_divider
 import eimusic.composeapp.generated.resources.delete_24px
@@ -79,48 +71,27 @@ fun TrackItem(
     onShare: (() -> Unit)? = null
 ) {
     val palette = LocalPalette.current
-    val rowInteractionSource = remember { MutableInteractionSource() }
-    val rowIsHovered by rowInteractionSource.collectIsHoveredAsState()
     var menuExpanded by remember { mutableStateOf(false) }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .hoverable(rowInteractionSource)
-            .background(
-                color = if (rowIsHovered) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-                else MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                shape = RoundedCornerShape(12.dp)
+    TrackRowLayout(
+        modifier = modifier,
+        index = index,
+        isPlaying = isPlaying,
+        title = track.name.orEmpty(),
+        duration = track.duration?.toString().orEmpty(),
+        primaryColor = palette.textPrimary,
+        secondaryColor = palette.textSecondary,
+        accentColor = palette.accent,
+        onTitleClick = onTrackNameClick,
+        cover = {
+            TrackImage(
+                modifier = Modifier.size(56.dp),
+                image = track.album?.image,
+                isPlaying = isPlaying,
+                onPlayClick = onPlayClick
             )
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text(
-            text = index?.toString() ?: "",
-            color = if (isPlaying) palette.accent else palette.textSecondary,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.size(20.dp)
-        )
-
-        TrackImage(
-            modifier = Modifier
-                .size(56.dp),
-            image = track.album?.image,
-            isPlaying = isPlaying,
-            onPlayClick = onPlayClick
-        )
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = track.name.orEmpty(),
-                style = MaterialTheme.typography.titleSmall,
-                color = if (isPlaying) palette.accent else palette.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable(onClick = onTrackNameClick)
-            )
-
+        },
+        details = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 track.artists.orEmpty().forEachIndexed { artistIndex, artist ->
                     Text(
@@ -143,16 +114,9 @@ fun TrackItem(
                     }
                 }
             }
-        }
-
-        Text(
-            text = track.duration?.toString().orEmpty(),
-            style = MaterialTheme.typography.labelSmall,
-            color = palette.textSecondary,
-            modifier = Modifier.alpha(if (rowIsHovered || isPlaying) 1f else 0.72f)
-        )
-
-        Box {
+        },
+        actions = { rowIsHovered ->
+            Box {
             IconButton(onClick = { menuExpanded = true }) {
                 Icon(
                     painter = painterResource(Res.drawable.more_vert_24px),
@@ -245,6 +209,7 @@ fun TrackItem(
                     leadingIcon = { Icon(painterResource(Res.drawable.share_24px), contentDescription = null) }
                 )
             }
+            }
         }
-    }
+    )
 }

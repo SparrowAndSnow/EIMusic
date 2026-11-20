@@ -47,6 +47,7 @@ kotlin {
         val wasmJsMain by getting
 
         commonMain.dependencies {
+            implementation(projects.composeUi)
             implementation(projects.shared)
             implementation(libs.bundles.compose)
             implementation(libs.kotlinx.datetime)
@@ -81,6 +82,8 @@ kotlin {
             implementation(libs.navigation.event)
             implementation(libs.androidx.media3.session)
             implementation(libs.koin.android)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.androidx.lifecycle.viewmodel.navigation3)
             implementation(libs.androidx.lifecycle.process)
             implementation(libs.sqldelight.android.driver)
         }
@@ -99,13 +102,10 @@ kotlin {
         }
 
         desktopNativeMain.dependencies {
-            implementation(projects.nativeAudio)
             implementation(libs.desktop.native.ui)
             implementation(libs.desktop.native.foundation)
             implementation(libs.desktop.native.material3)
             implementation(libs.desktop.native.desktop)
-            implementation(libs.kotlinx.io)
-            implementation(libs.sqldelight.native.driver)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.curl)
         }

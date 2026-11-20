@@ -18,6 +18,7 @@ EIMusic 是基于 Kotlin Multiplatform 和 Compose Multiplatform 的开源音乐
 | `androidApp/` | Android 应用入口和 APK 构建 |
 | `iosApp/` | iOS 应用入口和 Xcode 工程 |
 | `terminalApp/` | 基于 Mosaic 的终端客户端 |
+| `nativePlatform/` | GUI/TUI 共用的 Kotlin/Native 音频、存储、SQLite 工厂和平台路径实现 |
 | `server/` | Ktor 服务端，包含认证、房间同步、网易云接口代理和管理端 |
 
 ## 构建与验收

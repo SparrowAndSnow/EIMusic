@@ -9,14 +9,14 @@ import com.eimsound.eimusic.network.models.NetworkResult
 import com.eimsound.eimusic.version.UpdateInfo
 import com.eimsound.eimusic.version.UpdateResponse
 
-actual class UpdateService actual constructor(private val updateApi: UpdateApi) {
-    actual suspend fun checkUpdate(
+class AndroidUpdateService(private val updateApi: UpdateApi) : UpdateService {
+    override suspend fun checkUpdate(
         currentVersion: String,
         platformType: PlatformType,
         os: String
     ): NetworkResult<UpdateResponse> = updateApi.checkUpdate(currentVersion, platformType, os)
 
-    actual suspend fun openDownload(updateInfo: UpdateInfo): Boolean {
+    override suspend fun openDownload(updateInfo: UpdateInfo): Boolean {
         val url = updateInfo.downloadUrl ?: return false
         if (!url.startsWith("https://") && !url.startsWith("http://")) return false
         return try {

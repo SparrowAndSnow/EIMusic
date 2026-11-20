@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.desktop.native.compose)
 }
 
-val nativeAudioCinteropDir = project(":nativeAudio").file("src/nativeInterop/cinterop")
+val nativePlatformLibDir = project(":nativePlatform").layout.buildDirectory.dir("native-libs")
 
 kotlin {
     desktopNative {
@@ -16,7 +16,7 @@ kotlin {
 
     linuxX64 {
         binaries.configureEach {
-            linkerOpts("-L${nativeAudioCinteropDir.absolutePath}")
+            linkerOpts("-L${nativePlatformLibDir.get().dir("linuxX64").asFile.absolutePath}")
             linkerOpts("-lminiaudio")
             linkerOpts("-lm")
             linkerOpts("-ldl")
@@ -27,7 +27,7 @@ kotlin {
 
     mingwX64 {
         binaries.configureEach {
-            linkerOpts("-L${nativeAudioCinteropDir.absolutePath}")
+            linkerOpts("-L${nativePlatformLibDir.get().dir("mingwX64").asFile.absolutePath}")
             linkerOpts("-lminiaudio")
             linkerOpts("-lsqlite3")
         }
@@ -35,7 +35,7 @@ kotlin {
 
     macosArm64 {
         binaries.configureEach {
-            linkerOpts("-L${nativeAudioCinteropDir.absolutePath}")
+            linkerOpts("-L${nativePlatformLibDir.get().dir("macosArm64").asFile.absolutePath}")
             linkerOpts("-lminiaudio")
             linkerOpts("-lm")
             linkerOpts("-lpthread")
@@ -45,21 +45,30 @@ kotlin {
 
     sourceSets {
         desktopNativeMain.dependencies {
-            implementation(projects.nativeAudio)
+            implementation(projects.nativePlatform)
+            implementation(projects.shared)
             implementation(projects.composeApp)
             implementation(libs.desktop.native.ui)
             implementation(libs.desktop.native.desktop)
             implementation(libs.koin.core)
+            implementation(libs.atomicfu)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.io)
+            implementation(libs.sqldelight.native.driver)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.curl)
+            implementation(libs.filekit.dialogs)
         }
     }
 }
 
 tasks.matching { it.name.startsWith("link") && it.name.contains("LinuxX64") }.configureEach {
-    dependsOn(":nativeAudio:compileMiniaudioLinux")
+    dependsOn(":nativePlatform:compileMiniaudioLinux")
 }
 tasks.matching { it.name.startsWith("link") && it.name.contains("MacosArm64") }.configureEach {
-    dependsOn(":nativeAudio:compileMiniaudioMacosArm64")
+    dependsOn(":nativePlatform:compileMiniaudioMacosArm64")
 }
 tasks.matching { it.name.startsWith("link") && it.name.contains("MingwX64") }.configureEach {
-    dependsOn(":nativeAudio:compileMiniaudioMingwX64")
+    dependsOn(":nativePlatform:compileMiniaudioMingwX64")
+    dependsOn(":nativePlatform:compileSqliteMingwX64")
 }

@@ -49,7 +49,7 @@ jobs:
             :server:buildFatJar \
             :composeApp:compileKotlinDesktop \
             :desktopApp:compileKotlin \
-            :nativeAudio:compileTestKotlinLinuxX64 \
+            :nativePlatform:compileTestKotlinLinuxX64 \
             --no-daemon --stacktrace
 
       - name: Build Android debug APK

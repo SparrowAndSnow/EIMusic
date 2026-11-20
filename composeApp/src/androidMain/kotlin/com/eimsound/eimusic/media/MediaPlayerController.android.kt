@@ -43,7 +43,7 @@ import org.koin.core.component.inject
 /**
  * Android 平台的媒体播放器控制器实现
  */
-actual class MediaPlayerController actual constructor(val trackUriResolverFactory: TrackUriResolverFactory) :
+class AndroidMediaPlayerController(val trackUriResolverFactory: TrackUriResolverFactory) :
     IMediaPlayerController,
     KoinComponent {
     private val eimMediaController: EIMusicMediaController by inject()
@@ -57,9 +57,9 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
     private var isReady = MutableStateFlow(false)
     private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private val _state = MutableStateFlow(PlayerState())
-    actual override val state: StateFlow<PlayerState> = _state.asStateFlow()
+    override val state: StateFlow<PlayerState> = _state.asStateFlow()
     private val _event = MutableSharedFlow<PlaybackEvent>(replay = 0)
-    actual override val event: SharedFlow<PlaybackEvent> = _event.asSharedFlow()
+    override val event: SharedFlow<PlaybackEvent> = _event.asSharedFlow()
 
     init {
         eimMediaController.isConnected.onEach {
@@ -191,17 +191,17 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
     }
 
 
-    actual override fun release() {
+    override fun release() {
         stopProgressUpdate()
     }
 
-    actual override fun seek(millis: Long, seekOver: () -> Unit, origin: PlaybackOrigin) {
+    override fun seek(millis: Long, seekOver: () -> Unit, origin: PlaybackOrigin) {
         if (!isSeeking.value) isSeeking.value = true
         pendingSeekCallback = seekOver
         mediaController?.seekTo(millis)
     }
 
-    actual override fun play(media: Track, origin: PlaybackOrigin) {
+    override fun play(media: Track, origin: PlaybackOrigin) {
         play(media, 0, origin)
     }
 
@@ -238,7 +238,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
 
     private fun getCurrentPlayList(): List<Track> = _state.value.currentList
 
-    actual override fun queue(medias: List<Track>, prepareOver: () -> Unit) {
+    override fun queue(medias: List<Track>, prepareOver: () -> Unit) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             progressUpdateHandler.post { queue(medias, prepareOver) }
             return
@@ -269,7 +269,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         }
     }
 
-    actual override fun playState(state: PlayState, origin: PlaybackOrigin) {
+    override fun playState(state: PlayState, origin: PlaybackOrigin) {
         currentOrigin = origin
         if (Looper.myLooper() != Looper.getMainLooper()) {
             progressUpdateHandler.post { playState(state, origin) }
@@ -290,14 +290,14 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         }
     }
 
-    actual override fun volume(volume: Float, isMuted: Boolean) {
+    override fun volume(volume: Float, isMuted: Boolean) {
         mediaController?.volume = if (isMuted) 0f else volume
         _state.update {
             it.copy(volume = volume, isMute = isMuted)
         }
     }
 
-    actual override fun sync(syncState: SyncState) {
+    override fun sync(syncState: SyncState) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             progressUpdateHandler.post { sync(syncState) }
             return
@@ -327,7 +327,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
     }
 
 
-    actual override fun playMode(mode: PlayMode, origin: PlaybackOrigin) {
+    override fun playMode(mode: PlayMode, origin: PlaybackOrigin) {
         when (mode) {
             is PlayMode.Shuffle -> {
                 shuffle(mode.seed, mode.indices)
@@ -377,7 +377,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         mediaController?.shuffleModeEnabled = true
     }
 
-    actual override fun next(isAudioCompleted: Boolean, origin: PlaybackOrigin) {
+    override fun next(isAudioCompleted: Boolean, origin: PlaybackOrigin) {
         currentOrigin = origin
         val target = nextTrack()
         if (target != null) {
@@ -388,7 +388,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         mediaController?.seekToNextMediaItem()
     }
 
-    actual override fun previous(origin: PlaybackOrigin) {
+    override fun previous(origin: PlaybackOrigin) {
         currentOrigin = origin
         val target = previousTrack()
         if (target != null) {
@@ -399,7 +399,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         mediaController?.seekToPreviousMediaItem()
     }
 
-    actual override fun nextTrack(): Track? {
+    override fun nextTrack(): Track? {
         val list = getCurrentPlayList()
         if (list.isEmpty()) return null
         val nextIndex = mediaController?.nextMediaItemIndex ?: 0
@@ -407,7 +407,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         return getTrackFromMediaItem(index)
     }
 
-    actual override fun previousTrack(): Track? {
+    override fun previousTrack(): Track? {
         val list = getCurrentPlayList()
         if (list.isEmpty()) return null
         val previousIndex = mediaController?.previousMediaItemIndex ?: 0
@@ -421,7 +421,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         return track ?: state.value.queue.getOrNull(index)
     }
 
-    actual override fun addTrack(media: Track, index: Int) {
+    override fun addTrack(media: Track, index: Int) {
         val mediaItem = media.parse()
         if (mediaItem != null) {
             val existingIndex = state.value.queue.indexOfFirst { track -> track.id == media.id }
@@ -444,7 +444,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         }
     }
 
-    actual override fun updateQueue(tracks: List<Track>) {
+    override fun updateQueue(tracks: List<Track>) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             progressUpdateHandler.post { updateQueue(tracks) }
             return
@@ -486,7 +486,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         }
     }
 
-    actual override fun moveTrack(from: Int, to: Int) {
+    override fun moveTrack(from: Int, to: Int) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             progressUpdateHandler.post { moveTrack(from, to) }
             return
@@ -505,7 +505,7 @@ actual class MediaPlayerController actual constructor(val trackUriResolverFactor
         }
     }
 
-    actual override fun removeTrack(index: Int) {
+    override fun removeTrack(index: Int) {
         _state.update {
             val updatedQueue = it.queue.filterIndexed { i, _ -> i != index }
             it.copy(
