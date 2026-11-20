@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlaybackEvent
@@ -26,7 +24,7 @@ class PlayerViewModel(
     private val store: PlaybackStore,
     private val syncManager: TogetherSyncManager,
     private val controller: IMediaPlayerController,
-) : ViewModel() {
+) : AppViewModel() {
 
     val state = store.state
     val event = controller.event
@@ -49,10 +47,27 @@ class PlayerViewModel(
     }
 
     private fun handlePlaybackEvent(event: PlaybackEvent) {
+        // 平台播放器在应用命令后也会发回同一个 EventBus 事件。
+        // 如果事件与当前状态一致，说明这是回显，不能再应用一次，否则会形成
+        // seek / playState / playMode 的反馈循环，表现为进度条和声音“抽搐”。
+        val current = controller.state.value
         when (event) {
-            is PlaybackEvent.PlayStateChanged -> handlePlayStateChanged(event)
-            is PlaybackEvent.PlayModeChanged -> onPlayModeChanged(event.playMode, event.source.toPlaybackOrigin())
-            is PlaybackEvent.Seek -> seek(event.position, event.seekOver, event.source.toPlaybackOrigin())
+            is PlaybackEvent.PlayStateChanged -> {
+                val eventPosition = event.position
+                val alreadyApplied = event.isPlaying == (current.playState == PlayState.PLAYING) &&
+                    (eventPosition == null || eventPosition.milliseconds == current.position)
+                if (!alreadyApplied) handlePlayStateChanged(event)
+            }
+            is PlaybackEvent.PlayModeChanged -> {
+                if (event.playMode != current.playMode) {
+                    onPlayModeChanged(event.playMode, event.source.toPlaybackOrigin())
+                }
+            }
+            is PlaybackEvent.Seek -> {
+                if (event.position.milliseconds != current.position) {
+                    seek(event.position, event.seekOver, event.source.toPlaybackOrigin())
+                }
+            }
             is PlaybackEvent.Next -> if (event.source == EventSource.User) {
                 controller.next(event.isAudioCompleted, event.source.toPlaybackOrigin())
             }
