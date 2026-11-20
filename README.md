@@ -34,6 +34,7 @@
 - `terminalApp` — 基于 Mosaic 的终端（TUI）客户端
 
 依赖注入：`composeApp/commonMain` 提供跨平台 `commonModule`；Android、JVM、iOS、Wasm、Desktop Native 各入口提供 `platformModule`，统一通过 `initKoin(platformModule)` 注入播放器、存储、数据库和仓储。
+- Desktop Native 的 `appMainDispatcher` 通过 `ComposeWindow.runOnUiThread` 接入 SDL UI 线程；`PlaybackStore`/`PlaybackEventBridge` 使用 `Dispatchers.Default`，避免磁盘/网络阻塞 UI。
 
 ## 技术栈
 

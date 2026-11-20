@@ -283,8 +283,8 @@ val repositoryModule = module {
 val viewModelModule = module {
     single(createdAtStart = true) { SettingViewModel(get()) }
     single(createdAtStart = true) { DefaultLayoutViewModel(get()) }
-    single { PlaybackStore(get(), get(), get(), get(), get(), appMainDispatcher) }
-    single(createdAtStart = true) { PlaybackEventBridge(get(), get(), appMainDispatcher) }
+    single { PlaybackStore(get(), get(), get(), get(), get(), Dispatchers.Default) }
+    single(createdAtStart = true) { PlaybackEventBridge(get(), get(), Dispatchers.Default) }
     single(createdAtStart = true) { PlayingListViewModel(get()) }
     single(createdAtStart = true) { PlayerViewModel(get()) }
     single { ConfigViewModel(get()) }
