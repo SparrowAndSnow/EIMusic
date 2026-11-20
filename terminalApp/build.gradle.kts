@@ -138,20 +138,13 @@ buildConfig {
 }
 
 val cinteropDir = project.file("src/nativeInterop/cinterop")
+val nativeAudioCinteropDir = project(":nativeAudio").file("src/nativeInterop/cinterop")
 val nativeCacheRoot = gradle.gradleUserHomeDir.resolve("caches/eimusic-native")
-val miniaudioCacheDir = nativeCacheRoot.resolve("miniaudio/0.11.25")
 val sqliteCacheDir = nativeCacheRoot.resolve("sqlite/3.54.1")
 val anyasciiCacheDir = nativeCacheRoot.resolve("anyascii/389992a997665f77aced7e09839c9d1de0296d4f")
 
 /** Fetches a pinned source artifact, verifies it, and atomically publishes selected files to the Gradle cache. */
 
-val prepareMiniaudioSources = tasks.register("prepareMiniaudioSources", FetchNativeSource::class) {
-    directFiles.set(mapOf("miniaudio.h" to "https://raw.githubusercontent.com/mackron/miniaudio/0.11.25/miniaudio.h"))
-    filesInArchive.set(emptyList())
-    outputSha256.set(mapOf("miniaudio.h" to "ac7af4de748b7e26b777f37e01cee313a308a7296a3eb080e2906b320cc55c89"))
-    destination.set(miniaudioCacheDir)
-    offline.set(gradle.startParameter.isOffline)
-}
 val prepareSqliteSources = tasks.register("prepareSqliteSources", FetchNativeSource::class) {
     archiveUrl.set("https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip")
     archiveSha256.set("0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9")
@@ -198,6 +191,7 @@ kotlin {
         }
 
         nativeMain.dependencies {
+            implementation(projects.nativeAudio)
             implementation(libs.atomicfu)
             implementation(libs.ktor.client.curl)
             implementation(libs.sqldelight.native.driver)
@@ -216,6 +210,7 @@ kotlin {
                 baseName = "eimusic"
                 entryPoint = "com.eimsound.eimusic.main"
                 linkerOpts.add("-L${cinteropDir.absolutePath}")
+                linkerOpts.add("-L${nativeAudioCinteropDir.absolutePath}")
                 linkerOpts.add("-lminiaudio")
                 linkerOpts.add("-lanyascii")
                 linkerOpts.add("-lm")
@@ -229,10 +224,6 @@ kotlin {
             }
         }
         compilations["main"].cinterops {
-            val miniaudio by creating {
-                definitionFile.set(cinteropDir.resolve("miniaudio.def"))
-                compilerOpts.add("-I${miniaudioCacheDir.absolutePath}")
-            }
             val anyascii by creating {
                 definitionFile.set(cinteropDir.resolve("anyascii.def"))
                 compilerOpts.addAll(listOf("-I${anyasciiCacheDir.absolutePath}", "-I${cinteropDir.absolutePath}"))
@@ -247,6 +238,7 @@ kotlin {
                 baseName = "eimusic"
                 entryPoint = "com.eimsound.eimusic.main"
                 linkerOpts.add("-L${cinteropDir.absolutePath}")
+                linkerOpts.add("-L${nativeAudioCinteropDir.absolutePath}")
                 linkerOpts.add("-lminiaudio")
                 linkerOpts.add("-lanyascii")
                 linkerOpts.add("-lm")
@@ -255,10 +247,6 @@ kotlin {
             }
         }
         compilations["main"].cinterops {
-            val miniaudio by creating {
-                definitionFile.set(cinteropDir.resolve("miniaudio.def"))
-                compilerOpts.add("-I${miniaudioCacheDir.absolutePath}")
-            }
             val anyascii by creating {
                 definitionFile.set(cinteropDir.resolve("anyascii.def"))
                 compilerOpts.addAll(listOf("-I${anyasciiCacheDir.absolutePath}", "-I${cinteropDir.absolutePath}"))
@@ -273,6 +261,7 @@ kotlin {
                 baseName = "eimusic"
                 entryPoint = "com.eimsound.eimusic.main"
                 linkerOpts.add("-L${cinteropDir.absolutePath}")
+                linkerOpts.add("-L${nativeAudioCinteropDir.absolutePath}")
                 linkerOpts.add("-lminiaudio")
                 linkerOpts.add("-lanyascii")
                 // Windows 没有系统 libsqlite3，使用下方 compileSqliteMingwX64 构建的静态库
@@ -280,10 +269,6 @@ kotlin {
             }
         }
         compilations["main"].cinterops {
-            val miniaudio by creating {
-                definitionFile.set(cinteropDir.resolve("miniaudio.def"))
-                compilerOpts.add("-I${miniaudioCacheDir.absolutePath}")
-            }
             val anyascii by creating {
                 definitionFile.set(cinteropDir.resolve("anyascii.def"))
                 compilerOpts.addAll(listOf("-I${anyasciiCacheDir.absolutePath}", "-I${cinteropDir.absolutePath}"))
@@ -333,33 +318,6 @@ tasks.matching { it.name.startsWith("link") && it.name.contains("MingwX64") }.co
     dependsOn(compileAnyasciiMingwX64)
 }
 
-/** Compile miniaudio C source into a static library for each target platform. */
-fun compileMiniaudioTask(name: String, platform: String, toolchain: String, cflags: String) =
-    tasks.register(name, Exec::class) {
-        val dir = project.file("src/nativeInterop/cinterop")
-        description = "Compiles miniaudio.c into libminiaudio.a ($platform)"
-        workingDir = dir
-        // Use cmd /c for Windows, sh -c for Unix-like systems
-        if (name.contains("Mingw")) {
-            commandLine("cmd", "/c",
-                "$toolchain -I\"${miniaudioCacheDir.absolutePath}\" -c -O2 $cflags miniaudio.c -o miniaudio.o && " +
-                "ar rcs libminiaudio.a miniaudio.o"
-            )
-        } else {
-            commandLine("sh", "-c",
-                "$toolchain -I\"${miniaudioCacheDir.absolutePath}\" -c -O2 $cflags miniaudio.c -o miniaudio.o && " +
-                "ar rcs libminiaudio.a miniaudio.o"
-            )
-        }
-        inputs.file(dir.resolve("miniaudio.c"))
-        inputs.file(miniaudioCacheDir.resolve("miniaudio.h"))
-        outputs.file(dir.resolve("libminiaudio.a"))
-    }
-
-val compileMiniaudioLinux = compileMiniaudioTask("compileMiniaudioLinux", "Linux", "gcc", "-fPIC")
-val compileMiniaudioMacosArm64 = compileMiniaudioTask("compileMiniaudioMacosArm64", "macOS", "clang", "")
-val compileMiniaudioMingwX64 = compileMiniaudioTask("compileMiniaudioMingwX64", "Windows", "x86_64-w64-mingw32-gcc", "")
-
 /** Compile the downloaded SQLite amalgamation into a static library for Windows. */
 val compileSqliteMingwX64 = tasks.register("compileSqliteMingwX64", Exec::class) {
     val dir = project.file("src/nativeInterop/cinterop")
@@ -376,27 +334,18 @@ val compileSqliteMingwX64 = tasks.register("compileSqliteMingwX64", Exec::class)
     dependsOn(prepareSqliteSources)
 }
 
-tasks.matching { it.name.startsWith("cinteropMiniaudio") }.configureEach {
-    dependsOn(prepareMiniaudioSources)
-    inputs.file(miniaudioCacheDir.resolve("miniaudio.h"))
-}
-
 tasks.matching { it.name.startsWith("cinteropAnyascii") }.configureEach {
     dependsOn(prepareAnyasciiSources)
     inputs.files(anyasciiCacheDir.resolve("anyascii.h"), cinteropDir.resolve("anyascii_helper.h"))
 }
 
 tasks.matching { it.name.startsWith("link") && it.name.contains("LinuxX64") }.configureEach {
-    dependsOn(compileMiniaudioLinux)
+    dependsOn(":nativeAudio:compileMiniaudioLinux")
 }
 tasks.matching { it.name.startsWith("link") && it.name.contains("MacosArm64") }.configureEach {
-    dependsOn(compileMiniaudioMacosArm64)
+    dependsOn(":nativeAudio:compileMiniaudioMacosArm64")
 }
 tasks.matching { it.name.startsWith("link") && it.name.contains("MingwX64") }.configureEach {
-    dependsOn(compileMiniaudioMingwX64)
+    dependsOn(":nativeAudio:compileMiniaudioMingwX64")
     dependsOn(compileSqliteMingwX64)
-}
-
-tasks.configureEach {
-    if (name.startsWith("compileMiniaudio")) dependsOn(prepareMiniaudioSources)
 }
