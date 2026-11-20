@@ -8,21 +8,20 @@ import com.eimsound.eimusic.music.AddTrackStrategy
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.PlayMode
 import com.eimsound.eimusic.music.Track
-import com.eimsound.eimusic.music.change
 import com.eimsound.eimusic.playback.IMediaPlayerController
 import com.eimsound.eimusic.playback.PlaybackOrigin
 import com.eimsound.eimusic.playback.PlaybackStore
-import com.eimsound.eimusic.playback.toPlaybackOrigin
 import com.eimsound.eimusic.together.PlayState
-import com.eimsound.eimusic.together.TogetherSyncManager
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
-/** composeApp 的薄壳：保留 EventBus 桥接 + AndroidX 生命周期。 */
+/**
+ * composeApp 的薄壳：本地播放/队列命令直接走 [PlaybackStore]，与 terminalApp 一致。
+ * EventBus 只用于接收 Remote/System 输入，以及把平台播放器产生的事件转给 Together。
+ */
 class PlayerViewModel(
     private val store: PlaybackStore,
-    private val syncManager: TogetherSyncManager,
     private val controller: IMediaPlayerController,
 ) : AppViewModel() {
 
@@ -32,70 +31,90 @@ class PlayerViewModel(
     init {
         viewModelScope.launch {
             EventBus.PlaybackEventBus.receive { event ->
-                if (event.source != EventSource.System) handlePlaybackEvent(event)
+                when (event.source) {
+                    EventSource.Remote -> handleRemotePlaybackEvent(event)
+                    EventSource.System -> handleSystemPlaybackEvent(event)
+                    else -> Unit
+                }
             }
         }
 
         viewModelScope.launch {
             EventBus.PlayingListEventBus.receive { event ->
                 // 本地 UI 已直接调用 PlaybackStore；这里只应用远端同步事件。
-                if (event.source == EventSource.Remote) handlePlayingListEvent(event)
+                if (event.source == EventSource.Remote) handleRemotePlayingListEvent(event)
             }
         }
 
-        event.onEach { EventBus.PlaybackEventBus.send(it) }.launchIn(viewModelScope)
+        // 平台播放器产生的事件需要通知 Together；Remote 事件本来就来自 EventBus，避免回显。
+        controller.event.onEach { event ->
+            if (event.source != EventSource.Remote) EventBus.PlaybackEventBus.send(event)
+        }.launchIn(viewModelScope)
     }
 
-    private fun handlePlaybackEvent(event: PlaybackEvent) {
-        // 平台播放器在应用命令后也会发回同一个 EventBus 事件。
-        // 如果事件与当前状态一致，说明这是回显，不能再应用一次，否则会形成
-        // seek / playState / playMode 的反馈循环，表现为进度条和声音“抽搐”。
+    private fun handleRemotePlaybackEvent(event: PlaybackEvent) {
         val current = controller.state.value
         when (event) {
             is PlaybackEvent.PlayStateChanged -> {
                 val eventPosition = event.position
                 val alreadyApplied = event.isPlaying == (current.playState == PlayState.PLAYING) &&
                     (eventPosition == null || eventPosition.milliseconds == current.position)
-                if (!alreadyApplied) handlePlayStateChanged(event)
+                if (!alreadyApplied) {
+                    controller.seek(
+                        (eventPosition ?: Duration(0)).milliseconds,
+                        seekOver = {
+                            controller.playState(
+                                if (event.isPlaying) PlayState.PLAYING else PlayState.PAUSED,
+                                PlaybackOrigin.RemoteSync,
+                            )
+                        },
+                        origin = PlaybackOrigin.RemoteSync,
+                    )
+                }
             }
             is PlaybackEvent.PlayModeChanged -> {
                 if (event.playMode != current.playMode) {
-                    onPlayModeChanged(event.playMode, event.source.toPlaybackOrigin())
+                    controller.playMode(event.playMode, PlaybackOrigin.RemoteSync)
                 }
             }
             is PlaybackEvent.Seek -> {
                 if (event.position.milliseconds != current.position) {
-                    seek(event.position, event.seekOver, event.source.toPlaybackOrigin())
+                    controller.seek(event.position.milliseconds, event.seekOver, PlaybackOrigin.RemoteSync)
                 }
             }
-            is PlaybackEvent.Next -> if (event.source == EventSource.User) {
-                controller.next(event.isAudioCompleted, event.source.toPlaybackOrigin())
+            is PlaybackEvent.TrackChanged -> {
+                if (event.track.id != current.current?.id) {
+                    controller.play(event.track, PlaybackOrigin.RemoteSync)
+                }
             }
-            is PlaybackEvent.Previous -> if (event.source == EventSource.User) {
-                controller.previous(event.source.toPlaybackOrigin())
-            }
-            is PlaybackEvent.TrackChanged -> handleTrackChanged(event)
+            is PlaybackEvent.Next -> controller.next(event.isAudioCompleted, PlaybackOrigin.RemoteSync)
+            is PlaybackEvent.Previous -> controller.previous(PlaybackOrigin.RemoteSync)
         }
     }
 
-    private fun handlePlayStateChanged(event: PlaybackEvent.PlayStateChanged) {
-        when (event.source) {
-            EventSource.Player -> Unit
-            EventSource.User, EventSource.System -> isPlaying(event.isPlaying, event.source.toPlaybackOrigin())
-            EventSource.Remote -> seek(
-                event.position ?: Duration(0),
-                seekOver = { isPlaying(event.isPlaying, PlaybackOrigin.RemoteSync) },
-                origin = PlaybackOrigin.RemoteSync,
-            )
-            else -> {}
+    private fun handleSystemPlaybackEvent(event: PlaybackEvent) {
+        val current = controller.state.value
+        when (event) {
+            is PlaybackEvent.PlayStateChanged -> {
+                if (event.isPlaying != (current.playState == PlayState.PLAYING)) {
+                    store.setPlayState(event.isPlaying)
+                }
+            }
+            is PlaybackEvent.PlayModeChanged -> {
+                if (event.playMode != current.playMode) store.setPlayMode(event.playMode)
+            }
+            is PlaybackEvent.Seek -> {
+                if (event.position.milliseconds != current.position) store.seek(event.position.milliseconds)
+            }
+            is PlaybackEvent.Next -> store.next()
+            is PlaybackEvent.Previous -> store.previous()
+            is PlaybackEvent.TrackChanged -> {
+                if (event.track.id != current.current?.id) store.playTrack(event.track)
+            }
         }
     }
 
-    private fun handleTrackChanged(event: PlaybackEvent.TrackChanged) {
-        if (event.source != EventSource.Player) changeTrack(event.track, event.source.toPlaybackOrigin())
-    }
-
-    private fun handlePlayingListEvent(event: PlayingListEvent) {
+    private fun handleRemotePlayingListEvent(event: PlayingListEvent) {
         when (event) {
             is PlayingListEvent.TrackListChanged ->
                 store.applyTrackListChanged(event.tracks, event.track, event.source)
@@ -106,21 +125,13 @@ class PlayerViewModel(
     }
 
     fun sendTrackChanged(track: Track, isAudioCompleted: Boolean = false, source: EventSource = EventSource.User) {
-        EventBus.PlaybackEventBus.send(
-            PlaybackEvent.TrackChanged(track, isAudioCompleted = isAudioCompleted, autoPlay = true, source = source),
-        )
+        store.playTrack(track)
     }
-
-    private fun previous() = controller.previous()
-    private fun next() = controller.next()
 
     fun onPlayModeChanged(value: PlayMode, origin: PlaybackOrigin = PlaybackOrigin.LocalUi) =
         store.setPlayMode(value, origin)
 
-    fun sendPlayModeChanged() {
-        val value = state.value.playMode.change { state.value.queue.size }
-        EventBus.PlaybackEventBus.send(PlaybackEvent.PlayModeChanged(value))
-    }
+    fun sendPlayModeChanged() = store.togglePlayMode()
 
     fun onVolumeChanged(value: Float) = store.setVolume(value)
     fun onIsMuteChanged(value: Boolean) = store.setMute(value)
@@ -134,34 +145,42 @@ class PlayerViewModel(
 
     fun changeTrack(track: Track, origin: PlaybackOrigin = PlaybackOrigin.LocalUi) {
         if (track.id == state.value.current?.id) return
-        controller.play(track, origin)
+        if (origin == PlaybackOrigin.RemoteSync) {
+            controller.play(track, origin)
+        } else {
+            store.playTrack(track)
+        }
     }
 
-    fun sendNext(isAudioCompleted: Boolean = false) {
-        EventBus.PlaybackEventBus.send(PlaybackEvent.Next(isAudioCompleted, controller.nextTrack()))
-    }
+    fun sendNext(isAudioCompleted: Boolean = false) = store.next()
 
-    fun sendPrevious() {
-        EventBus.PlaybackEventBus.send(PlaybackEvent.Previous(controller.previousTrack()))
-    }
+    fun sendPrevious() = store.previous()
 
     fun isPlaying(value: Boolean, origin: PlaybackOrigin = PlaybackOrigin.LocalUi) {
-        controller.playState(if (value) PlayState.PLAYING else PlayState.PAUSED, origin)
+        if (origin == PlaybackOrigin.RemoteSync) {
+            controller.playState(if (value) PlayState.PLAYING else PlayState.PAUSED, origin)
+        } else {
+            store.setPlayState(value)
+        }
     }
 
-    fun sendIsPlaying(value: Boolean) {
-        EventBus.PlaybackEventBus.send(PlaybackEvent.PlayStateChanged(value, Duration(state.value.position)))
-    }
+    fun sendIsPlaying(value: Boolean) = store.setPlayState(value)
 
     fun seek(
         value: Duration,
         seekOver: () -> Unit = {},
         origin: PlaybackOrigin = PlaybackOrigin.LocalUi,
     ) {
-        controller.seek(value.milliseconds, seekOver = { seekOver() }, origin = origin)
+        if (origin == PlaybackOrigin.RemoteSync) {
+            controller.seek(value.milliseconds, seekOver = { seekOver() }, origin = origin)
+        } else {
+            store.seek(value.milliseconds)
+            seekOver()
+        }
     }
 
     fun sendSeek(position: Duration, seekOver: () -> Unit = {}) {
-        EventBus.PlaybackEventBus.send(PlaybackEvent.Seek(position, seekOver))
+        store.seek(position.milliseconds)
+        seekOver()
     }
 }

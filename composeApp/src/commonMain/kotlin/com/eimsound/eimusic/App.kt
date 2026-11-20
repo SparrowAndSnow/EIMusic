@@ -282,9 +282,9 @@ val repositoryModule = module {
 val viewModelModule = module {
     single(createdAtStart = true) { SettingViewModel(get()) }
     single(createdAtStart = true) { DefaultLayoutViewModel(get()) }
-    single(createdAtStart = true) { PlayingListViewModel(get(), get()) }
     single { PlaybackStore(get(), get(), get(), get(), get(), appMainDispatcher) }
-    single(createdAtStart = true) { PlayerViewModel(get(), get(), get()) }
+    single(createdAtStart = true) { PlayingListViewModel(get()) }
+    single(createdAtStart = true) { PlayerViewModel(get(), get()) }
     single { ConfigViewModel(get()) }
     single { AuthViewModel(get()) }
     single { ChannelViewModel(get(), get()) }
