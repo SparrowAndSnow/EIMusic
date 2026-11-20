@@ -98,6 +98,7 @@ val repositoryModule = module {
 
 fun viewModelModule() = module {
     single { PlaybackStore(get(), get(), get(), get(), get()) }
+    single(createdAtStart = true) { com.eimsound.eimusic.playback.PlaybackEventBridge(get(), get()) }
     single { PlayerViewModel(get()) }
     single { SearchStore(get(), get()) }
     single { SearchViewModel(get()) }

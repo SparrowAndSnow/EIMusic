@@ -70,6 +70,7 @@ import com.eimsound.eimusic.PlatformType
 import com.eimsound.eimusic.getPlatform
 import com.eimsound.eimusic.factory.TrackUriResolverFactory
 import com.eimsound.eimusic.playback.IMediaPlayerController
+import com.eimsound.eimusic.playback.PlaybackEventBridge
 import com.eimsound.eimusic.playback.PlaybackStore
 import kotlinx.coroutines.Dispatchers
 import com.eimsound.eimusic.playlist.PlaylistStore
@@ -283,8 +284,9 @@ val viewModelModule = module {
     single(createdAtStart = true) { SettingViewModel(get()) }
     single(createdAtStart = true) { DefaultLayoutViewModel(get()) }
     single { PlaybackStore(get(), get(), get(), get(), get(), appMainDispatcher) }
+    single(createdAtStart = true) { PlaybackEventBridge(get(), get(), appMainDispatcher) }
     single(createdAtStart = true) { PlayingListViewModel(get()) }
-    single(createdAtStart = true) { PlayerViewModel(get(), get()) }
+    single(createdAtStart = true) { PlayerViewModel(get()) }
     single { ConfigViewModel(get()) }
     single { AuthViewModel(get()) }
     single { ChannelViewModel(get(), get()) }
