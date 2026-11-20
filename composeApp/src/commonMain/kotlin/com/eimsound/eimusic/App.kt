@@ -60,7 +60,6 @@ import com.eimsound.eimusic.resolver.track.NeteaseUriResolver
 import com.eimsound.eimusic.resolver.track.TrackUriResolver
 import com.eimsound.eimusic.route.SearchResultRoute
 import com.eimsound.eimusic.route.routes
-import com.eimsound.eimusic.util.appMainDispatcher
 import com.eimsound.eimusic.util.ProxyUtils
 import com.eimsound.eimusic.factory.ShareLinkResolverFactory
 import com.eimsound.eimusic.factory.TrackRepositoryFactory
@@ -223,8 +222,8 @@ val commonModule = module {
 
     single<AuthStore> { AuthStore(lazy { get() }, get()) }
 
-    single<TogetherSyncManager> { TogetherSyncManager(get(), get(), appMainDispatcher) }
-    single { TogetherStore(get(), get(), get(), dispatcher = appMainDispatcher) }
+    single<TogetherSyncManager> { TogetherSyncManager(get(), get()) }
+    single { TogetherStore(get(), get(), get()) }
 }
 
 /** SQLDelight 数据库与仓储；Wasm 改用 [inMemoryModule]。 */
