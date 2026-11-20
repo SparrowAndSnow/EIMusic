@@ -1,6 +1,5 @@
 package com.eimsound.eimusic.audio
 
-import com.eimsound.eimusic.util.TuiLogger
 import kotlinx.cinterop.*
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -31,7 +30,7 @@ actual class StreamBuffer {
     }
 
     actual fun markError(msg: String) {
-        TuiLogger.log("StreamBuffer error: $msg")
+        println("StreamBuffer error: $msg")
         error = msg
         closed.store(true)
     }

@@ -1,14 +1,15 @@
 package com.eimsound.eimusic.audio
 
-import com.eimsound.eimusic.console.restoreConsoleMode
-import com.eimsound.eimusic.util.TuiLogger
 import kotlinx.atomicfu.locks.reentrantLock
 import kotlinx.atomicfu.locks.withLock
 import kotlinx.cinterop.*
 import miniaudio.*
 
 @OptIn(ExperimentalForeignApi::class)
-class NativeAudioEngine {
+class NativeAudioEngine(
+    private val log: (String) -> Unit = {},
+    private val onPlaybackStarted: () -> Unit = {},
+) {
     private val enginePtr: CPointer<ma_engine>
     private val soundPtr: CPointer<ma_sound>
     private val lock = reentrantLock()
@@ -46,10 +47,10 @@ class NativeAudioEngine {
             val result = ma_engine_init(config.ptr, enginePtr)
             if (result != MA_SUCCESS) {
                 val msg = "ma_engine_init failed: $result"
-                TuiLogger.log(msg)
+                log(msg)
                 throw RuntimeException(msg)
             }
-            TuiLogger.log("Engine initialized")
+            log("Engine initialized")
         }
     }
 
@@ -57,18 +58,18 @@ class NativeAudioEngine {
 
     fun openFile(path: String): Long = lock.withLock {
         closeCurrent()
-        TuiLogger.log("Opening: ${path.take(80)}")
+        log("Opening: ${path.take(80)}")
         val result =
             ma_sound_init_from_file(enginePtr, path, FLAG_STREAM or FLAG_NO_SPATIALIZATION, null, null, soundPtr)
         if (result != MA_SUCCESS) {
             val msg = "ma_sound_init_from_file failed: $result"
-            TuiLogger.log(msg)
+            log(msg)
             throw RuntimeException(msg)
         }
         soundLoaded = true
         val dur = duration()
-        TuiLogger.log("Sound loaded, duration=${dur}ms")
-        restoreConsoleMode()
+        log("Sound loaded, duration=${dur}ms")
+        onPlaybackStarted()
         dur
     }
 
@@ -92,7 +93,7 @@ class NativeAudioEngine {
                 decoderPtr = null
                 activeBuffer = null
                 val msg = "ma_decoder_init failed: $result"
-                TuiLogger.log(msg)
+                log(msg)
                 throw RuntimeException(msg)
             }
         }
@@ -104,14 +105,14 @@ class NativeAudioEngine {
             decoderPtr = null
             activeBuffer = null
             val msg = "ma_sound_init_from_data_source failed: $result"
-            TuiLogger.log(msg)
+            log(msg)
             throw RuntimeException(msg)
         }
 
         soundLoaded = true
         val dur = duration()
-        TuiLogger.log("Stream initialized, duration=${dur}ms")
-        restoreConsoleMode()
+        log("Stream initialized, duration=${dur}ms")
+        onPlaybackStarted()
         dur
     }
 
@@ -121,7 +122,7 @@ class NativeAudioEngine {
         lock.withLock {
             if (!soundLoaded) return
             ma_sound_start(soundPtr)
-            restoreConsoleMode()
+            onPlaybackStarted()
         }
     }
 

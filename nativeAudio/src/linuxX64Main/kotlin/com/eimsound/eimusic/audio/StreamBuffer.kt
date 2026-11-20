@@ -1,6 +1,5 @@
 package com.eimsound.eimusic.audio
 
-import com.eimsound.eimusic.util.TuiLogger
 import kotlinx.cinterop.*
 import kotlinx.cinterop.usePinned
 import platform.posix.*
@@ -42,7 +41,7 @@ actual class StreamBuffer {
     }
 
     actual fun markError(msg: String) {
-        TuiLogger.log("StreamBuffer error: $msg")
+        println("StreamBuffer error: $msg")
         pthread_mutex_lock(mutex.ptr)
         error = msg
         closed = true

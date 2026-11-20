@@ -5,7 +5,6 @@ import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlaybackEvent
 import com.eimsound.eimusic.events.PlayingListEvent
 import com.eimsound.eimusic.factory.TrackUriResolverFactory
-import com.eimsound.eimusic.util.TuiLogger
 import com.eimsound.eimusic.music.AddTrackStrategy
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.PlayMode
@@ -30,11 +29,13 @@ import kotlinx.io.files.SystemFileSystem
 
 class PlayerController(
     private val engine: NativeAudioEngine,
-    private val httpClient: HttpClient? = null,
+    private val httpClient: HttpClient,
+    private val cacheDir: String,
+    private val log: (String) -> Unit = {},
 ) : IMediaPlayerController {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e ->
-        TuiLogger.log("CRASH: ${e.message}")
+        log("CRASH: ${e.message}")
     })
 
     private val _state = MutableStateFlow(
@@ -406,19 +407,19 @@ class PlayerController(
         networkStream = null
         playJob = scope.launch {
             try {
-                TuiLogger.log("Track Source: ${track.name} (${track.source})")
+                log("Track Source: ${track.name} (${track.source})")
                 val resolver = runCatching { TrackUriResolverFactory.get(track.source) }.getOrNull()
                 if (resolver == null) {
-                    TuiLogger.log("No resolver for ${track.source}"); return@launch
+                    log("No resolver for ${track.source}"); return@launch
                 }
                 val uri = resolver.resolve(track) ?: track.uri
-                TuiLogger.log("Resolved URI: ${uri?.take(80)}")
-                val playUri = uri ?: run { TuiLogger.log("URI is null"); return@launch }
+                log("Resolved URI: ${uri?.take(80)}")
+                val playUri = uri ?: run { log("URI is null"); return@launch }
 
                 if (playUri.startsWith("http://") || playUri.startsWith("https://")) {
                     val cachePath = cacheFilePath(track.id.toString())
                     if (fileExists(cachePath)) {
-                        TuiLogger.log("Cache hit: $cachePath")
+                        log("Cache hit: $cachePath")
                         val dur = engine.openFile(cachePath)
                         applyPlaybackState(dur)
                     } else {
@@ -429,7 +430,7 @@ class PlayerController(
                     applyPlaybackState(dur)
                 }
             } catch (e: Exception) {
-                TuiLogger.log("Playback failed: ${e.message}")
+                log("Playback failed: ${e.message}")
                 _state.update { it.copy(isLoading = false) }
                 next()
             }
@@ -438,9 +439,9 @@ class PlayerController(
 
     private suspend fun playNetworkStream(uri: String, cachePath: String) {
         ensureCacheDir()
-        val stream = NetworkStream(uri, httpClient!!, cachePath)
+        val stream = NetworkStream(uri, httpClient, cachePath, log)
         networkStream = stream
-        TuiLogger.log("Starting network stream...")
+        log("Starting network stream...")
         streamJob = scope.launch { stream.start() }
         stream.waitForPrebuffer()
         check(stream.getBuffer().available() > 0) { "stream produced no audio data" }
@@ -462,18 +463,18 @@ class PlayerController(
             PlayState.PAUSED -> {
                 _state.update { it.copy(playState = PlayState.PAUSED, position = pos ?: 0) }
                 if (pos != null && pos > 0) engine.seek(pos)
-                TuiLogger.log("Sync: loaded track, staying paused")
+                log("Sync: loaded track, staying paused")
             }
             PlayState.STOPPED -> {
                 engine.stop()
                 _state.update { it.copy(playState = PlayState.STOPPED, position = 0) }
-                TuiLogger.log("Sync: loaded track, staying stopped")
+                log("Sync: loaded track, staying stopped")
             }
             else -> {
                 engine.play()
                 _state.update { it.copy(playState = PlayState.PLAYING) }
                 if (pos != null && pos > 0) engine.seek(pos)
-                TuiLogger.log("Sync: playback started")
+                log("Sync: playback started")
                 startPositionPolling()
             }
         }
@@ -481,14 +482,14 @@ class PlayerController(
 
     private fun cacheFilePath(trackId: String): String {
         val safeName = trackId.replace(':', '_').replace('/', '_')
-        return "/tmp/eimusic_play/$safeName"
+        return "$cacheDir/$safeName"
     }
 
     private fun fileExists(path: String): Boolean =
         SystemFileSystem.exists(Path(path))
 
     private fun ensureCacheDir() {
-        SystemFileSystem.createDirectories(Path("/tmp/eimusic_play"))
+        SystemFileSystem.createDirectories(Path(cacheDir))
     }
 
     private fun startPositionPolling() {

@@ -1,6 +1,5 @@
 package com.eimsound.eimusic.audio
 
-import com.eimsound.eimusic.util.TuiLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
@@ -27,6 +26,7 @@ class NetworkStream(
     private val url: String,
     private val httpClient: HttpClient,
     private val cachePath: String? = null,
+    private val log: (String) -> Unit = {},
 ) {
     private val innerBuffer = StreamBuffer()
     private val prebufferThreshold = MIN_PREBUFFER
@@ -36,13 +36,13 @@ class NetworkStream(
 
     /** 启动 HTTP 下载（挂起函数，应在后台协程中运行） */
     suspend fun start() {
-        TuiLogger.log("NetworkStream: starting download $url")
+        log("NetworkStream: starting download $url")
         var cacheSink: kotlinx.io.Sink? = null
         var downloadComplete = false
         val tempPath = cachePath?.let { "$it.part" }
         try {
             httpClient.prepareGet(url).execute { response ->
-                TuiLogger.log("NetworkStream: connected, status=${response.status}")
+                log("NetworkStream: connected, status=${response.status}")
                 check(response.status.value in 200..299) { "HTTP ${response.status.value}" }
                 cacheSink = tempPath?.let {
                     SystemFileSystem.sink(Path(it)).buffered()
@@ -62,10 +62,10 @@ class NetworkStream(
                     cacheSink?.write(bytes)
                 }
                 downloadComplete = true
-                TuiLogger.log("NetworkStream: download complete")
+                log("NetworkStream: download complete")
             }
         } catch (e: Exception) {
-            TuiLogger.log("NetworkStream: download failed: ${e.message}")
+            log("NetworkStream: download failed: ${e.message}")
             innerBuffer.markError(e.message ?: "Unknown error")
         } finally {
             cacheSink?.close()
@@ -87,12 +87,12 @@ class NetworkStream(
      * 轮询 [StreamBuffer.available] 直到达到 [minBytes] 或流关闭。
      */
     suspend fun waitForPrebuffer(minBytes: Int = prebufferThreshold) {
-        TuiLogger.log("NetworkStream: waiting for prebuffer ($minBytes bytes)...")
+        log("NetworkStream: waiting for prebuffer ($minBytes bytes)...")
         while (innerBuffer.available() < minBytes && !isClosed()) {
             delay(20)
         }
         val available = innerBuffer.available()
-        TuiLogger.log("NetworkStream: prebuffer done ($available bytes available)")
+        log("NetworkStream: prebuffer done ($available bytes available)")
     }
 
     /** 是否已关闭（下载完成或出错） */

@@ -1,6 +1,5 @@
 package com.eimsound.eimusic.audio
 
-import com.eimsound.eimusic.util.TuiLogger
 import kotlinx.cinterop.*
 import platform.posix.*
 import kotlin.math.min
@@ -15,7 +14,7 @@ actual class StreamBuffer {
 
     actual fun append(data: ByteArray) { pthread_mutex_lock(mutex.ptr); try { ensureCapacity(writePos + data.size); data.copyInto(buffer, writePos); writePos += data.size; pthread_cond_broadcast(cond.ptr) } finally { pthread_mutex_unlock(mutex.ptr) } }
     actual fun close() { pthread_mutex_lock(mutex.ptr); closed = true; pthread_cond_broadcast(cond.ptr); pthread_mutex_unlock(mutex.ptr) }
-    actual fun markError(msg: String) { TuiLogger.log("StreamBuffer error: $msg"); pthread_mutex_lock(mutex.ptr); error = msg; closed = true; pthread_cond_broadcast(cond.ptr); pthread_mutex_unlock(mutex.ptr) }
+    actual fun markError(msg: String) { println("StreamBuffer error: $msg"); pthread_mutex_lock(mutex.ptr); error = msg; closed = true; pthread_cond_broadcast(cond.ptr); pthread_mutex_unlock(mutex.ptr) }
 
     actual fun read(pBufferOut: CPointer<*>?, bytesToRead: Long, pBytesRead: CPointer<*>?) {
         pthread_mutex_lock(mutex.ptr); try {

@@ -1,6 +1,8 @@
 package com.eimsound.eimusic.di
 
 import com.eimsound.eimusic.audio.NativeAudioEngine
+import com.eimsound.eimusic.console.restoreConsoleMode
+import com.eimsound.eimusic.defaultCacheDir
 import com.eimsound.eimusic.audio.PlayerController
 import com.eimsound.eimusic.auth.AuthStore
 import com.eimsound.eimusic.config.AppConfig
@@ -53,8 +55,15 @@ import org.koin.core.KoinApplication
 import org.koin.dsl.module
 
 fun systemModule() = module {
-    single { NativeAudioEngine() }
-    single<IMediaPlayerController> { PlayerController(get(), get<HttpClientProvider>().client) }
+    single { NativeAudioEngine(TuiLogger::log, ::restoreConsoleMode) }
+    single<IMediaPlayerController> {
+        PlayerController(
+            engine = get(),
+            httpClient = get<HttpClientProvider>().client,
+            cacheDir = defaultCacheDir(),
+            log = TuiLogger::log,
+        )
+    }
     single<IStorage> { NativeStorage() }
     single(createdAtStart = true) { createEIMusicDatabase() }
     single { DbPlaylistRepository(get()) }
