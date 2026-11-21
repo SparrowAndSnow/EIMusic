@@ -22,6 +22,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import com.eimsound.eimusic.components.PlayingList
 import com.eimsound.eimusic.components.ToastView
 import com.eimsound.eimusic.db.SessionRepository
 import com.eimsound.eimusic.di.koinInject
+import com.eimsound.eimusic.playlist.PlaylistStore
 import com.eimsound.eimusic.layout.SideBar
 import com.eimsound.eimusic.layout.SidebarComponent
 import com.eimsound.eimusic.layout.TopBar
@@ -70,6 +72,7 @@ fun NativeApp() {
 private fun NativeNavigationShell() {
     val rootFocusRequester = remember { FocusRequester() }
     val sessionRepository = koinInject<SessionRepository>()
+    val playlistStore = koinInject<PlaylistStore>()
     val legacyDestinations = remember {
         listOf(
             NativeDestination.HOME,
@@ -85,10 +88,18 @@ private fun NativeNavigationShell() {
     var query by remember { mutableStateOf("") }
     var fullScreenPlayer by remember { mutableStateOf(false) }
     var queueOpen by remember { mutableStateOf(false) }
+    var libraryCompositionKey by remember { mutableStateOf(0) }
     val destination = history.last()
 
     fun navigate(target: NativeDestination) {
-        if (target == destination) return
+        if (target == destination) {
+            if (target == NativeDestination.LIBRARY) {
+                queueOpen = false
+                playlistStore.clearSelectedPlaylist()
+                libraryCompositionKey++
+            }
+            return
+        }
         if (target == NativeDestination.SEARCH || target == NativeDestination.QUEUE) {
             if (destination == NativeDestination.SEARCH || destination == NativeDestination.QUEUE) {
                 history[history.lastIndex] = target
@@ -152,7 +163,9 @@ private fun NativeNavigationShell() {
                         NativeMenu(destination, onNavigate = ::navigate, modifier = Modifier.width(190.dp))
                     }
                     Surface(Modifier.weight(1f).fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                        NativeScreen(destination, query, onBack = ::goBack, modifier = Modifier.padding(if (wide) 20.dp else 16.dp))
+                        key(if (destination == NativeDestination.LIBRARY) libraryCompositionKey else 0) {
+                            NativeScreen(destination, query, onBack = ::goBack, modifier = Modifier.padding(if (wide) 20.dp else 16.dp))
+                        }
                     }
                     if (wide && queueOpen && destination != NativeDestination.QUEUE) {
                         Surface(Modifier.width(330.dp).fillMaxSize(), color = MaterialTheme.colorScheme.surface) {

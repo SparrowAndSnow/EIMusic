@@ -27,7 +27,6 @@ plugins {
 }
 include(":composeApp")
 include(":composeFeatures")
-include(":composeUi")
 include(":desktopApp")
 include(":wasmApp")
 include(":iosAppShared")

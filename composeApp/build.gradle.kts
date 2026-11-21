@@ -36,7 +36,6 @@ kotlin {
 
         commonMain.dependencies {
             api(projects.composeFeatures)
-            implementation(projects.composeUi)
             implementation(projects.shared)
             implementation(libs.bundles.compose)
             implementation(libs.kotlinx.datetime)

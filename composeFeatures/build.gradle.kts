@@ -52,7 +52,6 @@ kotlin {
         val desktopMain by getting
         commonMain.dependencies {
             api(projects.shared)
-            api(projects.composeUi)
             implementation(libs.bundles.compose)
             implementation(libs.kotlinx.datetime)
             implementation(libs.bundles.filekit)

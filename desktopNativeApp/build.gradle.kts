@@ -48,7 +48,6 @@ kotlin {
             implementation(projects.nativePlatform)
             implementation(projects.shared)
             implementation(projects.composeFeatures)
-            implementation(projects.composeUi)
             implementation(libs.desktop.native.foundation)
             implementation(libs.desktop.native.material3)
             implementation(libs.desktop.native.ui)

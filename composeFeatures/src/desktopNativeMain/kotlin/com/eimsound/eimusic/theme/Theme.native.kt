@@ -3,6 +3,7 @@ package com.eimsound.eimusic.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.isSystemInDarkTheme as foundationIsSystemInDarkTheme
 
 private val localTheme = staticCompositionLocalOf { false }
 
@@ -11,7 +12,7 @@ actual object Theme {
         @Composable get() = localTheme.current
 
     actual val isSystemInDarkTheme: Boolean
-        @Composable get() = false
+        @Composable get() = foundationIsSystemInDarkTheme()
 
     @Composable
     actual infix fun provides(value: Boolean?): ProvidedValue<*> =
