@@ -177,15 +177,16 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val compact = maxWidth < 600.dp
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
             FilterChip(
                 selected = selectedTab == LibraryTab.Playlists,
                 onClick = { selectedTab = LibraryTab.Playlists },
@@ -208,25 +209,48 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
                 modifier = Modifier.weight(1f),
                 isCompactDetailVisible = showCompactDetail && (requestedMediaList ?: state.selectedMediaList) != null,
                 collectionPane = {
-                    Column {
-                        MyHeroSection(
-                            playlistCount = state.playlists.size,
-                            onAddPlaylist = { showAddDialog = true },
-                            onCreateLocal = { showCreateDialog = true },
-                            onRefresh = myViewModel::load,
-                            isLoading = state.isLoading
-                        )
-                        PlaylistCollectionPane(
-                            mediaLists = state.playlists,
-                            selectedMediaListId = (requestedMediaList ?: state.selectedMediaList)?.id,
-                            isLoading = state.isLoading,
-                            onRefresh = myViewModel::load,
-                            onSelectMediaList = { mediaList ->
-                                requestedMediaList = mediaList
-                                showCompactDetail = true
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
+                    if (compact) {
+                        Column {
+                            CompactLibraryHeader(
+                                playlistCount = state.playlists.size,
+                                onAddPlaylist = { showAddDialog = true },
+                                onCreateLocal = { showCreateDialog = true },
+                                onRefresh = myViewModel::load,
+                                isLoading = state.isLoading
+                            )
+                            PlaylistCollectionPane(
+                                mediaLists = state.playlists,
+                                selectedMediaListId = (requestedMediaList ?: state.selectedMediaList)?.id,
+                                isLoading = state.isLoading,
+                                onRefresh = myViewModel::load,
+                                onSelectMediaList = { mediaList ->
+                                    requestedMediaList = mediaList
+                                    showCompactDetail = true
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    } else {
+                        Column {
+                            MyHeroSection(
+                                playlistCount = state.playlists.size,
+                                onAddPlaylist = { showAddDialog = true },
+                                onCreateLocal = { showCreateDialog = true },
+                                onRefresh = myViewModel::load,
+                                isLoading = state.isLoading
+                            )
+                            PlaylistCollectionPane(
+                                mediaLists = state.playlists,
+                                selectedMediaListId = (requestedMediaList ?: state.selectedMediaList)?.id,
+                                isLoading = state.isLoading,
+                                onRefresh = myViewModel::load,
+                                onSelectMediaList = { mediaList ->
+                                    requestedMediaList = mediaList
+                                    showCompactDetail = true
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 },
                 detailPane = { showCompactBack ->
@@ -260,9 +284,69 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
             }
 
             LibraryTab.Local -> LocalView()
+            }
         }
     }
 }
+@Composable
+private fun CompactLibraryHeader(
+    playlistCount: Int,
+    onAddPlaylist: () -> Unit,
+    onCreateLocal: () -> Unit,
+    onRefresh: () -> Unit,
+    isLoading: Boolean = false,
+) {
+    val palette = LocalPalette.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(Res.string.my_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = palette.textPrimary
+                )
+                Text(
+                    text = stringResource(Res.string.my_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            RefreshButton(onRefresh, !isLoading)
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(top = 4.dp)
+        ) {
+            Text(
+                text = stringResource(Res.string.my_playlist_count, playlistCount),
+                style = MaterialTheme.typography.labelLarge,
+                color = palette.accent,
+            )
+            FilledTonalButton(onClick = onAddPlaylist) {
+                Icon(
+                    painter = painterResource(Res.drawable.add_24px),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = stringResource(Res.string.my_add_playlist),
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            }
+            TextButton(onClick = onCreateLocal) {
+                Text(stringResource(Res.string.my_create_local))
+            }
+        }
+    }
+}
+
 @Composable
 private fun MyHeroSection(
     playlistCount: Int,

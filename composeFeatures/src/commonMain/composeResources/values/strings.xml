@@ -202,4 +202,8 @@
     <string name="library_favorites_title">No favorites yet</string>
     <string name="library_favorites_description">Tracks you favorite will appear here.</string>
     <string name="player_now_playing">Now Playing</string>
+    <string name="setting_notification_desc">Show playback controls in the system notification.</string>
+    <string name="setting_notification_sound_desc">Play a sound when the track changes.</string>
+    <string name="search_results_title">Search results</string>
+    <string name="search_results_for">Results for “%1$s”</string>
 </resources>

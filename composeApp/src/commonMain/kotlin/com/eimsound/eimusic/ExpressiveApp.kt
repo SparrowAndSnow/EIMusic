@@ -2,7 +2,10 @@ package com.eimsound.eimusic
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -65,6 +69,7 @@ import com.eimsound.eimusic.components.PlayingList
 import com.eimsound.eimusic.components.TrackImage
 import com.eimsound.eimusic.db.SessionRepository
 import com.eimsound.eimusic.music.Duration
+import com.eimsound.eimusic.playback.PlaybackStore
 import com.eimsound.eimusic.di.koinInject
 import com.eimsound.eimusic.di.koinViewModel
 import com.eimsound.eimusic.lang.Locale
@@ -79,6 +84,7 @@ import com.eimsound.eimusic.route.TogetherRoute
 import com.eimsound.eimusic.route.TopLevelRoute
 import com.eimsound.eimusic.route.WelcomeRoute
 import com.eimsound.eimusic.route.localizedRouteName
+import com.eimsound.eimusic.search.SearchFilter
 import com.eimsound.eimusic.search.SearchStore
 import com.eimsound.eimusic.theme.EIMusicPalette
 import com.eimsound.eimusic.theme.EIMusicTheme
@@ -94,6 +100,7 @@ import com.eimsound.eimusic.views.MyView
 import com.eimsound.eimusic.views.SearchResultView
 import com.eimsound.eimusic.views.SettingView
 import com.eimsound.eimusic.views.WelcomeView
+import com.eimsound.eimusic.views.components.home.RecentTracksRow
 import com.eimsound.eimusic.views.disposeSearchResultViewModel
 import com.eimsound.eimusic.views.rememberSearchResultViewModel
 import eimusic.composeapp.generated.resources.Res
@@ -195,9 +202,9 @@ private fun ExpressiveShell() {
         if (backStack.size > 1) backStack.removeLastOrNull()
     }
 
-    fun submitSearch(query: String) {
+    fun submitSearch(query: String, filter: SearchFilter) {
         if (query.isNotBlank() && backStack.lastOrNull() == SearchLandingRoute) {
-            backStack.add(SearchResultRoute(query.trim()))
+            backStack.add(SearchResultRoute(query.trim(), filter.key))
         }
     }
 
@@ -259,73 +266,82 @@ private fun ExpressiveShell() {
                 },
                 bottomBar = {
                     if (playerState.current != null) {
-                        Column(
-                            Modifier.fillMaxWidth()
-                                .then(if (navigationSuiteType == NavigationSuiteType.NavigationBar) Modifier else Modifier.navigationBarsPadding())
-                                .padding(top = 6.dp, bottom = 4.dp),
-                        ) {
-                            Row(
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val compactPlayer = maxWidth < 600.dp
+                            Column(
                                 Modifier.fillMaxWidth()
-                                    .clickable { defaultLayoutViewModel.updateFullScreenPlayer(true) }
-                                    .padding(horizontal = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    .then(if (navigationSuiteType == NavigationSuiteType.NavigationBar) Modifier else Modifier.navigationBarsPadding())
+                                    .padding(top = 6.dp, bottom = 4.dp),
                             ) {
-                                TrackImage(
-                                    modifier = Modifier.size(48.dp),
-                                    image = playerState.current?.album?.image,
-                                    isPlaying = playerState.playState.isPlaying,
-                                    onPlayClick = { defaultLayoutViewModel.updateFullScreenPlayer(true) },
-                                )
-                                Column(Modifier.weight(1f).clickable { defaultLayoutViewModel.updateFullScreenPlayer(true) }) {
-                                    Text(
-                                        playerState.current?.name.orEmpty(),
-                                        maxLines = 1,
-                                        style = MaterialTheme.typography.titleSmall,
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .clickable { defaultLayoutViewModel.updateFullScreenPlayer(true) }
+                                        .padding(horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    TrackImage(
+                                        modifier = Modifier.size(48.dp),
+                                        image = playerState.current?.album?.image,
+                                        isPlaying = playerState.playState.isPlaying,
+                                        onPlayClick = { defaultLayoutViewModel.updateFullScreenPlayer(true) },
                                     )
-                                    Text(
-                                        playerState.current?.artists?.joinToString(", ") { it.name.orEmpty() }.orEmpty(),
-                                        maxLines = 1,
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
-                                IconButton(onClick = playerViewModel::sendPrevious) {
-                                    Icon(
-                                        painterResource(Res.drawable.skip_previous_fill_24px),
-                                        contentDescription = localized("上一首", "Previous"),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                PlayPauseButton(
-                                    isPlaying = playerState.playState.isPlaying,
-                                    onIsPlayingChanged = playerViewModel::sendIsPlaying,
-                                    modifier = Modifier.size(40.dp),
-                                )
-                                IconButton(onClick = playerViewModel::sendNext) {
-                                    Icon(
-                                        painterResource(Res.drawable.skip_next_fill_24px),
-                                        contentDescription = localized("下一首", "Next"),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                IconButton(onClick = { queueVisible = true }) {
-                                    Icon(
-                                        painterResource(Res.drawable.queue_music_24px),
-                                        contentDescription = localized("播放队列", "Queue"),
-                                    )
-                                }
-                            }
-                            Box(Modifier.padding(horizontal = 16.dp)) {
-                                PlayerSlider(
-                                    value = Duration(playerState.duration).toPercent(Duration(playerState.position)),
-                                    bufferValue = playerState.bufferProgress,
-                                    showBufferProgress = playerState.playState.isPlaying,
-                                    onValueChangeFinished = { progress ->
-                                        playerState.duration.let { duration ->
-                                            playerViewModel.sendSeek(Duration(duration).percentOf(progress))
+                                    Column(Modifier.weight(1f).clickable { defaultLayoutViewModel.updateFullScreenPlayer(true) }) {
+                                        Text(
+                                            playerState.current?.name.orEmpty(),
+                                            maxLines = 1,
+                                            style = MaterialTheme.typography.titleSmall,
+                                        )
+                                        Text(
+                                            playerState.current?.artists?.joinToString(", ") { it.name.orEmpty() }.orEmpty(),
+                                            maxLines = 1,
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    }
+                                    if (!compactPlayer) {
+                                        IconButton(onClick = playerViewModel::sendPrevious) {
+                                            Icon(
+                                                painterResource(Res.drawable.skip_previous_fill_24px),
+                                                contentDescription = localized("上一首", "Previous"),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
                                         }
-                                    },
-                                )
+                                    }
+                                    PlayPauseButton(
+                                        isPlaying = playerState.playState.isPlaying,
+                                        onIsPlayingChanged = playerViewModel::sendIsPlaying,
+                                        modifier = Modifier.size(if (compactPlayer) 48.dp else 40.dp),
+                                    )
+                                    if (!compactPlayer) {
+                                        IconButton(onClick = playerViewModel::sendNext) {
+                                            Icon(
+                                                painterResource(Res.drawable.skip_next_fill_24px),
+                                                contentDescription = localized("下一首", "Next"),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                    IconButton(onClick = { queueVisible = true }) {
+                                        Icon(
+                                            painterResource(Res.drawable.queue_music_24px),
+                                            contentDescription = localized("播放队列", "Queue"),
+                                        )
+                                    }
+                                }
+                                if (!compactPlayer) {
+                                    Box(Modifier.padding(horizontal = 16.dp)) {
+                                        PlayerSlider(
+                                            value = Duration(playerState.duration).toPercent(Duration(playerState.position)),
+                                            bufferValue = playerState.bufferProgress,
+                                            showBufferProgress = playerState.playState.isPlaying,
+                                            onValueChangeFinished = { progress ->
+                                                playerState.duration.let { duration ->
+                                                    playerViewModel.sendSeek(Duration(duration).percentOf(progress))
+                                                }
+                                            },
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -340,7 +356,12 @@ private fun ExpressiveShell() {
                         entry<WelcomeRoute> { WelcomeView() }
                         entry<SearchLandingRoute> { SearchLanding(onSearch = ::submitSearch) }
                         entry<SearchResultRoute> {
-                            SearchResultView(it.query, rememberSearchResultViewModel(), ::disposeSearchResultViewModel)
+                            SearchResultView(
+                                it.query,
+                                rememberSearchResultViewModel(),
+                                SearchFilter.fromKey(it.filter),
+                                ::disposeSearchResultViewModel,
+                            )
                         }
                         entry<MyRoute> { MyView() }
                         entry<LocalRoute> { LocalView() }
@@ -373,11 +394,16 @@ private fun ExpressiveShell() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SearchLanding(onSearch: (String) -> Unit) {
+private fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
     val searchStore = koinInject<SearchStore>()
+    val playbackStore = koinInject<PlaybackStore>()
     val state by searchStore.state.collectAsState()
+    val recentTracks by playbackStore.recentTracks.collectAsState()
+    val playerState by playbackStore.state.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(SearchFilter.All) }
     val focusManager = LocalFocusManager.current
 
     Column(
@@ -426,10 +452,35 @@ private fun SearchLanding(onSearch: (String) -> Unit) {
             keyboardActions = KeyboardActions(onSearch = {
                 if (query.isNotBlank()) {
                     focusManager.clearFocus()
-                    onSearch(query)
+                    onSearch(query, filter)
                 }
             }),
         )
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            SearchFilter.entries.forEach { entry ->
+                FilterChip(
+                    selected = filter == entry,
+                    onClick = { filter = entry },
+                    label = { Text(searchFilterLabel(entry)) },
+                )
+            }
+        }
+
+        if (recentTracks.isNotEmpty()) {
+            Text(
+                text = localized("此刻推荐", "Recommended now"),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            RecentTracksRow(
+                tracks = recentTracks,
+                currentTrackId = playerState.current?.id,
+                onPlay = { track -> playbackStore.playTrackFromList(recentTracks, track) },
+            )
+        }
 
         Text(
             text = localized("最近搜索", "Recent searches"),
@@ -442,13 +493,16 @@ private fun SearchLanding(onSearch: (String) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 state.recentSearches.forEach { recent ->
                     AssistChip(
                         onClick = {
                             query = recent
                             searchStore.updateQuery(recent)
-                            onSearch(recent)
+                            onSearch(recent, filter)
                         },
                         label = { Text(recent) },
                         leadingIcon = {
@@ -463,6 +517,15 @@ private fun SearchLanding(onSearch: (String) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun searchFilterLabel(filter: SearchFilter): String = when (filter) {
+    SearchFilter.All -> localized("全部", "All")
+    SearchFilter.Tracks -> localized("歌曲", "Tracks")
+    SearchFilter.Albums -> localized("专辑", "Albums")
+    SearchFilter.Artists -> localized("艺术家", "Artists")
+    SearchFilter.Playlists -> localized("歌单", "Playlists")
 }
 
 @Composable

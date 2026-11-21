@@ -12,6 +12,8 @@ import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.setting_appearance
 import eimusic.composeapp.generated.resources.setting_dark_mode
 import eimusic.composeapp.generated.resources.setting_follow_system
+import eimusic.composeapp.generated.resources.setting_follow_system_desc
+import eimusic.composeapp.generated.resources.setting_dark_mode_desc
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -19,6 +21,7 @@ fun SettingTheme(themeState: ThemeState, setThemeFollowSystem: (Boolean) -> Unit
     SettingSection(title = stringResource(Res.string.setting_appearance)) {
         ListItem(
             headlineContent = { Text(stringResource(Res.string.setting_follow_system)) },
+            supportingContent = { Text(stringResource(Res.string.setting_follow_system_desc)) },
             colors = ListItemDefaults.colors(
                 containerColor = Color.Transparent,
             ),
@@ -31,6 +34,7 @@ fun SettingTheme(themeState: ThemeState, setThemeFollowSystem: (Boolean) -> Unit
         )
         ListItem(
             headlineContent = { Text(stringResource(Res.string.setting_dark_mode)) },
+            supportingContent = { Text(stringResource(Res.string.setting_dark_mode_desc)) },
             colors = ListItemDefaults.colors(
                 containerColor = Color.Transparent,
             ),

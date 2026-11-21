@@ -10,7 +10,9 @@ import com.eimsound.eimusic.viewmodel.NotificationState
 import com.eimsound.eimusic.views.SettingSection
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.setting_notification
+import eimusic.composeapp.generated.resources.setting_notification_desc
 import eimusic.composeapp.generated.resources.setting_notification_enabled
+import eimusic.composeapp.generated.resources.setting_notification_sound_desc
 import eimusic.composeapp.generated.resources.setting_notification_sound_enabled
 import org.jetbrains.compose.resources.stringResource
 
@@ -24,6 +26,7 @@ fun SettingNotification(
     SettingSection(title = stringResource(Res.string.setting_notification)) {
         ListItem(
             headlineContent = { Text(stringResource(Res.string.setting_notification_enabled)) },
+            supportingContent = { Text(stringResource(Res.string.setting_notification_desc)) },
             colors = ListItemDefaults.colors(
                 containerColor = Color.Transparent,
             ),
@@ -36,6 +39,7 @@ fun SettingNotification(
         )
         ListItem(
             headlineContent = { Text(stringResource(Res.string.setting_notification_sound_enabled)) },
+            supportingContent = { Text(stringResource(Res.string.setting_notification_sound_desc)) },
             colors = ListItemDefaults.colors(
                 containerColor = Color.Transparent,
             ),

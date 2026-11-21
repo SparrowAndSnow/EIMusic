@@ -1,6 +1,8 @@
 package com.eimsound.eimusic.views
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -113,7 +116,9 @@ fun CommonFullScreenPlayer(
             ) {
                 TrackImage(
                     modifier = Modifier
-                        .size(320.dp)
+                        .fillMaxWidth(0.78f)
+                        .widthIn(max = 320.dp)
+                        .aspectRatio(1f)
                         .clip(RoundedCornerShape(24.dp)),
                     image = state.current?.album?.image,
                     isPlaying = state.playState.isPlaying,

@@ -84,6 +84,13 @@
   - 播放器：全屏播放器加入顶部“正在播放”栏和返回按钮；迷你播放器增加上一首/下一首、播放暂停、可拖动进度和队列入口。
   - 新增字符串资源 `action_play`、`welcome_recently_played`、`player_now_playing`、音乐库筛选与收藏空状态文案。
   - 验证：2026-11-21 `:composeApp:compileKotlinDesktop`、`:androidApp:compileDebugKotlin`、`:wasmApp:compileKotlinWasmJs`、`:iosAppShared:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:compileKotlinLinuxX64` 均通过；`:desktopApp:run` 在 Xvfb 软件渲染下启动并截图。
+- [x] **Android 界面精修**（2026-11-21）
+  - 首页 Hero 在手机宽度改为封面在上、文案和播放按钮在下，桌面/平板保持左右布局。
+  - 搜索落地页加入全部/歌曲/专辑/艺术家/歌单筛选、最近搜索 FlowRow 和“此刻推荐”横向卡片；搜索结果按筛选类型过滤。
+  - 音乐库手机宽度使用紧凑标题栏和新建歌单入口，保留歌单/收藏/本地音乐标签。
+  - 迷你播放器在手机宽度隐藏上一首/下一首和进度条，只保留封面、信息、播放暂停和队列，避免拥挤。
+  - 全屏播放器封面按屏幕宽度自适应，设置页为外观/通知项补充说明文案并统一圆角分组。
+  - 验证：2026-11-21 `:androidApp:assembleDebug`、`:androidApp:compileDebugKotlin` 通过；产物 `androidApp/build/outputs/apk/debug/EIMusic-0.1.0.apk`。JVM/Wasm/iOS/Desktop Native 编译回归通过。
 - [~] **wasmJs 平台**
   - 2026-11-20 使用 `:composeApp:compileKotlinWasmJs` 验证音频控制、平台日志、通知接口和内存仓储的 Kotlin 编译。
   - 浏览器启动、选曲和播放待验证。当前设置和仓储数据均为页面内存态。

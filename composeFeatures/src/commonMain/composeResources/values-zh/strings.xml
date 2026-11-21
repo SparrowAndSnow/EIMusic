@@ -224,4 +224,8 @@
     <string name="library_favorites_title">暂无收藏</string>
     <string name="library_favorites_description">收藏的歌曲会显示在这里。</string>
     <string name="player_now_playing">正在播放</string>
+    <string name="setting_notification_desc">在系统通知中显示播放控制。</string>
+    <string name="setting_notification_sound_desc">切换歌曲时播放提示音。</string>
+    <string name="search_results_title">搜索结果</string>
+    <string name="search_results_for">“%1$s”的结果</string>
 </resources>
