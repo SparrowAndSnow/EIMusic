@@ -77,7 +77,12 @@ import eimusic.composeapp.generated.resources.together_join_card_desc
 import eimusic.composeapp.generated.resources.together_join_card_title
 import eimusic.composeapp.generated.resources.together_join_default_channel
 import eimusic.composeapp.generated.resources.together_members
+import eimusic.composeapp.generated.resources.together_back
+import eimusic.composeapp.generated.resources.together_members_label
 import eimusic.composeapp.generated.resources.together_message_hint
+import eimusic.composeapp.generated.resources.together_offline
+import eimusic.composeapp.generated.resources.together_online
+import eimusic.composeapp.generated.resources.together_send
 import eimusic.composeapp.generated.resources.together_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -325,7 +330,7 @@ private fun ChannelChatScreen(
                 IconButton(onClick = onLeaveChannel) {
                     Icon(
                         painter = painterResource(Res.drawable.arrow_back_24px),
-                        contentDescription = "Back",
+                        contentDescription = stringResource(Res.string.together_back),
                         tint = palette.textPrimary
                     )
                 }
@@ -345,7 +350,7 @@ private fun ChannelChatScreen(
                 IconButton(onClick = { showMemberList = true }) {
                     Icon(
                         painter = painterResource(Res.drawable.group_24px),
-                        contentDescription = "Members",
+                        contentDescription = stringResource(Res.string.together_members_label),
                         tint = palette.textSecondary
                     )
                 }
@@ -441,7 +446,7 @@ private fun ChannelChatScreen(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.send_24px),
-                            contentDescription = "Send",
+                            contentDescription = stringResource(Res.string.together_send),
                             tint = palette.accent
                         )
                     }
@@ -657,7 +662,7 @@ private fun MemberListDialog(
                         Column(Modifier.padding(start = 10.dp)) {
                             Text(member.username, style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                text = if (member.isOnline) "Online" else "Offline",
+                                text = stringResource(if (member.isOnline) Res.string.together_online else Res.string.together_offline),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (member.isOnline) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )

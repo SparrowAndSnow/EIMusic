@@ -239,4 +239,11 @@
     <string name="search_filter_artists">Artists</string>
     <string name="search_filter_playlists">Playlists</string>
     <string name="action_back">Back</string>
+    <string name="queue_title">Queue</string>
+    <string name="queue_clear">Clear queue</string>
+    <string name="together_back">Back</string>
+    <string name="together_members_label">Members</string>
+    <string name="together_send">Send</string>
+    <string name="together_online">Online</string>
+    <string name="together_offline">Offline</string>
 </resources>

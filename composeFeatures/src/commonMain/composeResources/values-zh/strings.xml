@@ -247,4 +247,11 @@
     <string name="search_filter_artists">艺术家</string>
     <string name="search_filter_playlists">歌单</string>
     <string name="action_back">返回</string>
+    <string name="queue_title">播放队列</string>
+    <string name="queue_clear">清空队列</string>
+    <string name="together_back">返回</string>
+    <string name="together_members_label">成员</string>
+    <string name="together_send">发送</string>
+    <string name="together_online">在线</string>
+    <string name="together_offline">离线</string>
 </resources>

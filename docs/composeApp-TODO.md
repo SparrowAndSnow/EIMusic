@@ -103,6 +103,7 @@
   - 修复音乐库手机横向歌单 `LazyRow` 的 key 类型：`MediaListId` 不是 Android Bundle 可保存类型，改为 `id.toString()`，避免 `SaveableStateHolder` 崩溃。
   - 搜索落地页、一起听卡片、页面标题和图标描述改用 Compose 字符串资源，不再依赖系统 `Locale` 判断，解决中文界面中混入英文文案的问题。
   - 重新执行 `:composeApp:clean :androidApp:assembleDebug`，确保 APK 内 Compose 字符串资源与生成资源一致。
+  - 播放队列标题/清空描述、一起听返回/成员/发送/在线状态也改用字符串资源，中文界面不再混入英文。
   - 验证：`:androidApp:compileDebugKotlin`、`:androidApp:assembleDebug` 通过；真机无新 FATAL 崩溃。APK：`androidApp/build/outputs/apk/debug/EIMusic-0.1.0.apk`。
 - [~] **wasmJs 平台**
   - 2026-11-20 使用 `:composeApp:compileKotlinWasmJs` 验证音频控制、平台日志、通知接口和内存仓储的 Kotlin 编译。

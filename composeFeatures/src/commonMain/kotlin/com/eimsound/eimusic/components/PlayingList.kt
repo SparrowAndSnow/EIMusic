@@ -22,8 +22,11 @@ import com.eimsound.eimusic.views.components.my.LocalPlaylistPickerDialog
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.delete_24px
 import eimusic.composeapp.generated.resources.my_location_fill_24px
+import eimusic.composeapp.generated.resources.queue_clear
+import eimusic.composeapp.generated.resources.queue_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
@@ -44,7 +47,7 @@ fun PlayingList() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Queue",
+                text = stringResource(Res.string.queue_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.textPrimary,
             )
@@ -52,7 +55,7 @@ fun PlayingList() {
                 IconButton(onClick = { playingListViewModel.sendClearQueue() }) {
                     Icon(
                         painter = painterResource(Res.drawable.delete_24px),
-                        contentDescription = "Clear queue",
+                        contentDescription = stringResource(Res.string.queue_clear),
                         tint = palette.textSecondary
                     )
                 }
