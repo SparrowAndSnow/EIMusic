@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.eimsound.eimusic.components.ColumnList
 import com.eimsound.eimusic.components.ConnectionStatusIndicator
-import com.eimsound.eimusic.lang.Locale
 import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.together.Channel
 import com.eimsound.eimusic.together.ChannelMessage
@@ -68,9 +67,14 @@ import eimusic.composeapp.generated.resources.group_24px
 import eimusic.composeapp.generated.resources.join
 import eimusic.composeapp.generated.resources.send_24px
 import eimusic.composeapp.generated.resources.together_channel_id
+import eimusic.composeapp.generated.resources.together_create_card_desc
+import eimusic.composeapp.generated.resources.together_create_card_title
 import eimusic.composeapp.generated.resources.together_create_channel
+import eimusic.composeapp.generated.resources.together_create_room
 import eimusic.composeapp.generated.resources.together_description
 import eimusic.composeapp.generated.resources.together_join_channel
+import eimusic.composeapp.generated.resources.together_join_card_desc
+import eimusic.composeapp.generated.resources.together_join_card_title
 import eimusic.composeapp.generated.resources.together_join_default_channel
 import eimusic.composeapp.generated.resources.together_members
 import eimusic.composeapp.generated.resources.together_message_hint
@@ -180,8 +184,8 @@ private fun ChannelSelectionScreen(
                     TogetherActionCard(
                         modifier = Modifier.weight(1f),
                         iconPainter = painterResource(Res.drawable.group_24px),
-                        title = localizedText("加入朋友的音乐", "Join friends' music"),
-                        description = localizedText("输入房间码，房间中的播放与曲目会为所有人同步。", "Enter a room code; playback and tracks stay in sync for everyone."),
+                        title = stringResource(Res.string.together_join_card_title),
+                        description = stringResource(Res.string.together_join_card_desc),
                         buttonLabel = stringResource(Res.string.together_join_default_channel),
                         filled = false,
                         enabled = !isLoading,
@@ -190,9 +194,9 @@ private fun ChannelSelectionScreen(
                     TogetherActionCard(
                         modifier = Modifier.weight(1f),
                         iconPainter = painterResource(Res.drawable.group_24px),
-                        title = localizedText("创建一个听歌房间", "Create a listening room"),
-                        description = localizedText("邀请朋友加入，一起决定接下来播放什么。", "Invite friends and decide what to play together."),
-                        buttonLabel = stringResource(Res.string.together_create_channel),
+                        title = stringResource(Res.string.together_create_card_title),
+                        description = stringResource(Res.string.together_create_card_desc),
+                        buttonLabel = stringResource(Res.string.together_create_room),
                         filled = true,
                         enabled = !isLoading,
                         onAction = onCreateChannel
@@ -201,8 +205,8 @@ private fun ChannelSelectionScreen(
             } else {
                 TogetherActionCard(
                     iconPainter = painterResource(Res.drawable.group_24px),
-                    title = localizedText("加入朋友的音乐", "Join friends' music"),
-                    description = localizedText("输入房间码，房间中的播放与曲目会为所有人同步。", "Enter a room code; playback and tracks stay in sync for everyone."),
+                    title = stringResource(Res.string.together_join_card_title),
+                    description = stringResource(Res.string.together_join_card_desc),
                     buttonLabel = stringResource(Res.string.together_join_default_channel),
                     filled = false,
                     enabled = !isLoading,
@@ -210,9 +214,9 @@ private fun ChannelSelectionScreen(
                 )
                 TogetherActionCard(
                     iconPainter = painterResource(Res.drawable.group_24px),
-                    title = localizedText("创建一个听歌房间", "Create a listening room"),
-                    description = localizedText("邀请朋友加入，一起决定接下来播放什么。", "Invite friends and decide what to play together."),
-                    buttonLabel = stringResource(Res.string.together_create_channel),
+                    title = stringResource(Res.string.together_create_card_title),
+                    description = stringResource(Res.string.together_create_card_desc),
+                    buttonLabel = stringResource(Res.string.together_create_room),
                     filled = true,
                     enabled = !isLoading,
                     onAction = onCreateChannel
@@ -229,10 +233,6 @@ private fun ChannelSelectionScreen(
         }
     }
 }
-
-@Composable
-private fun localizedText(chinese: String, english: String): String =
-    if (Locale.current.startsWith("zh", ignoreCase = true)) chinese else english
 
 @Composable
 private fun TogetherActionCard(

@@ -98,6 +98,12 @@
   - 首页顶部增加 EIMusic 品牌图标；搜索落地页继续使用筛选、最近搜索和推荐卡片。
   - 修复 Android 资源打包缓存问题：`:composeApp:clean :androidApp:assembleDebug` 后 APK 内 CVR 与生成资源一致，避免字符串资源损坏崩溃。
   - 验证：`:androidApp:compileDebugKotlin`、`:androidApp:assembleDebug` 通过；JVM/Wasm/iOS/Desktop Native 编译回归通过。APK：`androidApp/build/outputs/apk/debug/EIMusic-0.1.0.apk`。
+- [x] **Android 真机回归与本地化修正**（2026-11-21）
+  - 在 RMX8899（1080×2354，474dpi）安装并启动 APK；首页、搜索、音乐库、一起听、设置、全屏播放器和队列弹层均可打开。
+  - 修复音乐库手机横向歌单 `LazyRow` 的 key 类型：`MediaListId` 不是 Android Bundle 可保存类型，改为 `id.toString()`，避免 `SaveableStateHolder` 崩溃。
+  - 搜索落地页、一起听卡片、页面标题和图标描述改用 Compose 字符串资源，不再依赖系统 `Locale` 判断，解决中文界面中混入英文文案的问题。
+  - 重新执行 `:composeApp:clean :androidApp:assembleDebug`，确保 APK 内 Compose 字符串资源与生成资源一致。
+  - 验证：`:androidApp:compileDebugKotlin`、`:androidApp:assembleDebug` 通过；真机无新 FATAL 崩溃。APK：`androidApp/build/outputs/apk/debug/EIMusic-0.1.0.apk`。
 - [~] **wasmJs 平台**
   - 2026-11-20 使用 `:composeApp:compileKotlinWasmJs` 验证音频控制、平台日志、通知接口和内存仓储的 Kotlin 编译。
   - 浏览器启动、选曲和播放待验证。当前设置和仓储数据均为页面内存态。

@@ -75,7 +75,6 @@ import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.playback.PlaybackStore
 import com.eimsound.eimusic.di.koinInject
 import com.eimsound.eimusic.di.koinViewModel
-import com.eimsound.eimusic.lang.Locale
 import com.eimsound.eimusic.layout.rememberNavEntryDecorators
 import com.eimsound.eimusic.route.LocalRoute
 import com.eimsound.eimusic.route.MyRoute
@@ -107,17 +106,41 @@ import com.eimsound.eimusic.views.components.home.RecentTracksRow
 import com.eimsound.eimusic.views.disposeSearchResultViewModel
 import com.eimsound.eimusic.views.rememberSearchResultViewModel
 import eimusic.composeapp.generated.resources.Res
+import eimusic.composeapp.generated.resources.action_back
+import eimusic.composeapp.generated.resources.app_name
 import eimusic.composeapp.generated.resources.arrow_back_24px
 import eimusic.composeapp.generated.resources.music_note_24px
 import eimusic.composeapp.generated.resources.close_24px
 import eimusic.composeapp.generated.resources.pause_circle_fill_24px
+import eimusic.composeapp.generated.resources.player_next
+import eimusic.composeapp.generated.resources.player_previous
+import eimusic.composeapp.generated.resources.player_queue
 import eimusic.composeapp.generated.resources.play_circle_fill_24px
 import eimusic.composeapp.generated.resources.queue_music_24px
+import eimusic.composeapp.generated.resources.route_local
+import eimusic.composeapp.generated.resources.route_my
+import eimusic.composeapp.generated.resources.route_setting
+import eimusic.composeapp.generated.resources.route_together
+import eimusic.composeapp.generated.resources.route_welcome
+import eimusic.composeapp.generated.resources.search
 import eimusic.composeapp.generated.resources.search_24px
+import eimusic.composeapp.generated.resources.search_clear
+import eimusic.composeapp.generated.resources.search_filter_albums
+import eimusic.composeapp.generated.resources.search_filter_all
+import eimusic.composeapp.generated.resources.search_filter_artists
+import eimusic.composeapp.generated.resources.search_filter_playlists
+import eimusic.composeapp.generated.resources.search_filter_tracks
+import eimusic.composeapp.generated.resources.search_landing_subtitle
+import eimusic.composeapp.generated.resources.search_no_recent
+import eimusic.composeapp.generated.resources.search_placeholder
+import eimusic.composeapp.generated.resources.search_recent
+import eimusic.composeapp.generated.resources.search_recommended
+import eimusic.composeapp.generated.resources.search_results_title
 import eimusic.composeapp.generated.resources.skip_next_fill_24px
 import eimusic.composeapp.generated.resources.skip_previous_fill_24px
 import eimusic.composeapp.generated.resources.settings_fill_24px
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private val ExpressiveLight = androidx.compose.material3.lightColorScheme(
     primary = Color(0xFF6750A4), onPrimary = Color.White,
@@ -252,7 +275,7 @@ private fun ExpressiveShell() {
                     ) {
                         if (showBack) {
                             IconButton(onClick = ::goBack) {
-                                Icon(painterResource(Res.drawable.arrow_back_24px), contentDescription = localized("返回", "Back"))
+                                Icon(painterResource(Res.drawable.arrow_back_24px), contentDescription = stringResource(Res.string.action_back))
                             }
                         } else if (currentRoute == WelcomeRoute) {
                             Box(
@@ -280,7 +303,7 @@ private fun ExpressiveShell() {
                         IconButton(onClick = {
                             if (backStack.lastOrNull() !is SettingRoute) backStack.add(SettingRoute())
                         }) {
-                            Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = localized("设置", "Settings"))
+                            Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = stringResource(Res.string.route_setting))
                         }
                     }
                 },
@@ -322,7 +345,7 @@ private fun ExpressiveShell() {
                                         IconButton(onClick = playerViewModel::sendPrevious) {
                                             Icon(
                                                 painterResource(Res.drawable.skip_previous_fill_24px),
-                                                contentDescription = localized("上一首", "Previous"),
+                                                contentDescription = stringResource(Res.string.player_previous),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
@@ -336,7 +359,7 @@ private fun ExpressiveShell() {
                                         IconButton(onClick = playerViewModel::sendNext) {
                                             Icon(
                                                 painterResource(Res.drawable.skip_next_fill_24px),
-                                                contentDescription = localized("下一首", "Next"),
+                                                contentDescription = stringResource(Res.string.player_next),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
@@ -344,7 +367,7 @@ private fun ExpressiveShell() {
                                     IconButton(onClick = { queueVisible = true }) {
                                         Icon(
                                             painterResource(Res.drawable.queue_music_24px),
-                                            contentDescription = localized("播放队列", "Queue"),
+                                            contentDescription = stringResource(Res.string.player_queue),
                                         )
                                     }
                                 }
@@ -440,11 +463,11 @@ private fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = localized("搜索", "Search"),
+            text = stringResource(Res.string.search),
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            text = localized("找到下一首想听的歌。", "Find the next track you want to hear."),
+            text = stringResource(Res.string.search_landing_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -468,12 +491,12 @@ private fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
                     }) {
                         Icon(
                             painter = painterResource(Res.drawable.close_24px),
-                            contentDescription = localized("清空搜索", "Clear search"),
+                            contentDescription = stringResource(Res.string.search_clear),
                         )
                     }
                 }
             } else null,
-            placeholder = { Text(localized("歌曲、艺人或专辑", "Tracks, artists, albums")) },
+            placeholder = { Text(stringResource(Res.string.search_placeholder)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
                 if (query.isNotBlank()) {
@@ -498,7 +521,7 @@ private fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
 
         if (recentTracks.isNotEmpty()) {
             Text(
-                text = localized("此刻推荐", "Recommended now"),
+                text = stringResource(Res.string.search_recommended),
                 style = MaterialTheme.typography.titleMedium,
             )
             RecentTracksRow(
@@ -509,12 +532,12 @@ private fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
         }
 
         Text(
-            text = localized("最近搜索", "Recent searches"),
+            text = stringResource(Res.string.search_recent),
             style = MaterialTheme.typography.titleMedium,
         )
         if (state.recentSearches.isEmpty()) {
             Text(
-                text = localized("还没有搜索记录。", "No recent searches yet."),
+                text = stringResource(Res.string.search_no_recent),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -546,34 +569,29 @@ private fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
 }
 
 @Composable
-private fun searchFilterLabel(filter: SearchFilter): String = when (filter) {
-    SearchFilter.All -> localized("全部", "All")
-    SearchFilter.Tracks -> localized("歌曲", "Tracks")
-    SearchFilter.Albums -> localized("专辑", "Albums")
-    SearchFilter.Artists -> localized("艺术家", "Artists")
-    SearchFilter.Playlists -> localized("歌单", "Playlists")
-}
+private fun searchFilterLabel(filter: SearchFilter): String = stringResource(
+    when (filter) {
+        SearchFilter.All -> Res.string.search_filter_all
+        SearchFilter.Tracks -> Res.string.search_filter_tracks
+        SearchFilter.Albums -> Res.string.search_filter_albums
+        SearchFilter.Artists -> Res.string.search_filter_artists
+        SearchFilter.Playlists -> Res.string.search_filter_playlists
+    }
+)
 
 @Composable
 private fun routeLabel(route: Route): String = when (route) {
-    WelcomeRoute -> localized("首页", "Home")
-    SearchLandingRoute -> localized("搜索", "Search")
-    MyRoute -> localized("音乐库", "Library")
-    TogetherRoute -> localized("一起听", "Together")
+    SearchLandingRoute -> stringResource(Res.string.search)
     else -> (route as TopLevelRoute).localizedRouteName()
 }
 
 @Composable
 private fun destinationTitle(route: Route): String = when (route) {
-    WelcomeRoute -> "EIMusic"
-    is SearchResultRoute -> localized("搜索结果", "Search results")
-    SearchLandingRoute -> localized("搜索", "Search")
-    MyRoute -> localized("音乐库", "Library")
-    LocalRoute -> localized("本地音乐", "Local music")
-    is SettingRoute -> localized("设置", "Settings")
-    TogetherRoute -> localized("一起听", "Together")
+    WelcomeRoute -> stringResource(Res.string.app_name)
+    is SearchResultRoute -> stringResource(Res.string.search_results_title)
+    SearchLandingRoute -> stringResource(Res.string.search)
+    MyRoute -> stringResource(Res.string.route_my)
+    LocalRoute -> stringResource(Res.string.route_local)
+    is SettingRoute -> stringResource(Res.string.route_setting)
+    TogetherRoute -> stringResource(Res.string.route_together)
 }
-
-@Composable
-private fun localized(chinese: String, english: String): String =
-    if (Locale.current.startsWith("zh", ignoreCase = true)) chinese else english

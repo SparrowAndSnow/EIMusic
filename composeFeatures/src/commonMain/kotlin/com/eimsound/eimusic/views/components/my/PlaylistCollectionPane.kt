@@ -85,7 +85,7 @@ fun PlaylistCollectionPane(
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(mediaLists, key = { it.id }) { playlist ->
+            items(mediaLists, key = { it.id.toString() }) { playlist ->
                 CompactPlaylistCard(
                     mediaList = playlist,
                     selected = playlist.id == selectedMediaListId,

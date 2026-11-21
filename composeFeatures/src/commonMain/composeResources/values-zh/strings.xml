@@ -230,4 +230,21 @@
     <string name="search_results_for">“%1$s”的结果</string>
     <string name="player_queue">播放队列</string>
     <string name="setting_light_mode">浅色</string>
+    <string name="together_join_card_title">加入朋友的音乐</string>
+    <string name="together_join_card_desc">输入房间码，房间中的播放与曲目会为所有人同步。</string>
+    <string name="together_create_card_title">创建一个听歌房间</string>
+    <string name="together_create_card_desc">邀请朋友加入，一起决定接下来播放什么。</string>
+    <string name="together_create_room">创建听歌房间</string>
+    <string name="search_landing_subtitle">找到下一首想听的歌。</string>
+    <string name="search_placeholder">歌曲、艺人或专辑</string>
+    <string name="search_clear">清空搜索</string>
+    <string name="search_recent">最近搜索</string>
+    <string name="search_no_recent">还没有搜索记录。</string>
+    <string name="search_recommended">此刻推荐</string>
+    <string name="search_filter_all">全部</string>
+    <string name="search_filter_tracks">歌曲</string>
+    <string name="search_filter_albums">专辑</string>
+    <string name="search_filter_artists">艺术家</string>
+    <string name="search_filter_playlists">歌单</string>
+    <string name="action_back">返回</string>
 </resources>
