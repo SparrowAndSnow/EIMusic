@@ -44,6 +44,8 @@ import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.keyboard_arrow_down_24px
 import eimusic.composeapp.generated.resources.player_close
 import eimusic.composeapp.generated.resources.player_now_playing
+import eimusic.composeapp.generated.resources.player_queue
+import eimusic.composeapp.generated.resources.queue_music_24px
 import eimusic.composeapp.generated.resources.player_next
 import eimusic.composeapp.generated.resources.player_previous
 import eimusic.composeapp.generated.resources.player_unknown_artist
@@ -55,12 +57,16 @@ import org.jetbrains.compose.resources.stringResource
 import com.eimsound.eimusic.di.koinViewModel
 
 @Composable
-expect fun FullScreenPlayer(onDismiss: () -> Unit)
+expect fun FullScreenPlayer(
+    onDismiss: () -> Unit,
+    onOpenQueue: () -> Unit = {},
+)
 
 @Composable
 fun CommonFullScreenPlayer(
     onDismiss: () -> Unit,
-    showVolume: Boolean = true
+    onOpenQueue: () -> Unit = {},
+    showVolume: Boolean = true,
 ) {
     val palette = LocalPalette.current
     val playerViewModel = koinViewModel<PlayerViewModel>()
@@ -104,7 +110,13 @@ fun CommonFullScreenPlayer(
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                 )
-                Box(Modifier.size(48.dp))
+                IconButton(onClick = onOpenQueue) {
+                    Icon(
+                        painter = painterResource(Res.drawable.queue_music_24px),
+                        contentDescription = stringResource(Res.string.player_queue),
+                        tint = palette.textSecondary,
+                    )
+                }
             }
 
             Column(

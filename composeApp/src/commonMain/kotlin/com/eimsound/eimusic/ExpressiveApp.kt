@@ -1,5 +1,6 @@
 package com.eimsound.eimusic
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,6 +53,7 @@ import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -105,6 +108,7 @@ import com.eimsound.eimusic.views.disposeSearchResultViewModel
 import com.eimsound.eimusic.views.rememberSearchResultViewModel
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.arrow_back_24px
+import eimusic.composeapp.generated.resources.music_note_24px
 import eimusic.composeapp.generated.resources.close_24px
 import eimusic.composeapp.generated.resources.pause_circle_fill_24px
 import eimusic.composeapp.generated.resources.play_circle_fill_24px
@@ -250,10 +254,26 @@ private fun ExpressiveShell() {
                             IconButton(onClick = ::goBack) {
                                 Icon(painterResource(Res.drawable.arrow_back_24px), contentDescription = localized("返回", "Back"))
                             }
+                        } else if (currentRoute == WelcomeRoute) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(start = 8.dp)
+                                    .size(32.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.primary),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.music_note_24px),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
                         }
                         Text(
                             text = destinationTitle(currentRoute),
-                            modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 12.dp),
+                            modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 10.dp),
                             style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                         )
@@ -388,7 +408,13 @@ private fun ExpressiveShell() {
                 },
                 color = MaterialTheme.colorScheme.background,
             ) {
-                FullScreenPlayer(onDismiss = { defaultLayoutViewModel.updateFullScreenPlayer(false) })
+                FullScreenPlayer(
+                    onDismiss = { defaultLayoutViewModel.updateFullScreenPlayer(false) },
+                    onOpenQueue = {
+                        defaultLayoutViewModel.updateFullScreenPlayer(false)
+                        queueVisible = true
+                    },
+                )
             }
         }
     }

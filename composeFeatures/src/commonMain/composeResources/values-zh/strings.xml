@@ -228,4 +228,6 @@
     <string name="setting_notification_sound_desc">切换歌曲时播放提示音。</string>
     <string name="search_results_title">搜索结果</string>
     <string name="search_results_for">“%1$s”的结果</string>
+    <string name="player_queue">播放队列</string>
+    <string name="setting_light_mode">浅色</string>
 </resources>

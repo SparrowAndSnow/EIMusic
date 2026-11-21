@@ -227,7 +227,8 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
                                     requestedMediaList = mediaList
                                     showCompactDetail = true
                                 },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
+                                compact = compact,
                             )
                         }
                     } else {
@@ -248,7 +249,8 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
                                     requestedMediaList = mediaList
                                     showCompactDetail = true
                                 },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
+                                compact = compact,
                             )
                         }
                     }
@@ -328,6 +330,7 @@ private fun CompactLibraryHeader(
                 text = stringResource(Res.string.my_playlist_count, playlistCount),
                 style = MaterialTheme.typography.labelLarge,
                 color = palette.accent,
+                modifier = Modifier.weight(1f),
             )
             FilledTonalButton(onClick = onAddPlaylist) {
                 Icon(

@@ -91,6 +91,13 @@
   - 迷你播放器在手机宽度隐藏上一首/下一首和进度条，只保留封面、信息、播放暂停和队列，避免拥挤。
   - 全屏播放器封面按屏幕宽度自适应，设置页为外观/通知项补充说明文案并统一圆角分组。
   - 验证：2026-11-21 `:androidApp:assembleDebug`、`:androidApp:compileDebugKotlin` 通过；产物 `androidApp/build/outputs/apk/debug/EIMusic-0.1.0.apk`。JVM/Wasm/iOS/Desktop Native 编译回归通过。
+- [x] **Android 界面第二轮精修**（2026-11-21）
+  - 音乐库手机宽度歌单改为横向卡片，选中后进入详情；保留紧凑标题栏和新建歌单入口。
+  - 全屏播放器顶部增加队列按钮，关闭全屏后打开播放队列；播放器封面继续按宽度自适应。
+  - 设置页外观改为「跟随系统 / 浅色 / 深色」三选一 FilterChip，通知项保留说明文案。
+  - 首页顶部增加 EIMusic 品牌图标；搜索落地页继续使用筛选、最近搜索和推荐卡片。
+  - 修复 Android 资源打包缓存问题：`:composeApp:clean :androidApp:assembleDebug` 后 APK 内 CVR 与生成资源一致，避免字符串资源损坏崩溃。
+  - 验证：`:androidApp:compileDebugKotlin`、`:androidApp:assembleDebug` 通过；JVM/Wasm/iOS/Desktop Native 编译回归通过。APK：`androidApp/build/outputs/apk/debug/EIMusic-0.1.0.apk`。
 - [~] **wasmJs 平台**
   - 2026-11-20 使用 `:composeApp:compileKotlinWasmJs` 验证音频控制、平台日志、通知接口和内存仓储的 Kotlin 编译。
   - 浏览器启动、选曲和播放待验证。当前设置和仓储数据均为页面内存态。

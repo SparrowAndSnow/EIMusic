@@ -206,4 +206,6 @@
     <string name="setting_notification_sound_desc">Play a sound when the track changes.</string>
     <string name="search_results_title">Search results</string>
     <string name="search_results_for">Results for “%1$s”</string>
+    <string name="player_queue">Queue</string>
+    <string name="setting_light_mode">Light</string>
 </resources>
