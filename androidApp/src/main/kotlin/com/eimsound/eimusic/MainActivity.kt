@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         FileKit.init(this)
         enableEdgeToEdge()
         setContent {
-            App()
+            AndroidApp()
         }
 
     }

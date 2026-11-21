@@ -2,7 +2,7 @@
 
 > 位置：`docs/composeApp-TODO.md` · 维护规矩见 [`PROJECT_RULES.md`](PROJECT_RULES.md)
 > 持久化改造跟踪。terminalApp 已先迁移到 SQLDelight；composeApp 已完成歌单、最近播放/搜索历史的数据接入和会话恢复，`Settings` / `Auth` / `AppConfig` 仍使用 JSON。
-> 更新：2026-11-20
+> 更新：2026-11-21
 
 ## 背景
 
@@ -63,6 +63,19 @@
   - 最终修复深色标题对比度及窄窗播放时间排版后，Linux x64 Debug 重新链接通过，Xvfb 复验深色标题和 640dp 播放栏。
   - `:composeFeatures:compileKotlinWasmJs` 通过。官方 Android 和 Wasm 编译受离线 Lifecycle 等依赖缓存缺口限制，iOS 与其他 Native 目标尚未执行本轮验证。
   - 2026-11-21 Native `Theme.isSystemInDarkTheme` 改为读取 Compose Foundation 的系统主题状态，接入已有「跟随系统」开关。限资源 `:desktopNativeApp:compileKotlinLinuxX64` 通过。桌面系统主题实时变化待运行验证。
+- [~] **Android Material 3 Expressive 应用壳首批接线**（2026-11-21）
+  - 已完成：Android 显式 `AndroidApp()` / `AndroidExpressiveApp()` 入口、四项自适应 Navigation Suite、单根 back stack 和合法旧 lastTab 映射；跳根替换栈、重选回根，根返回首页。搜索输入只在 `SearchLandingRoute`，查询可保存，结果/设置/本地音乐有可见及系统返回。设置齿轮、本地音乐 TextButton、双语音乐库标签就位。
+  - 播放器全屏以遮罩覆盖但保留 `NavDisplay` 和其页面 owner；遮罩屏蔽底层点击与语义，导航和迷你播放器不可见。compact 迷你栏不重复导航栏 inset，expanded rail 下加底部 inset；Scaffold content padding 和 IME padding 正常传递。Android BackHandler 现在尊重 `isBackEnabled`。
+  - Android 入口 `MainActivity` 调为 `AndroidApp()`；`AndroidApp()` 只是共享 `ExpressiveApp()` 的薄包装，common `App()` 也委托同一共享壳。保留 AppCompat Android 依赖与 composeApp 独立资源类包名，分别解决 `AppCompatDelegate` 缺依赖和 Android dex 重复 resource collector。
+  - 验证：2026-11-21 在 user systemd scope 限额下，`:androidApp:assembleDebug` 通过；命令使用 `MemoryHigh=1500M`、`MemoryMax=1800M`、`MemorySwapMax=0`、`CPUQuota=100%`、Gradle `-Xmx1000m`/单 worker。产物 `androidApp/build/outputs/apk/debug/EIMusic-0.1.0.apk`。`git diff --check` 通过。未通过 ADB 安装、卸载或清数据。
+  - 待完成：真机验证返回手势、IME/edge-to-edge、TalkBack 及迷你播放器/队列布局。
+  - 涉及 AndroidApp、composeApp 导航壳、Android `onBackHandler` actual、Navigation Suite 与 AppCompat 依赖、资源类包配置及本 TODO。更新日期：2026-11-21。
+- [x] **共享 Material 3 Expressive 应用壳**（2026-11-21）
+  - 将 Android 已验证的 Expressive 壳上移为 `composeApp/commonMain/ExpressiveApp.kt`，common `App()`、iOS、Wasm、JVM 入口统一使用同一套自适应 Navigation Suite、根 back stack、搜索落地页、设置/本地音乐入口和全屏播放器遮罩。
+  - `AndroidApp()` 变为薄包装，仅保留 Android 入口名；JVM 的自定义 `WindowFrame` 通过 `ExpressiveApp(windowFrame)` 注入并应用窗口 inset。
+  - Navigation Suite 依赖改为 commonMain 提供，移除 androidMain 重复声明；新增 `SearchLandingRoute` 由共享壳使用。
+  - 验证：2026-11-21 `:composeApp:compileKotlinDesktop`、`:androidApp:compileDebugKotlin`、`:wasmApp:compileKotlinWasmJs`、`:iosAppShared:compileKotlinIosSimulatorArm64` 通过；`:desktopApp:run` 启动无崩溃（timeout 退出）。
+  - 待完成：JVM/Wasm/iOS 视觉与交互回归，Android 真机验证。
 - [~] **wasmJs 平台**
   - 2026-11-20 使用 `:composeApp:compileKotlinWasmJs` 验证音频控制、平台日志、通知接口和内存仓储的 Kotlin 编译。
   - 浏览器启动、选曲和播放待验证。当前设置和仓储数据均为页面内存态。

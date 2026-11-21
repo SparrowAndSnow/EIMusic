@@ -65,6 +65,7 @@ kotlin {
         }
         commonTest.dependencies { implementation(kotlin("test")) }
         androidMain.dependencies {
+            implementation(libs.androidx.appcompat)
             implementation(libs.androidx.core.ktx)
             implementation(libs.coil.compose.image.loader)
             implementation(libs.coil.compose.image.loader.network.ktor)

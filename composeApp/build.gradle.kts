@@ -11,6 +11,10 @@ plugins {
 
 }
 
+compose.resources {
+    packageOfResClass = "eimusic.composeapp.shell.resources"
+}
+
 kotlin {
     android {
         namespace = "com.eimsound.eimusic.composeapp"
@@ -47,6 +51,10 @@ kotlin {
             implementation(libs.bundles.koin)
             implementation(libs.atomicfu)
             implementation(libs.bundles.navigation)
+            implementation(libs.compose.material3.adaptive)
+            implementation(libs.compose.material3.adaptive.layout)
+            implementation(libs.compose.material3.adaptive.navigation)
+            implementation(libs.compose.material3.adaptive.navigation.suite)
         }
 
         wasmJsMain.dependencies {

@@ -19,7 +19,7 @@ actual fun onBackHandler(
     )
     NavigationBackHandler(
         state = navEventState,
-        isBackEnabled = true,
+        isBackEnabled = isBackEnabled,
         onBackCancelled = onBackCancelled,
         onBackCompleted = onBackCompleted,
     )

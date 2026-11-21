@@ -66,6 +66,9 @@ object WelcomeRoute : TopLevelRoute {
 @Serializable
 data class SearchResultRoute(val query: String) : Route
 
+@Serializable
+object SearchLandingRoute : Route
+
 val routes: List<TopLevelRoute> = listOf(WelcomeRoute, MyRoute, LocalRoute, TogetherRoute, SettingRoute())
 
 @Composable
