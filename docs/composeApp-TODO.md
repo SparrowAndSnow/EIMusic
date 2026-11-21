@@ -52,6 +52,15 @@
 
 ## 待做
 
+- [~] **Desktop Native 独立应用壳切换**（2026-11-21）
+  - 新增 `composeFeatures`，以相同的 Android、iOS、Wasm、JVM Desktop 和 Desktop Native targets 持有共享页面、ViewModels、主题、资源和平台 UI actual；`composeUi` 继续只承载通用布局组件，`shared` 持有业务状态和仓储。
+  - Android、iOS、Wasm 与 JVM Desktop 仍由 `composeApp` 持有 Navigation 3、路由、state decorators、根布局和 Android ViewModel lifecycle 装配。Native 壳独立持有窗口、Koin 生命周期、导航状态与全屏播放状态，并复用共享页面、播放器、设置和业务 bindings。
+  - Native 歌单创建和详情选择使用按调用返回的 suspending `PlaylistStore` API；详情选择按请求代次丢弃过期结果，Composable 离开或所选歌单变化会取消旧任务。Native 默认 `Typography()`，窗口宽度管理侧栏、内容和队列窗格。
+  - 现有 Native 宿主能力沿用 `nativePlatform` 与 `desktopNativeApp`：SDL 音频引擎、原有数据库文件/路径、配置存储及已配置目录的本地曲目扫描。`openDirectoryPicker()` 的 Native actual 目前返回 `null`，因此 Native 设置页暂不能通过文件选择器新增路径；OS 通知音频未接线，更新链接也不能由 Native 壳打开，不伪报成功。
+  - 迁移前歌单原型的 Linux x64 链接及 Xvfb/临时 SQLite 运行记录：启动、空名称校验、创建后保存单条、缩放时保留草稿和选择、宽窗并排/窄窗单栏、播放本地 WAV 后返回歌单仍继续播放均通过。原型入口已移除。
+  - 2026-11-21 迁移后 `:desktopNativeApp:linkDebugExecutableLinuxX64` 与 `:composeApp:compileKotlinDesktop` 通过。Xvfb 临时 SQLite 验证新壳默认启动、页面切换、设置主题、歌单草稿缩放与保存、宽屏并排详情、本地 WAV 播放与全屏播放器、重启恢复音乐库页和当前曲目。搜索验证到页面入口，一起听验证到连接界面，服务端结果与实际听音待验证。
+  - 最终修复深色标题对比度及窄窗播放时间排版后，Linux x64 Debug 重新链接通过，Xvfb 复验深色标题和 640dp 播放栏。
+  - `:composeFeatures:compileKotlinWasmJs` 通过。官方 Android 和 Wasm 编译受离线 Lifecycle 等依赖缓存缺口限制，iOS 与其他 Native 目标尚未执行本轮验证。
 - [~] **wasmJs 平台**
   - 2026-11-20 使用 `:composeApp:compileKotlinWasmJs` 验证音频控制、平台日志、通知接口和内存仓储的 Kotlin 编译。
   - 浏览器启动、选曲和播放待验证。当前设置和仓储数据均为页面内存态。

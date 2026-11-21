@@ -9,7 +9,7 @@
 | Android | ✅ | `:androidApp:assembleDebug` 通过；CI 构建 debug APK，Release 使用签名 release APK |
 | iOS | 🚧 | Kotlin 模拟器目标编译通过，Xcode 链接和运行待验证 |
 | Desktop (JVM) | ✅ | `:desktopApp:run`，不发布 Desktop 发行包 |
-| Desktop Native | 🚧 | Linux x64 编译、链接与启动已验证；音频通过共享 `nativePlatform` 接入 miniaudio |
+| Desktop Native | 🚧 | 独立壳迁移后 Linux x64 Kotlin 编译通过；链接与启动待人工验收，音频通过共享 `nativePlatform` 接入 miniaudio |
 | Web（wasmJs） | 🚧 | Kotlin 编译通过，浏览器运行待验证 |
 | Terminal Linux | ✅ | Release 二进制已构建；Debug 链接已加入 CI |
 | Terminal Windows | ✅ | Release workflow 曾成功构建；MSYS2 shell 下 Debug/Release 链接路径待新 workflow 实际运行验证 |
@@ -20,10 +20,11 @@
 
 ## 模块
 
-- `composeApp` — Compose Multiplatform 共享 UI 库（页面、VM、资源、UI actual）
-- `composeUi` — 无业务依赖的公共 Compose 布局模块；当前承载播放器栏与曲目列表布局，平台入口由 `composeApp` 组合业务状态和交互
+- `composeApp` — Android、iOS、Wasm 与 JVM Desktop 的官方应用壳（Navigation 3 路由、平台宿主与应用装配）
+- `composeFeatures` — 跨 Android、iOS、Wasm、JVM Desktop 与 Desktop Native 的共享页面、ViewModel、主题、资源和 UI 适配
+- `composeUi` — 无业务依赖的公共 Compose 布局模块；当前承载播放器栏与曲目列表布局，由 `composeFeatures` 组合业务状态和交互
 - `desktopApp` — JVM 桌面应用入口与 Compose Desktop 打包
-- `desktopNativeApp` — Compose Native 桌面应用入口、Native-only DI、数据库与文件存储、配置路径和 SDL UI dispatcher；共享页面仍由 `composeApp` 提供
+- `desktopNativeApp` — 独立 Compose Native 桌面应用入口、原生导航壳与 Native-only DI、数据库、文件存储、配置路径和 SDL UI dispatcher
 - `nativePlatform` — GUI/TUI 共用的 Kotlin/Native 音频、原生存储、SQLite 工厂和平台配置目录实现
 - `androidApp` — Android 应用入口
 - `wasmApp` — wasmJs 浏览器应用入口
@@ -34,8 +35,9 @@
 - `server` — Ktor 服务端（认证、房间同步、网易云接口代理）
 - `terminalApp` — 基于 Mosaic 的终端（TUI）客户端
 
-依赖注入：`composeApp/commonMain` 提供跨平台 `commonModule` 与接收平台数据库工厂的 SQLDelight 仓储模块；Desktop Native 的 platform module、数据库、文件存储和配置路径由 `desktopNativeApp` 提供，并通过 `initKoin(platformModule)` 注入。其他平台由各自入口创建当前数据库工厂和 `IStorage` 实现。
-- Desktop Native 入口在初始化 Koin 前把 SDL `ComposeWindow` dispatcher 注入 composeApp 的 `appMainDispatcher` actual；`PlaybackStore`/`PlaybackEventBridge` 使用 `Dispatchers.Default`，避免磁盘/网络阻塞 UI。
+依赖注入：`composeFeatures` 提供可由官方壳与 Native 壳共同装配的业务 bindings 和 SQLDelight 数据库模块；启动入口及平台服务仍由各应用壳负责。Desktop Native 入口创建独立 Koin 容器，在初始化共享 ViewModel 前把 SDL `ComposeWindow` dispatcher 注入 `appMainDispatcher` actual；播放状态与会话恢复复用 `shared`。
+
+Desktop Native 默认直接运行自己的窗口导航壳，提供首页、歌单与播放队列、搜索、本地音乐、一起听、设置和全屏播放器。它直接依赖 `composeFeatures`、`composeUi`、`shared` 与 `nativePlatform`，不依赖 `composeApp`。Native OS 通知音频尚未接线。
 
 ## 技术栈
 
