@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.views
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.theme.LocalRadii
 import com.eimsound.eimusic.Result
+import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.PlayingListViewModel
@@ -41,6 +44,11 @@ import com.eimsound.eimusic.views.components.my.PlaylistCollectionPane
 import com.eimsound.eimusic.views.components.my.PlaylistDetailPane
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.add_24px
+import eimusic.composeapp.generated.resources.library_favorites_description
+import eimusic.composeapp.generated.resources.library_favorites_title
+import eimusic.composeapp.generated.resources.library_tab_favorites
+import eimusic.composeapp.generated.resources.library_tab_local
+import eimusic.composeapp.generated.resources.library_tab_playlists
 import eimusic.composeapp.generated.resources.my_add_playlist
 import eimusic.composeapp.generated.resources.my_create_local
 import eimusic.composeapp.generated.resources.my_error_title
@@ -53,6 +61,8 @@ import org.jetbrains.compose.resources.stringResource
 import com.eimsound.eimusic.di.koinViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+
+private enum class LibraryTab { Playlists, Favorites, Local }
 
 @Composable
 fun MyView(onBackToHome: (() -> Unit)? = null) {
@@ -69,6 +79,7 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
     var requestedMediaList by remember { mutableStateOf<MediaList?>(null) }
     var isCreatingPlaylist by remember { mutableStateOf(false) }
     var createPlaylistError by remember { mutableStateOf<String?>(null) }
+    var selectedTab by rememberSaveable { mutableStateOf(LibraryTab.Playlists) }
     val scope = rememberCoroutineScope()
 
     fun handleBack() {
@@ -171,54 +182,85 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
             .fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        MyLibraryScaffold(
-            modifier = Modifier.weight(1f),
-            isCompactDetailVisible = showCompactDetail && (requestedMediaList ?: state.selectedMediaList) != null,
-            collectionPane = {
-                Column {
-                    MyHeroSection(
-                        playlistCount = state.playlists.size,
-                        onAddPlaylist = { showAddDialog = true },
-                        onCreateLocal = { showCreateDialog = true },
-                        onRefresh = myViewModel::load,
-                        isLoading = state.isLoading
-                    )
-                    PlaylistCollectionPane(
-                        mediaLists = state.playlists,
-                        selectedMediaListId = (requestedMediaList ?: state.selectedMediaList)?.id,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = selectedTab == LibraryTab.Playlists,
+                onClick = { selectedTab = LibraryTab.Playlists },
+                label = { Text(stringResource(Res.string.library_tab_playlists)) },
+            )
+            FilterChip(
+                selected = selectedTab == LibraryTab.Favorites,
+                onClick = { selectedTab = LibraryTab.Favorites },
+                label = { Text(stringResource(Res.string.library_tab_favorites)) },
+            )
+            FilterChip(
+                selected = selectedTab == LibraryTab.Local,
+                onClick = { selectedTab = LibraryTab.Local },
+                label = { Text(stringResource(Res.string.library_tab_local)) },
+            )
+        }
+
+        when (selectedTab) {
+            LibraryTab.Playlists -> MyLibraryScaffold(
+                modifier = Modifier.weight(1f),
+                isCompactDetailVisible = showCompactDetail && (requestedMediaList ?: state.selectedMediaList) != null,
+                collectionPane = {
+                    Column {
+                        MyHeroSection(
+                            playlistCount = state.playlists.size,
+                            onAddPlaylist = { showAddDialog = true },
+                            onCreateLocal = { showCreateDialog = true },
+                            onRefresh = myViewModel::load,
+                            isLoading = state.isLoading
+                        )
+                        PlaylistCollectionPane(
+                            mediaLists = state.playlists,
+                            selectedMediaListId = (requestedMediaList ?: state.selectedMediaList)?.id,
+                            isLoading = state.isLoading,
+                            onRefresh = myViewModel::load,
+                            onSelectMediaList = { mediaList ->
+                                requestedMediaList = mediaList
+                                showCompactDetail = true
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                },
+                detailPane = { showCompactBack ->
+                    PlaylistDetailPane(
+                        mediaList = requestedMediaList ?: state.selectedMediaList,
                         isLoading = state.isLoading,
-                        onRefresh = myViewModel::load,
-                        onSelectMediaList = { mediaList ->
-                            requestedMediaList = mediaList
-                            showCompactDetail = true
+                        showCompactBack = showCompactBack,
+                        onBack = ::handleBack,
+                        backEnabled = !showAddDialog && !showCreateDialog && state.error == null &&
+                            (onBackToHome != null || requestedMediaList != null || state.selectedMediaList != null),
+                        onRemove = {
+                            state.selectedMediaList?.let { playlist ->
+                                myViewModel.remove(playlist)
+                            }
                         },
-                        modifier = Modifier.weight(1f)
+                        onRefresh = {
+                            val mediaList = state.selectedMediaList
+                            if (mediaList != null) myViewModel.refreshMediaList(mediaList)
+                        },
+                        onRemoveTrack = { index -> myViewModel.removeTrackAt(index) },
+                        onMoveTrack = { from, to -> myViewModel.moveTrack(from, to) },
                     )
                 }
+            )
 
-            },
-            detailPane = { showCompactBack ->
-                PlaylistDetailPane(
-                    mediaList = requestedMediaList ?: state.selectedMediaList,
-                    isLoading = state.isLoading,
-                    showCompactBack = showCompactBack,
-                    onBack = ::handleBack,
-                    backEnabled = !showAddDialog && !showCreateDialog && state.error == null &&
-                        (onBackToHome != null || requestedMediaList != null || state.selectedMediaList != null),
-                    onRemove = {
-                        state.selectedMediaList?.let { playlist ->
-                            myViewModel.remove(playlist)
-                        }
-                    },
-                    onRefresh = {
-                        val mediaList = state.selectedMediaList
-                        if (mediaList != null) myViewModel.refreshMediaList(mediaList)
-                    },
-                    onRemoveTrack = { index -> myViewModel.removeTrackAt(index) },
-                    onMoveTrack = { from, to -> myViewModel.moveTrack(from, to) },
+            LibraryTab.Favorites -> Box(Modifier.weight(1f)) {
+                MessageStateView(
+                    title = stringResource(Res.string.library_favorites_title),
+                    description = stringResource(Res.string.library_favorites_description),
                 )
             }
-        )
+
+            LibraryTab.Local -> LocalView()
+        }
     }
 }
 @Composable

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,9 +59,12 @@ import androidx.compose.ui.zIndex
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
+import com.eimsound.eimusic.components.PlayPauseButton
+import com.eimsound.eimusic.components.PlayerSlider
 import com.eimsound.eimusic.components.PlayingList
 import com.eimsound.eimusic.components.TrackImage
 import com.eimsound.eimusic.db.SessionRepository
+import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.di.koinInject
 import com.eimsound.eimusic.di.koinViewModel
 import com.eimsound.eimusic.lang.Locale
@@ -92,10 +98,13 @@ import com.eimsound.eimusic.views.disposeSearchResultViewModel
 import com.eimsound.eimusic.views.rememberSearchResultViewModel
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.arrow_back_24px
+import eimusic.composeapp.generated.resources.close_24px
 import eimusic.composeapp.generated.resources.pause_circle_fill_24px
 import eimusic.composeapp.generated.resources.play_circle_fill_24px
 import eimusic.composeapp.generated.resources.queue_music_24px
 import eimusic.composeapp.generated.resources.search_24px
+import eimusic.composeapp.generated.resources.skip_next_fill_24px
+import eimusic.composeapp.generated.resources.skip_previous_fill_24px
 import eimusic.composeapp.generated.resources.settings_fill_24px
 import org.jetbrains.compose.resources.painterResource
 
@@ -241,11 +250,6 @@ private fun ExpressiveShell() {
                             style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                         )
-                        if (currentRoute == MyRoute) {
-                            TextButton(onClick = { backStack.add(LocalRoute) }) {
-                                Text(localized("本地音乐", "Local music"))
-                            }
-                        }
                         IconButton(onClick = {
                             if (backStack.lastOrNull() !is SettingRoute) backStack.add(SettingRoute())
                         }) {
@@ -255,33 +259,73 @@ private fun ExpressiveShell() {
                 },
                 bottomBar = {
                     if (playerState.current != null) {
-                        Row(
+                        Column(
                             Modifier.fillMaxWidth()
                                 .then(if (navigationSuiteType == NavigationSuiteType.NavigationBar) Modifier else Modifier.navigationBarsPadding())
-                                .clickable { defaultLayoutViewModel.updateFullScreenPlayer(true) }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                .padding(top = 6.dp, bottom = 4.dp),
                         ) {
-                            TrackImage(
-                                modifier = Modifier.size(52.dp),
-                                image = playerState.current?.album?.image,
-                                isPlaying = playerState.playState.isPlaying,
-                                onPlayClick = { defaultLayoutViewModel.updateFullScreenPlayer(true) },
-                            )
-                            Column(Modifier.weight(1f).clickable { defaultLayoutViewModel.updateFullScreenPlayer(true) }) {
-                                Text(playerState.current?.name.orEmpty(), maxLines = 1, style = MaterialTheme.typography.titleSmall)
-                                Text(playerState.current?.artists?.joinToString(", ") { it.name ?: "" }.orEmpty(), maxLines = 1, style = MaterialTheme.typography.bodySmall)
-                            }
-                            IconButton(onClick = { playerViewModel.sendIsPlaying(!playerState.playState.isPlaying) }) {
-                                Icon(
-                                    painter = painterResource(if (playerState.playState.isPlaying) Res.drawable.pause_circle_fill_24px else Res.drawable.play_circle_fill_24px),
-                                    contentDescription = localized(if (playerState.playState.isPlaying) "暂停" else "播放", if (playerState.playState.isPlaying) "Pause" else "Play"),
-                                    tint = MaterialTheme.colorScheme.primary,
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clickable { defaultLayoutViewModel.updateFullScreenPlayer(true) }
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                TrackImage(
+                                    modifier = Modifier.size(48.dp),
+                                    image = playerState.current?.album?.image,
+                                    isPlaying = playerState.playState.isPlaying,
+                                    onPlayClick = { defaultLayoutViewModel.updateFullScreenPlayer(true) },
                                 )
+                                Column(Modifier.weight(1f).clickable { defaultLayoutViewModel.updateFullScreenPlayer(true) }) {
+                                    Text(
+                                        playerState.current?.name.orEmpty(),
+                                        maxLines = 1,
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        playerState.current?.artists?.joinToString(", ") { it.name.orEmpty() }.orEmpty(),
+                                        maxLines = 1,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                                IconButton(onClick = playerViewModel::sendPrevious) {
+                                    Icon(
+                                        painterResource(Res.drawable.skip_previous_fill_24px),
+                                        contentDescription = localized("上一首", "Previous"),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                PlayPauseButton(
+                                    isPlaying = playerState.playState.isPlaying,
+                                    onIsPlayingChanged = playerViewModel::sendIsPlaying,
+                                    modifier = Modifier.size(40.dp),
+                                )
+                                IconButton(onClick = playerViewModel::sendNext) {
+                                    Icon(
+                                        painterResource(Res.drawable.skip_next_fill_24px),
+                                        contentDescription = localized("下一首", "Next"),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                IconButton(onClick = { queueVisible = true }) {
+                                    Icon(
+                                        painterResource(Res.drawable.queue_music_24px),
+                                        contentDescription = localized("播放队列", "Queue"),
+                                    )
+                                }
                             }
-                            IconButton(onClick = { queueVisible = true }) {
-                                Icon(painterResource(Res.drawable.queue_music_24px), contentDescription = localized("播放队列", "Queue"))
+                            Box(Modifier.padding(horizontal = 16.dp)) {
+                                PlayerSlider(
+                                    value = Duration(playerState.duration).toPercent(Duration(playerState.position)),
+                                    bufferValue = playerState.bufferProgress,
+                                    showBufferProgress = playerState.playState.isPlaying,
+                                    onValueChangeFinished = { progress ->
+                                        playerState.duration.let { duration ->
+                                            playerViewModel.sendSeek(Duration(duration).percentOf(progress))
+                                        }
+                                    },
+                                )
                             }
                         }
                     }
@@ -335,13 +379,49 @@ private fun SearchLanding(onSearch: (String) -> Unit) {
     val state by searchStore.state.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = localized("搜索", "Search"),
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Text(
+            text = localized("找到下一首想听的歌。", "Find the next track you want to hear."),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         OutlinedTextField(
             value = query,
             onValueChange = { query = it; searchStore.updateQuery(it) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            label = { Text(localized("歌曲、艺人或专辑", "Tracks, artists, albums")) },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(Res.drawable.search_24px),
+                    contentDescription = null,
+                )
+            },
+            trailingIcon = if (query.isNotBlank()) {
+                {
+                    IconButton(onClick = {
+                        query = ""
+                        searchStore.updateQuery("")
+                        focusManager.clearFocus()
+                    }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.close_24px),
+                            contentDescription = localized("清空搜索", "Clear search"),
+                        )
+                    }
+                }
+            } else null,
+            placeholder = { Text(localized("歌曲、艺人或专辑", "Tracks, artists, albums")) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
                 if (query.isNotBlank()) {
@@ -350,16 +430,37 @@ private fun SearchLanding(onSearch: (String) -> Unit) {
                 }
             }),
         )
-        Text(localized("最近搜索", "Recent searches"), style = MaterialTheme.typography.titleMedium)
-        state.recentSearches.forEach { recent ->
-            TextButton(
-                onClick = {
-                    query = recent
-                    searchStore.updateQuery(recent)
-                    onSearch(recent)
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(recent) }
+
+        Text(
+            text = localized("最近搜索", "Recent searches"),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (state.recentSearches.isEmpty()) {
+            Text(
+                text = localized("还没有搜索记录。", "No recent searches yet."),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.recentSearches.forEach { recent ->
+                    AssistChip(
+                        onClick = {
+                            query = recent
+                            searchStore.updateQuery(recent)
+                            onSearch(recent)
+                        },
+                        label = { Text(recent) },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(Res.drawable.search_24px),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                    )
+                }
+            }
         }
     }
 }

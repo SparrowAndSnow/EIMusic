@@ -3,6 +3,7 @@ package com.eimsound.eimusic.views
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +22,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.eimsound.eimusic.components.ColumnList
 import com.eimsound.eimusic.components.ConnectionStatusIndicator
+import com.eimsound.eimusic.lang.Locale
 import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.together.Channel
 import com.eimsound.eimusic.together.ChannelMessage
@@ -150,61 +153,144 @@ private fun ChannelSelectionScreen(
 ) {
     val palette = LocalPalette.current
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.26f)
-    ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val wide = maxWidth >= 720.dp
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Icon(
-                painter = painterResource(Res.drawable.group_24px),
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = palette.accent
-            )
-
             Text(
                 text = stringResource(Res.string.together_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = palette.textPrimary,
-                modifier = Modifier.padding(top = 14.dp)
+                color = palette.textPrimary
             )
             Text(
                 text = stringResource(Res.string.together_description),
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.textSecondary,
-                modifier = Modifier.padding(top = 8.dp)
+                color = palette.textSecondary
             )
+
+            if (wide) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    TogetherActionCard(
+                        modifier = Modifier.weight(1f),
+                        iconPainter = painterResource(Res.drawable.group_24px),
+                        title = localizedText("加入朋友的音乐", "Join friends' music"),
+                        description = localizedText("输入房间码，房间中的播放与曲目会为所有人同步。", "Enter a room code; playback and tracks stay in sync for everyone."),
+                        buttonLabel = stringResource(Res.string.together_join_default_channel),
+                        filled = false,
+                        enabled = !isLoading,
+                        onAction = { onJoinChannel(DEFAULT_CHANNEL_ID) }
+                    )
+                    TogetherActionCard(
+                        modifier = Modifier.weight(1f),
+                        iconPainter = painterResource(Res.drawable.group_24px),
+                        title = localizedText("创建一个听歌房间", "Create a listening room"),
+                        description = localizedText("邀请朋友加入，一起决定接下来播放什么。", "Invite friends and decide what to play together."),
+                        buttonLabel = stringResource(Res.string.together_create_channel),
+                        filled = true,
+                        enabled = !isLoading,
+                        onAction = onCreateChannel
+                    )
+                }
+            } else {
+                TogetherActionCard(
+                    iconPainter = painterResource(Res.drawable.group_24px),
+                    title = localizedText("加入朋友的音乐", "Join friends' music"),
+                    description = localizedText("输入房间码，房间中的播放与曲目会为所有人同步。", "Enter a room code; playback and tracks stay in sync for everyone."),
+                    buttonLabel = stringResource(Res.string.together_join_default_channel),
+                    filled = false,
+                    enabled = !isLoading,
+                    onAction = { onJoinChannel(DEFAULT_CHANNEL_ID) }
+                )
+                TogetherActionCard(
+                    iconPainter = painterResource(Res.drawable.group_24px),
+                    title = localizedText("创建一个听歌房间", "Create a listening room"),
+                    description = localizedText("邀请朋友加入，一起决定接下来播放什么。", "Invite friends and decide what to play together."),
+                    buttonLabel = stringResource(Res.string.together_create_channel),
+                    filled = true,
+                    enabled = !isLoading,
+                    onAction = onCreateChannel
+                )
+            }
 
             ConnectionStatusIndicator(
                 connectionState = connectionState,
                 onReconnect = onReconnect,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 16.dp)
+                    .padding(top = 4.dp)
             )
+        }
+    }
+}
 
-            Button(
-                onClick = { onJoinChannel(DEFAULT_CHANNEL_ID) },
-                enabled = !isLoading,
-                modifier = Modifier
-                    .padding(top = 16.dp)
-                    .fillMaxWidth()
-            ) {
-                Text(stringResource(Res.string.together_join_default_channel))
-            }
+@Composable
+private fun localizedText(chinese: String, english: String): String =
+    if (Locale.current.startsWith("zh", ignoreCase = true)) chinese else english
 
-            TextButton(
-                onClick = onCreateChannel,
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                Text(stringResource(Res.string.together_create_channel))
+@Composable
+private fun TogetherActionCard(
+    iconPainter: androidx.compose.ui.graphics.painter.Painter,
+    title: String,
+    description: String,
+    buttonLabel: String,
+    filled: Boolean,
+    enabled: Boolean,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalPalette.current
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f)
+    ) {
+        Column(
+            modifier = Modifier.padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                painter = iconPainter,
+                contentDescription = null,
+                modifier = Modifier.size(36.dp),
+                tint = palette.accent
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = palette.textPrimary
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.textSecondary
+            )
+            if (filled) {
+                Button(
+                    onClick = onAction,
+                    enabled = enabled,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                ) {
+                    Text(buttonLabel)
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onAction,
+                    enabled = enabled,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                ) {
+                    Text(buttonLabel)
+                }
             }
         }
     }

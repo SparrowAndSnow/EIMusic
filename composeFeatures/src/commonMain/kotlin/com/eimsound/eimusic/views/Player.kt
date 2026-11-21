@@ -40,6 +40,7 @@ import com.eimsound.eimusic.viewmodel.PlayerViewModel
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.keyboard_arrow_down_24px
 import eimusic.composeapp.generated.resources.player_close
+import eimusic.composeapp.generated.resources.player_now_playing
 import eimusic.composeapp.generated.resources.player_next
 import eimusic.composeapp.generated.resources.player_previous
 import eimusic.composeapp.generated.resources.player_unknown_artist
@@ -73,124 +74,138 @@ fun CommonFullScreenPlayer(
         WindowDragHandle(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(32.dp)
         )
 
-        Box(Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 40.dp, vertical = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    TrackImage(
-                        modifier = Modifier
-                            .size(320.dp)
-                            .clip(RoundedCornerShape(20.dp)),
-                        image = state.current?.album?.image,
-                        isPlaying = state.playState.isPlaying,
-                    ) {
-                        playerViewModel.sendIsPlaying(!state.playState.isPlaying)
-                    }
-
-                    Text(
-                        text = state.current?.name ?: stringResource(Res.string.player_unknown_track),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = palette.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 18.dp)
-                    )
-                    Text(
-                        text = state.current?.artists?.joinToString(", ") { it.name ?: "" }
-                            ?: stringResource(Res.string.player_unknown_artist),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 6.dp)
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        painter = painterResource(Res.drawable.keyboard_arrow_down_24px),
+                        contentDescription = stringResource(Res.string.player_close),
+                        tint = palette.textPrimary
                     )
                 }
+                Text(
+                    text = stringResource(Res.string.player_now_playing),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.textPrimary,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
+                Box(Modifier.size(48.dp))
+            }
 
-                Column(
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                TrackImage(
+                    modifier = Modifier
+                        .size(320.dp)
+                        .clip(RoundedCornerShape(24.dp)),
+                    image = state.current?.album?.image,
+                    isPlaying = state.playState.isPlaying,
+                ) {
+                    playerViewModel.sendIsPlaying(!state.playState.isPlaying)
+                }
+
+                Text(
+                    text = state.current?.name ?: stringResource(Res.string.player_unknown_track),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 18.dp)
+                )
+                Text(
+                    text = state.current?.artists?.joinToString(", ") { it.name ?: "" }
+                        ?: stringResource(Res.string.player_unknown_artist),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                PlayerSlider(
+                    value = Duration(state.duration).toPercent(Duration(state.position)),
+                    bufferValue = state.bufferProgress,
+                    showBufferProgress = state.playState.isPlaying,
+                    onValueChangeFinished = { progress ->
+                        state.duration.let { duration ->
+                            playerViewModel.sendSeek(Duration(duration).percentOf(progress))
+                        }
+                    }
+                )
+
+                TimeDisplay(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
+                        .padding(top = 8.dp),
+                    position = Duration(state.position),
+                    duration = Duration(state.duration),
+                    isDragging = false,
+                    draggingPosition = Duration(0)
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 18.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PlayerSlider(
-                        value = Duration(state.duration).toPercent(Duration(state.position)),
-                        bufferValue = state.bufferProgress,
-                        showBufferProgress = state.playState.isPlaying,
-                        onValueChangeFinished = { progress ->
-                            state.duration.let { duration ->
-                                playerViewModel.sendSeek(Duration(duration).percentOf(progress))
-                            }
-                        }
+                    PlayModeButton(
+                        playMode = state.playMode,
+                        onPlayModeChanged = playerViewModel::sendPlayModeChanged
                     )
-
-                    TimeDisplay(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                        position = Duration(state.position),
-                        duration = Duration(state.duration),
-                        isDragging = false,
-                        draggingPosition = Duration(0)
+                    IconButton(onClick = playerViewModel::sendPrevious) {
+                        Icon(
+                            painter = painterResource(Res.drawable.skip_previous_fill_24px),
+                            contentDescription = stringResource(Res.string.player_previous),
+                            tint = palette.textSecondary
+                        )
+                    }
+                    PlayPauseButton(
+                        isPlaying = state.playState.isPlaying,
+                        onIsPlayingChanged = playerViewModel::sendIsPlaying,
+                        modifier = Modifier.size(72.dp)
                     )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 18.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        PlayModeButton(
-                            playMode = state.playMode,
-                            onPlayModeChanged = playerViewModel::sendPlayModeChanged
+                    IconButton(onClick = playerViewModel::sendNext) {
+                        Icon(
+                            painter = painterResource(Res.drawable.skip_next_fill_24px),
+                            contentDescription = stringResource(Res.string.player_next),
+                            tint = palette.textSecondary
                         )
-                        IconButton(onClick = playerViewModel::sendPrevious) {
-                            Icon(
-                                painter = painterResource(Res.drawable.skip_previous_fill_24px),
-                                contentDescription = stringResource(Res.string.player_previous),
-                                tint = palette.textSecondary
-                            )
-                        }
-                        PlayPauseButton(
-                            isPlaying = state.playState.isPlaying,
-                            onIsPlayingChanged = playerViewModel::sendIsPlaying,
-                            modifier = Modifier.size(72.dp)
-                        )
-                        IconButton(onClick = playerViewModel::sendNext) {
-                            Icon(
-                                painter = painterResource(Res.drawable.skip_next_fill_24px),
-                                contentDescription = stringResource(Res.string.player_next),
-                                tint = palette.textSecondary
-                            )
-                        }
+                    }
 
-                        if (showVolume) {
-                            Volume(
-                                volume = state.volume,
-                                isMute = state.isMute,
-                                onVolumeChanged = playerViewModel::onVolumeChanged,
-                                onIsMuteChanged = playerViewModel::onIsMuteChanged
-                            )
-                        }
-                        IconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.keyboard_arrow_down_24px),
-                                contentDescription = stringResource(Res.string.player_close),
-                                tint = palette.textPrimary
-                            )
-                        }
+                    if (showVolume) {
+                        Volume(
+                            volume = state.volume,
+                            isMute = state.isMute,
+                            onVolumeChanged = playerViewModel::onVolumeChanged,
+                            onIsMuteChanged = playerViewModel::onIsMuteChanged
+                        )
                     }
                 }
             }

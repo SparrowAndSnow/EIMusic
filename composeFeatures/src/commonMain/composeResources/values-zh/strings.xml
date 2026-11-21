@@ -216,4 +216,12 @@
 
     <string name="config_sources_empty">暂无源地址，请在下方添加</string>
     <string name="config_sources_url_hint">https://</string>
+    <string name="action_play">播放</string>
+    <string name="welcome_recently_played">最近播放</string>
+    <string name="library_tab_playlists">歌单</string>
+    <string name="library_tab_favorites">收藏</string>
+    <string name="library_tab_local">本地音乐</string>
+    <string name="library_favorites_title">暂无收藏</string>
+    <string name="library_favorites_description">收藏的歌曲会显示在这里。</string>
+    <string name="player_now_playing">正在播放</string>
 </resources>

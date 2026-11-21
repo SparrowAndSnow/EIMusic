@@ -76,6 +76,14 @@
   - Navigation Suite 依赖改为 commonMain 提供，移除 androidMain 重复声明；新增 `SearchLandingRoute` 由共享壳使用。
   - 验证：2026-11-21 `:composeApp:compileKotlinDesktop`、`:androidApp:compileDebugKotlin`、`:wasmApp:compileKotlinWasmJs`、`:iosAppShared:compileKotlinIosSimulatorArm64` 通过；`:desktopApp:run` 启动无崩溃（timeout 退出）。
   - 待完成：JVM/Wasm/iOS 视觉与交互回归，Android 真机验证。
+- [x] **共享界面精修**（2026-11-21）
+  - 首页：Hero 卡片加入封面、播放按钮和刷新入口；新增最近播放横向卡片区，保留每日推荐 TrackList。
+  - 音乐库：加入歌单/收藏/本地音乐筛选标签；本地音乐复用现有 LocalView，收藏提供空状态。
+  - 搜索落地页：增加标题、带搜索/清空图标的输入框、最近搜索 AssistChip 和空状态，并改为可滚动布局。
+  - 一起听：未加入状态改为两张 Expressive 操作卡片（加入/创建），宽窗并排、窄窗堆叠。
+  - 播放器：全屏播放器加入顶部“正在播放”栏和返回按钮；迷你播放器增加上一首/下一首、播放暂停、可拖动进度和队列入口。
+  - 新增字符串资源 `action_play`、`welcome_recently_played`、`player_now_playing`、音乐库筛选与收藏空状态文案。
+  - 验证：2026-11-21 `:composeApp:compileKotlinDesktop`、`:androidApp:compileDebugKotlin`、`:wasmApp:compileKotlinWasmJs`、`:iosAppShared:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:compileKotlinLinuxX64` 均通过；`:desktopApp:run` 在 Xvfb 软件渲染下启动并截图。
 - [~] **wasmJs 平台**
   - 2026-11-20 使用 `:composeApp:compileKotlinWasmJs` 验证音频控制、平台日志、通知接口和内存仓储的 Kotlin 编译。
   - 浏览器启动、选曲和播放待验证。当前设置和仓储数据均为页面内存态。
