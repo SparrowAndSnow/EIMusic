@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -333,20 +335,10 @@ private fun CompactLibraryHeader(
                 color = palette.accent,
                 modifier = Modifier.weight(1f),
             )
-            FilledTonalButton(onClick = onAddPlaylist) {
-                Icon(
-                    painter = painterResource(Res.drawable.add_24px),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = stringResource(Res.string.my_add_playlist),
-                    modifier = Modifier.padding(start = 4.dp)
-                )
-            }
-            TextButton(onClick = onCreateLocal) {
-                Text(stringResource(Res.string.my_create_local))
-            }
+            LibraryActions(
+                onCreateLocal = onCreateLocal,
+                onAddPlaylist = onAddPlaylist,
+            )
         }
     }
 }
@@ -391,22 +383,10 @@ private fun MyHeroSection(
     }
 
     val buttons: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = onCreateLocal, shape = radii.chip) {
-                Text(stringResource(Res.string.my_create_local))
-            }
-            FilledTonalButton(onClick = onAddPlaylist, shape = radii.chip) {
-                Icon(
-                    painter = painterResource(Res.drawable.add_24px),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = stringResource(Res.string.my_add_playlist),
-                    modifier = Modifier.padding(start = 6.dp)
-                )
-            }
-        }
+        LibraryActions(
+            onCreateLocal = onCreateLocal,
+            onAddPlaylist = onAddPlaylist,
+        )
     }
 
     Surface(
@@ -436,6 +416,42 @@ private fun MyHeroSection(
                     buttons()
                 }
             }
+        }
+    }
+}
+
+/** 歌单页的连体按钮组：新建本地歌单 / 添加歌单。 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun LibraryActions(
+    onCreateLocal: () -> Unit,
+    onAddPlaylist: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilledTonalButton(
+            onClick = onCreateLocal,
+            shape = ButtonGroupDefaults.connectedLeadingButtonShape,
+        ) {
+            Text(stringResource(Res.string.my_create_local))
+        }
+        FilledTonalButton(
+            onClick = onAddPlaylist,
+            shape = ButtonGroupDefaults.connectedTrailingButtonShape,
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.add_24px),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = stringResource(Res.string.my_add_playlist),
+                modifier = Modifier.padding(start = 6.dp),
+            )
         }
     }
 }

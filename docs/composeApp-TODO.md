@@ -82,8 +82,11 @@
   - 底部播放器栏改用 `MaterialTheme.shapes.large`（16dp）+ `tonalElevation = 2.dp`，替换原来写死的 `radii.medium`（14dp）。
   - 播放器栏改用 `HorizontalFloatingToolbar`（md3ex 招牌组件）：从 `Scaffold.bottomBar` 移到根 `Box` 的 `BottomCenter` 覆盖层，`height(IntrinsicSize.Min)` + `onSizeChanged` 量出实际高度，内容区用同样的高度做底部让位（无曲目时高度为 0，让位自动消失）。最初直接放 `bottomBar` 槽会被槽的「最小=最大高度」约束拉满整屏，已记录教训。
   - `RefreshButton` 从手写胶囊背景改为 `FilledTonalButton`（`PaddingValues(14dp, 6dp)` + `labelMedium`），`backgroundColor` 参数删除（无调用方使用）。
+  - 调色补齐 tonal 容器：`secondaryContainer` / `tertiaryContainer`（含 `on*`）改用 M3 紫色 tonal 值。原来 `secondaryContainer = surfaceRaised` 让所有 tonal 组件（`FilledTonalButton`、分段按钮选中态）与卡片同色，视觉上像纯文字。
+  - 搜索筛选从散排 `FilterChip` 改为 `SingleChoiceSegmentedButtonRow` + `SegmentedButton(itemShape(index, count))`，选中态带勾选图标。
+  - `我的` 页的「新建本地歌单 / 添加歌单」合并为同一个 `LibraryActions` 连体按钮组（`connectedLeading/TrailingButtonShape` + 2dp 间距），紧凑标题栏与宽布局共用，删掉原来一份 `FilledTonalButton` + 一份 `TextButton` 的重复写法。
   - 验证：2026-11-29 `composeApp` 五个目标、`androidApp` Debug、`desktopApp`、`wasmApp`、`iosAppShared` 编译与 `desktopNativeApp` 链接通过；Xvfb 下 Native 首页确认连体按钮组（播放主色 + 刷新 tonal，内侧直角、外侧圆角），JVM「我的」页确认播放器栏圆角与层级。
-  - 待办：曲目行/歌单卡/设置分组改 `ListItem` + `MaterialShapes`、搜索筛选改 `ButtonGroup`、`新建/添加歌单` 的文本按钮换成 expressive 按钮组、播放器栏可考虑收成内容宽度而不是满宽。
+  - 待办：曲目行/歌单卡改 `ListItem` + `MaterialShapes`、设置页分组改 `ListItem`、播放器栏可考虑收成内容宽度而不是满宽、`我的` 页的「歌单/收藏/本地音乐」切换也可换成 `SegmentedButton`。
 - [x] **主题交回 MaterialExpressiveTheme**（2026-11-28）
   - `EIMusicTheme` 改成 `MaterialExpressiveTheme(colorScheme = color)`：不再覆盖 `typography` 与 `shapes`，回到上游 M3 Expressive 的默认排印与圆角，恢复 md3ex 观感；`LocalPalette` / `LocalMotion` / `LocalSpacing` / `LocalRadii` 与渐变背景保持不变。
   - 随之删除不再被引用的 `theme/Type.kt`（Syne/Manrope 自定义 typography 及字体族助手）、`Shapes.kt` 里的 `appShapes`，以及三份字体资源（`manrope_variable.ttf` / `syne_variable.ttf` / `fzmwt.ttf`）。`EIMusicRadii` / `LocalRadii` 仍被播放器栏与卡片使用，保留。

@@ -13,6 +13,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -115,15 +118,17 @@ internal fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
             }),
         )
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            SearchFilter.entries.forEach { entry ->
-                FilterChip(
+        // md3ex 的连体分段按钮：单选筛选
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            SearchFilter.entries.forEachIndexed { index, entry ->
+                SegmentedButton(
                     selected = filter == entry,
                     onClick = { filter = entry },
-                    label = { Text(searchFilterLabel(entry)) },
+                    shape = SegmentedButtonDefaults.itemShape(
+                        index = index,
+                        count = SearchFilter.entries.size,
+                    ),
+                    label = { Text(searchFilterLabel(entry), maxLines = 1) },
                 )
             }
         }
