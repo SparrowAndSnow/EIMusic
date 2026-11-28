@@ -188,7 +188,7 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            SingleChoiceSegmentedButtonRow {
                 val tabs = LibraryTab.entries
                 tabs.forEachIndexed { index, tab ->
                     SegmentedButton(
