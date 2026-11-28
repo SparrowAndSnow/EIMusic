@@ -76,6 +76,13 @@
   - 平台差异改为数据：新增 `util/PlatformUi.kt`，用 shared 已有的 `getPlatform().type` 推导 `platformSupportsVolumeControl`（桌面/浏览器有音量，移动端交给系统）与 `platformShowsAdvancedSettings`（Android 设置页只留主题项）。删除 `FullScreenPlayer`、`DisplaySettingView` 两个 expect 和 10 个 actual 文件（android/desktop/ios/wasmJs/desktopNative 各两份），`SettingView`、`FullScreenPlayer` 直接渲染共享实现。
   - KMP 限制说明：`expect`/`actual` 必须在同一个 Gradle 模块内，所以 Native 的 UI actual 无法搬到 `desktopNativeApp`；已经在外面的部分是 SDL 窗口与启动（`desktopNativeApp`）、音频/存储/配置目录（`nativePlatform`）、Native 通知与 Koin 平台模块（`desktopNativeApp`）。留在 `composeApp/desktopNativeMain` 的 14 个文件是共享 composable 真正依赖的平台行为（主题/语言 CompositionLocal、返回键、目录选择、日志、剪贴板、代理、曲目扫描、主线程派发、列表滚动条、窗口拖拽、导航装饰器、搜索 ViewModel 宿主、导航外壳）。
   - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 复跑 Native 壳，侧栏/首页/播放器栏渲染与之前一致。设置页在 Android（简化版）与桌面差异只有编译验证。
+- [~] **倾向 md3ex 的组件样式（第一批）**（2026-11-29）
+  - `EIMusicRadii` 数值对齐 M3 Expressive 默认 shapes（small 8 / medium 12 / large 16 / hero 28，chip 保持胶囊）。
+  - 首页 Hero 的「播放 + 刷新」改成连体按钮组：`Row(spacedBy(2.dp))` + `ButtonGroupDefaults.connectedLeadingButtonShape` / `connectedTrailingButtonShape`，主按钮 `Button`、次按钮 `FilledTonalButton`；两种宽度布局共用同一个 `HeroActions`，删掉重复的按钮行。
+  - 底部播放器栏改用 `MaterialTheme.shapes.large`（16dp）+ `tonalElevation = 2.dp`，替换原来写死的 `radii.medium`（14dp）。
+  - 尝试用 `HorizontalFloatingToolbar`（md3ex 招牌组件）承载播放器栏，放在 `Scaffold` 的 `bottomBar` 槽里时被该槽的最小=最大高度约束拉满整屏（截图确认遮住整个内容区），已回退为 Surface + expressive shape。要真正用浮动工具栏，需要把它放到 `Box` 覆盖层并给内容加底部 padding，属下一批。
+  - 验证：2026-11-29 `composeApp` 五个目标、`androidApp` Debug、`desktopApp`、`wasmApp`、`iosAppShared` 编译与 `desktopNativeApp` 链接通过；Xvfb 下 Native 首页确认连体按钮组（播放主色 + 刷新 tonal，内侧直角、外侧圆角），JVM「我的」页确认播放器栏圆角与层级。
+  - 待办：`HorizontalFloatingToolbar` 覆盖层化、曲目行/歌单卡/设置分组改 `ListItem` + `MaterialShapes`、搜索筛选改 `ButtonGroup`、`RefreshButton` 换成 `FilledTonalButton`/`AssistChip`。
 - [x] **主题交回 MaterialExpressiveTheme**（2026-11-28）
   - `EIMusicTheme` 改成 `MaterialExpressiveTheme(colorScheme = color)`：不再覆盖 `typography` 与 `shapes`，回到上游 M3 Expressive 的默认排印与圆角，恢复 md3ex 观感；`LocalPalette` / `LocalMotion` / `LocalSpacing` / `LocalRadii` 与渐变背景保持不变。
   - 随之删除不再被引用的 `theme/Type.kt`（Syne/Manrope 自定义 typography 及字体族助手）、`Shapes.kt` 里的 `appShapes`，以及三份字体资源（`manrope_variable.ttf` / `syne_variable.ttf` / `fzmwt.ttf`）。`EIMusicRadii` / `LocalRadii` 仍被播放器栏与卡片使用，保留。

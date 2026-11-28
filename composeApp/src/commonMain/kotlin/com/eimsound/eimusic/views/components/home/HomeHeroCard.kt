@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,11 +30,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.eimsound.eimusic.theme.LocalPalette
-import com.eimsound.eimusic.views.components.RefreshButton
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.action_play
 import eimusic.composeapp.generated.resources.music_note_24px
 import eimusic.composeapp.generated.resources.play_arrow_fill_24px
+import eimusic.composeapp.generated.resources.refresh
+import eimusic.composeapp.generated.resources.refresh_24px
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -104,32 +108,12 @@ fun HomeHeroCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Row(
+                        HeroActions(
+                            onPlay = onPlay,
+                            onRefresh = onRefresh,
+                            isLoading = isLoading,
                             modifier = Modifier.padding(top = 3.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Button(
-                                onClick = onPlay,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = palette.accent,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                                contentPadding = ButtonDefaults.ContentPadding,
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.play_arrow_fill_24px),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Text(
-                                    text = stringResource(Res.string.action_play),
-                                    modifier = Modifier.padding(start = 5.dp),
-                                    style = MaterialTheme.typography.labelLarge,
-                                )
-                            }
-                            RefreshButton(onRefresh, !isLoading)
-                        }
+                        )
                     }
                 }
             } else {
@@ -161,30 +145,12 @@ fun HomeHeroCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Row(
+                        HeroActions(
+                            onPlay = onPlay,
+                            onRefresh = onRefresh,
+                            isLoading = isLoading,
                             modifier = Modifier.padding(top = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Button(
-                                onClick = onPlay,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = palette.accent,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.play_arrow_fill_24px),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Text(
-                                    text = stringResource(Res.string.action_play),
-                                    modifier = Modifier.padding(start = 6.dp),
-                                )
-                            }
-                            RefreshButton(onRefresh, !isLoading)
-                        }
+                        )
                     }
 
                     Box(
@@ -221,5 +187,43 @@ private fun HeroImage(image: String?, title: String, modifier: Modifier = Modifi
             modifier = modifier,
             contentScale = ContentScale.Crop,
         )
+    }
+}
+
+/** md3ex 连体按钮组：播放（主）+ 刷新（次），共用组内侧圆角。 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun HeroActions(
+    onPlay: () -> Unit,
+    onRefresh: () -> Unit,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Button(
+            onClick = onPlay,
+            shape = ButtonGroupDefaults.connectedLeadingButtonShape,
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.play_arrow_fill_24px),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = stringResource(Res.string.action_play),
+                modifier = Modifier.padding(start = 6.dp),
+            )
+        }
+        FilledTonalButton(
+            onClick = onRefresh,
+            enabled = !isLoading,
+            shape = ButtonGroupDefaults.connectedTrailingButtonShape,
+        ) {
+            Text(stringResource(Res.string.refresh))
+        }
     }
 }

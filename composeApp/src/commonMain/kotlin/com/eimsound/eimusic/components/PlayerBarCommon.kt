@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.PlayMode
 import com.eimsound.eimusic.theme.LocalPalette
-import com.eimsound.eimusic.theme.LocalRadii
 import com.eimsound.eimusic.together.isPlaying
 import com.eimsound.eimusic.viewmodel.PlayerViewModel
 import eimusic.composeapp.generated.resources.Res
@@ -48,16 +47,15 @@ fun CommonPlayerBar(
     queueOpen: Boolean = false,
 ) {
     val palette = LocalPalette.current
-    val radii = LocalRadii.current
     val playerViewModel = koinViewModel<PlayerViewModel>()
     val state by playerViewModel.state.collectAsState()
     val track = state.current ?: return
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = radii.medium,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        shape = MaterialTheme.shapes.large,
         color = palette.surfaceGlass,
-        tonalElevation = 0.dp,
+        tonalElevation = 2.dp,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
