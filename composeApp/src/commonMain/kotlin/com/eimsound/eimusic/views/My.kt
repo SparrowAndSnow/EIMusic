@@ -15,7 +15,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -186,26 +188,28 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-            FilterChip(
-                selected = selectedTab == LibraryTab.Playlists,
-                onClick = { selectedTab = LibraryTab.Playlists },
-                label = { Text(stringResource(Res.string.library_tab_playlists)) },
-            )
-            FilterChip(
-                selected = selectedTab == LibraryTab.Favorites,
-                onClick = { selectedTab = LibraryTab.Favorites },
-                label = { Text(stringResource(Res.string.library_tab_favorites)) },
-            )
-            FilterChip(
-                selected = selectedTab == LibraryTab.Local,
-                onClick = { selectedTab = LibraryTab.Local },
-                label = { Text(stringResource(Res.string.library_tab_local)) },
-            )
-        }
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                val tabs = LibraryTab.entries
+                tabs.forEachIndexed { index, tab ->
+                    SegmentedButton(
+                        selected = selectedTab == tab,
+                        onClick = { selectedTab = tab },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = tabs.size),
+                        label = {
+                            Text(
+                                text = stringResource(
+                                    when (tab) {
+                                        LibraryTab.Playlists -> Res.string.library_tab_playlists
+                                        LibraryTab.Favorites -> Res.string.library_tab_favorites
+                                        LibraryTab.Local -> Res.string.library_tab_local
+                                    }
+                                ),
+                                maxLines = 1,
+                            )
+                        },
+                    )
+                }
+            }
 
         when (selectedTab) {
             LibraryTab.Playlists -> MyLibraryScaffold(

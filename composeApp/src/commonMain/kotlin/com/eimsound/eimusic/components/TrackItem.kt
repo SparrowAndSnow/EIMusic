@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -90,9 +89,10 @@ fun TrackItem(
             .background(
                 color = if (hovered) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
                 else MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                shape = RoundedCornerShape(12.dp)
+                shape = MaterialTheme.shapes.medium
             )
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            // 与 M3 ListItem 的内容内边距对齐
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {

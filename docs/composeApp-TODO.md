@@ -86,7 +86,10 @@
   - 搜索筛选从散排 `FilterChip` 改为 `SingleChoiceSegmentedButtonRow` + `SegmentedButton(itemShape(index, count))`，选中态带勾选图标。
   - `我的` 页的「新建本地歌单 / 添加歌单」合并为同一个 `LibraryActions` 连体按钮组（`connectedLeading/TrailingButtonShape` + 2dp 间距），紧凑标题栏与宽布局共用，删掉原来一份 `FilledTonalButton` + 一份 `TextButton` 的重复写法。
   - 验证：2026-11-29 `composeApp` 五个目标、`androidApp` Debug、`desktopApp`、`wasmApp`、`iosAppShared` 编译与 `desktopNativeApp` 链接通过；Xvfb 下 Native 首页确认连体按钮组（播放主色 + 刷新 tonal，内侧直角、外侧圆角），JVM「我的」页确认播放器栏圆角与层级。
-  - 待办：曲目行/歌单卡改 `ListItem` + `MaterialShapes`、设置页分组改 `ListItem`、播放器栏可考虑收成内容宽度而不是满宽、`我的` 页的「歌单/收藏/本地音乐」切换也可换成 `SegmentedButton`。
+  - 我的页「歌单/收藏/本地音乐」切换改为 `SingleChoiceSegmentedButtonRow` + `SegmentedButton`，与搜索页筛选一致。
+  - 曲目行（`TrackItem`）改用 `MaterialTheme.shapes.medium` 并把内容内边距对齐 M3 `ListItem` 的 16/8dp；真正的 `ListItem` 槽位重构（leading/headline/supporting/trailing）留待后续，因为它需要真实曲库数据做视觉验收。
+  - 设置页的通知分组本来就用 `ListItem` + `ListItemDefaults.colors(Color.Transparent)`，无需改动。
+  - 待办：`TrackItem` 的 `ListItem` 重构与歌单卡 `MaterialShapes`、播放器栏可考虑收成内容宽度而非满宽。
 - [x] **主题交回 MaterialExpressiveTheme**（2026-11-28）
   - `EIMusicTheme` 改成 `MaterialExpressiveTheme(colorScheme = color)`：不再覆盖 `typography` 与 `shapes`，回到上游 M3 Expressive 的默认排印与圆角，恢复 md3ex 观感；`LocalPalette` / `LocalMotion` / `LocalSpacing` / `LocalRadii` 与渐变背景保持不变。
   - 随之删除不再被引用的 `theme/Type.kt`（Syne/Manrope 自定义 typography 及字体族助手）、`Shapes.kt` 里的 `appShapes`，以及三份字体资源（`manrope_variable.ttf` / `syne_variable.ttf` / `fzmwt.ttf`）。`EIMusicRadii` / `LocalRadii` 仍被播放器栏与卡片使用，保留。
