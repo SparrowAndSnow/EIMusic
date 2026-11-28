@@ -1,5 +1,10 @@
 package com.eimsound.eimusic
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -260,7 +265,11 @@ private fun ExpressiveShell() {
             ModalBottomSheet(onDismissRequest = { queueVisible = false }) { PlayingList() }
         }
 
-        if (isFullScreen) {
+        AnimatedVisibility(
+            visible = isFullScreen,
+            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+        ) {
             Surface(
                 modifier = Modifier.fillMaxSize().zIndex(1f).pointerInput(Unit) {
                     awaitPointerEventScope {

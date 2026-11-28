@@ -3,17 +3,16 @@ package com.eimsound.eimusic.views
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -115,18 +114,18 @@ fun FullScreenPlayer(
                 }
             }
 
-            Column(
+            BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                contentAlignment = Alignment.Center,
             ) {
+                // 封面按可用空间取正方形，宽/高都不越界（标题与艺术家两行预留 96dp）
+                val artSize = minOf(maxWidth * 0.78f, 320.dp, (maxHeight - 96.dp).coerceAtLeast(96.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 TrackImage(
                     modifier = Modifier
-                        .fillMaxWidth(0.78f)
-                        .widthIn(max = 320.dp)
-                        .aspectRatio(1f)
+                        .size(artSize)
                         .clip(RoundedCornerShape(24.dp)),
                     image = state.current?.album?.image,
                     isPlaying = state.playState.isPlaying,
@@ -153,6 +152,7 @@ fun FullScreenPlayer(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 6.dp)
                 )
+                }
             }
 
             Column(
