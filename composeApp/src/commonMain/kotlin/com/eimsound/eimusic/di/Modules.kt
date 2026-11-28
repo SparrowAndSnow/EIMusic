@@ -64,16 +64,22 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
- * Koin 装配：三块与平台无关（[commonModule]、[networkModule]、[featureModule]），
- * 再加一块平台存储实现（[databaseModule] 或 [inMemoryModule]，由各入口的 `platformModule()` 选择）。
+ * Koin 装配：以下模块按依赖方向排列，与平台无关；平台存储实现由各入口的 `platformModule()`
+ * 选择 [databaseModule] 或 [inMemoryModule]。
  */
 
-/** 与平台无关的应用服务。 */
-val commonModule = module {
+/** 应用配置（服务端地址、数据源）落盘与读取。 */
+val configModule = module {
     single<AppConfig> { get<IStorage>().get(AppConfig()) }
+}
 
+/** 登录态。 */
+val authModule = module {
     single<AuthStore> { AuthStore(lazy { get() }, get()) }
+}
 
+/** 一起听的同步与状态。 */
+val togetherModule = module {
     single<TogetherSyncManager> { TogetherSyncManager(get(), get()) }
     single { TogetherStore(get(), get(), get()) }
 }
@@ -155,7 +161,9 @@ val viewModelModule = module {
 }
 
 fun featureModules(): List<Module> = listOf(
-    commonModule,
+    configModule,
+    authModule,
+    togetherModule,
     networkModule,
     resolverModule,
     repositoryModule,
