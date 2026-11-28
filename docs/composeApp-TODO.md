@@ -78,7 +78,8 @@
   - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 复跑 Native 壳，侧栏/首页/播放器栏渲染与之前一致。设置页在 Android（简化版）与桌面差异只有编译验证。
 - [x] **播放器栏纵向对齐与中部收紧**（2026-11-29）
   - 工具栏内所有子项（封面、曲目信息列、中间控制区、音量、队列）显式 `align(CenterVertically)`，之前中间控制区因为「按钮行 + 进度条」两行更高，导致其余元素看起来偏上。
-  - 中间控制区不再用 `Arrangement.Center` 均摊，改为 `spacedBy(6.dp, CenterHorizontally)`，并把权重从 2f 降到 1.4f，控制按钮聚拢、中部空白收窄。
+  - 播放器栏改为**内容宽度**并居中：工具栏内部不再有任何 `weight`，`PlayerMainControl` 的按钮行与进度条也不再 `fillMaxWidth`（进度条固定 220dp），于是浮动工具栏按内容收缩、由覆盖层的 `align(BottomCenter)` 居中，不再被拉成整条。
+  - 中间控制区用 `spacedBy(6.dp, CenterHorizontally)`，曲目信息列 `widthIn(max = 200.dp)` 且不再抢剩余宽度；音量滑块轨道色改为 `outline.copy(alpha = 0.65f)`，浅色主题下不再隐形。
   - 验证：JVM 真实曲库截图确认封面/标题/控件纵向齐平、按钮聚拢；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
 - [x] **播放器栏内部间距**（2026-11-29）
   - `HorizontalFloatingToolbar` 的 `contentPadding` 统一为水平 16dp / 垂直 8dp（原 12/10）。

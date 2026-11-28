@@ -264,7 +264,6 @@ private fun ExpressiveShell() {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .padding(bottom = 16.dp)
                         .height(IntrinsicSize.Min)

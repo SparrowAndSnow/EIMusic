@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -67,81 +67,78 @@ fun CommonPlayerBar(
             toolbarContentColor = palette.textPrimary,
         ),
     ) {
-            TrackImage(
-                modifier = Modifier.size(56.dp).align(Alignment.CenterVertically),
-                image = track.album?.image,
-                isPlaying = state.playState.isPlaying,
-                onPlayClick = onOpenPlayer
-            )
+        TrackImage(
+            modifier = Modifier.size(56.dp).align(Alignment.CenterVertically),
+            image = track.album?.image,
+            isPlaying = state.playState.isPlaying,
+            onPlayClick = onOpenPlayer
+        )
 
-            if (showTrackInfo) {
-                Column(
-                    modifier = Modifier
-                        .widthIn(max = 200.dp)
-                        .align(Alignment.CenterVertically),
-                ) {
-                    Text(
-                        text = track.name.orEmpty(),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = palette.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = track.artists.joinToString(",") { it.name ?: "" },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            PlayerMainControl(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                position = Duration(state.position),
-                onPositionChanged = { position ->
-                    state.duration.let {
-                        playerViewModel.sendSeek(position) { }
-                    }
-                },
-                duration = Duration(state.duration),
-                playMode = state.playMode,
-                onPlayModeChanged = playerViewModel::sendPlayModeChanged,
-                isPlaying = state.playState.isPlaying,
-                onIsPlayingChanged = playerViewModel::sendIsPlaying,
-                onPreviousClick = playerViewModel::sendPrevious,
-                onNextClick = playerViewModel::sendNext,
-                bufferValue = state.bufferProgress,
-                showBufferProgress = state.playState.isPlaying,
-                showDuration = showDuration
-            )
-
-            if (showVolume) {
-                Volume(
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                    volume = state.volume,
-                    isMute = state.isMute,
-                    onVolumeChanged = playerViewModel::onVolumeChanged,
-                    onIsMuteChanged = playerViewModel::onIsMuteChanged,
-                )
-            }
-
-            IconButton(
-                onClick = onToggleQueue,
-                modifier = Modifier.align(Alignment.CenterVertically),
+        if (showTrackInfo) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 200.dp)
+                    .padding(start = 10.dp)
+                    .align(Alignment.CenterVertically),
             ) {
-                Icon(
-                    painter = painterResource(Res.drawable.queue_music_24px),
-                    contentDescription = "Queue",
-                    tint = if (queueOpen) palette.accent else palette.textSecondary
+                Text(
+                    text = track.name.orEmpty(),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = track.artists.joinToString(",") { it.name ?: "" },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-
-            Spacer(Modifier.weight(1f))
         }
+
+        PlayerMainControl(
+            modifier = Modifier.padding(start = 8.dp).align(Alignment.CenterVertically),
+            position = Duration(state.position),
+            onPositionChanged = { position ->
+                state.duration.let {
+                    playerViewModel.sendSeek(position) { }
+                }
+            },
+            duration = Duration(state.duration),
+            playMode = state.playMode,
+            onPlayModeChanged = playerViewModel::sendPlayModeChanged,
+            isPlaying = state.playState.isPlaying,
+            onIsPlayingChanged = playerViewModel::sendIsPlaying,
+            onPreviousClick = playerViewModel::sendPrevious,
+            onNextClick = playerViewModel::sendNext,
+            bufferValue = state.bufferProgress,
+            showBufferProgress = state.playState.isPlaying,
+            showDuration = showDuration
+        )
+
+        if (showVolume) {
+            Volume(
+                modifier = Modifier.padding(start = 4.dp).align(Alignment.CenterVertically),
+                volume = state.volume,
+                isMute = state.isMute,
+                onVolumeChanged = playerViewModel::onVolumeChanged,
+                onIsMuteChanged = playerViewModel::onIsMuteChanged,
+            )
+        }
+
+        IconButton(
+            onClick = onToggleQueue,
+            modifier = Modifier.align(Alignment.CenterVertically),
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.queue_music_24px),
+                contentDescription = "Queue",
+                tint = if (queueOpen) palette.accent else palette.textSecondary
+            )
+        }
+    }
 
     if (state.isLoading) {
         CircularProgressIndicator(
@@ -173,7 +170,6 @@ private fun RowScope.PlayerMainControl(
 
     Column(modifier = modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -210,7 +206,7 @@ private fun RowScope.PlayerMainControl(
 
         Box(
             modifier = Modifier
-                .fillMaxWidth()
+                .width(220.dp)
                 .padding(horizontal = 8.dp)
                 .height(20.dp)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0f))

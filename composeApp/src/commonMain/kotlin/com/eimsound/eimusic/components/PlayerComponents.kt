@@ -233,7 +233,7 @@ fun Volume(
             colors = SliderDefaults.colors(
                 thumbColor = palette.accent,
                 activeTrackColor = palette.accent,
-                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                inactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f),
             ),
         )
     }
