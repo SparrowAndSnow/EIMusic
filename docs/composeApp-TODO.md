@@ -87,7 +87,7 @@
   - `我的` 页的「新建本地歌单 / 添加歌单」合并为同一个 `LibraryActions` 连体按钮组（`connectedLeading/TrailingButtonShape` + 2dp 间距），紧凑标题栏与宽布局共用，删掉原来一份 `FilledTonalButton` + 一份 `TextButton` 的重复写法。
   - 验证：2026-11-29 `composeApp` 五个目标、`androidApp` Debug、`desktopApp`、`wasmApp`、`iosAppShared` 编译与 `desktopNativeApp` 链接通过；Xvfb 下 Native 首页确认连体按钮组（播放主色 + 刷新 tonal，内侧直角、外侧圆角），JVM「我的」页确认播放器栏圆角与层级。
   - 我的页「歌单/收藏/本地音乐」切换改为 `SingleChoiceSegmentedButtonRow` + `SegmentedButton`，与搜索页筛选一致。
-  - 曲目行（`TrackItem`）改用 `MaterialTheme.shapes.medium` 并把内容内边距对齐 M3 `ListItem` 的 16/8dp；真正的 `ListItem` 槽位重构（leading/headline/supporting/trailing）留待后续，因为它需要真实曲库数据做视觉验收。
+  - 曲目行（`TrackItem`）重构为 M3 `ListItem`：`leadingContent`（序号 + 56dp 封面）、`headlineContent`（可点击曲名）、`supportingContent`（艺术家，含分隔符与点击）、`trailingContent`（时长 + 更多菜单）；hover 容器色用 `ListItemDefaults.colors(containerColor = …)`，播放态用 `headlineColor = accent`。用 `/home/snarrow/Music` 的真实本地曲库（JVM 配置已含该路径）截图验收。
   - 设置页的通知分组本来就用 `ListItem` + `ListItemDefaults.colors(Color.Transparent)`，无需改动。
   - 待办：`TrackItem` 的 `ListItem` 重构与歌单卡 `MaterialShapes`、播放器栏可考虑收成内容宽度而非满宽。
 - [x] **主题交回 MaterialExpressiveTheme**（2026-11-28）

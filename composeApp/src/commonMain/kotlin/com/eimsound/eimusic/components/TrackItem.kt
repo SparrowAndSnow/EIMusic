@@ -1,13 +1,11 @@
 package com.eimsound.eimusic.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -82,43 +82,48 @@ fun TrackItem(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
 
-    Row(
+    ListItem(
         modifier = modifier
             .fillMaxWidth()
-            .hoverable(interactionSource)
-            .background(
-                color = if (hovered) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-                else MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                shape = MaterialTheme.shapes.medium
-            )
-            // 与 M3 ListItem 的内容内边距对齐
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text(
-            text = index?.toString() ?: "",
-            color = if (isPlaying) palette.accent else palette.textSecondary,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.size(20.dp)
-        )
-        Box {
-            TrackImage(
-                modifier = Modifier.size(56.dp),
-                image = track.album?.image,
-                isPlaying = isPlaying,
-                onPlayClick = onPlayClick
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
+            .hoverable(interactionSource),
+        colors = ListItemDefaults.colors(
+            containerColor = if (hovered) {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+            } else {
+                MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+            },
+            headlineColor = if (isPlaying) palette.accent else palette.textPrimary,
+            supportingColor = palette.textSecondary,
+        ),
+        leadingContent = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = index?.toString() ?: "",
+                    color = if (isPlaying) palette.accent else palette.textSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.size(20.dp),
+                )
+                TrackImage(
+                    modifier = Modifier.size(56.dp),
+                    image = track.album?.image,
+                    isPlaying = isPlaying,
+                    onPlayClick = onPlayClick,
+                )
+            }
+        },
+        headlineContent = {
             Text(
                 text = track.name.orEmpty(),
                 style = MaterialTheme.typography.titleSmall,
-                color = if (isPlaying) palette.accent else palette.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable(onClick = onTrackNameClick)
+                modifier = Modifier.clickable(onClick = onTrackNameClick),
             )
+        },
+        supportingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 track.artists.orEmpty().forEachIndexed { artistIndex, artist ->
                     Text(
@@ -140,14 +145,18 @@ fun TrackItem(
                         )
                     }
                 }
-            }
-        }
-        Text(
-            text = track.duration?.toString().orEmpty(),
-            style = MaterialTheme.typography.labelSmall,
-            color = palette.textSecondary,
-            modifier = Modifier.alpha(if (hovered || isPlaying) 1f else 0.72f)
-        )
+            }        },
+        trailingContent = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = track.duration?.toString().orEmpty(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.textSecondary,
+                    modifier = Modifier.alpha(if (hovered || isPlaying) 1f else 0.72f),
+                )
         Box {
             IconButton(onClick = { menuExpanded = true }) {
                 Icon(
@@ -241,6 +250,7 @@ fun TrackItem(
                     leadingIcon = { Icon(painterResource(Res.drawable.share_24px), contentDescription = null) }
                 )
             }
-        }
-    }
+        }            }
+        },
+    )
 }
