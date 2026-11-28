@@ -80,6 +80,8 @@
   - 动画：`480c70a`（share Material 3 Expressive app shell）把全屏播放器改成 `zIndex(1f)` 遮罩时丢了 `51dd689` 引入的 `AnimatedVisibility` 过渡。现恢复 `slideInVertically(initialOffsetY = { it }) + fadeIn()` 进入、`slideOutVertically(targetOffsetY = { it }) + fadeOut()` 退出；遮罩与底层点击拦截仍包在动画内容里。
   - 封面溢出：`TrackImage(Modifier.fillMaxWidth(0.78f).widthIn(max = 320.dp).aspectRatio(1f))` 里 `fillMaxWidth` 先把宽度固定，后面的 `widthIn(max)` 无法再收窄（实测 1280 宽窗口下封面被拉到 960dp，且高度由宽度决定，超出可用高度而压到播放控制区）。改为 `BoxWithConstraints` 内按 `minOf(maxWidth * 0.78f, 320.dp, maxHeight - 96.dp)` 取正方形边长，封面不再越界，标题与艺术家两行恢复可见。
   - 验证：2026-11-28 `composeApp` 五个目标、`androidApp` Debug、`desktopApp`、`wasmApp`、`iosAppShared` 编译与 `desktopNativeApp` 链接通过；Xvfb 下把首屏强制进全屏播放器后截图确认封面 320dp 居中、标题可见、控制区不再被遮挡（验证后已还原）；Native 首屏截图与改动前逐字节相同。动画只有代码恢复，静态截图无法验证过渡效果。
+- [x] **Desktop Native 跟随系统显示缩放**（2026-11-28）
+  - SDL 窗口层使用 `SDL_GetWindowDisplayScale` 提供 Compose 内容密度，并保留原有字体缩放值。Linux x64 Debug 链接通过。在 Niri Wayland 的 1.5× 输出上确认 SDL 返回 1.5，在隔离 X11 中复验 96/144 DPI 下导航栏宽度从 80 px 变为 120 px。
 - [x] **修复通知设置同步与搜索重试**（2026-11-28）
   - 设置页和通知服务共用应用级通知设置流。搜索失败后可重新提交同一个词，新查询只显示当前查询的结果或错误。
   - JVM Desktop、Android Debug 编译及 Linux x64 Native Debug 链接通过。Xvfb 使用临时配置验证通知开关写入；本机模拟音源验证同词失败后重试成功、换词失败时显示错误且清除旧结果。
