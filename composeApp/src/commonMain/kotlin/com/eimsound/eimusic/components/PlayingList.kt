@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.components
 
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,9 +32,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PlayingList() {
-    val playingListViewModel = koinInject<PlayingListViewModel>()
+    val playingListViewModel = koinViewModel<PlayingListViewModel>()
     val state by playingListViewModel.state.collectAsState()
-    val myViewModel = koinInject<MyViewModel>()
+    val myViewModel = koinViewModel<MyViewModel>()
     val myState by myViewModel.state.collectAsState()
     var pickerTrack by remember { mutableStateOf<Track?>(null) }
     val lazyListState = rememberLazyListState()

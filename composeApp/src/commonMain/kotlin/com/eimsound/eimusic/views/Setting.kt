@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.views
 
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -48,10 +49,10 @@ import com.eimsound.eimusic.views.components.setting.SettingUpdate
 @Composable
 fun SettingView(showLoginDialog: Boolean) {
     val advanced = platformShowsAdvancedSettings
-    val settingViewModel = koinInject<SettingViewModel>()
-    val authViewModel = koinInject<AuthViewModel>()
-    val updateViewModel = koinInject<UpdateViewModel>()
-    val configViewModel = koinInject<ConfigViewModel>()
+    val settingViewModel = koinViewModel<SettingViewModel>()
+    val authViewModel = koinViewModel<AuthViewModel>()
+    val updateViewModel = koinViewModel<UpdateViewModel>()
+    val configViewModel = koinViewModel<ConfigViewModel>()
     val configState by configViewModel.configState.collectAsState()
     val themeState by settingViewModel.themeState.collectAsState()
     val languageState by settingViewModel.languageState.collectAsState()

@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.views
 
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,7 +65,7 @@ fun FullScreenPlayer(
 ) {
     val showVolume = platformSupportsVolumeControl
     val palette = LocalPalette.current
-    val playerViewModel = koinInject<PlayerViewModel>()
+    val playerViewModel = koinViewModel<PlayerViewModel>()
     val state by playerViewModel.state.collectAsState()
 
     onBackHandler(isBackEnabled = true) {

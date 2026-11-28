@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.views
 
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,7 +95,7 @@ fun ChannelView(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val channelViewModel = koinInject<ChannelViewModel>()
+    val channelViewModel = koinViewModel<ChannelViewModel>()
     val channelState by channelViewModel.channelState.collectAsState()
     val messagesState by channelViewModel.messages.collectAsState()
     val connectionState by channelViewModel.connectionState.collectAsState()

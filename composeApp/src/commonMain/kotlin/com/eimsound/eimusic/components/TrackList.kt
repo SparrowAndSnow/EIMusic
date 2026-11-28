@@ -2,6 +2,7 @@ package com.eimsound.eimusic.components
 
 import androidx.compose.foundation.layout.Column
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -47,9 +48,9 @@ fun TrackList(
     onShare: ((Track) -> Unit)? = null
 ) {
     val lazyListState = rememberLazyListState()
-    val trackListViewModel = koinInject<TrackListViewModel>()
+    val trackListViewModel = koinViewModel<TrackListViewModel>()
     val state by trackListViewModel.state.collectAsState()
-    val myViewModel = koinInject<MyViewModel>()
+    val myViewModel = koinViewModel<MyViewModel>()
     val myState by myViewModel.state.collectAsState()
     var pickerTrack by remember { mutableStateOf<Track?>(null) }
     val clipboard = LocalClipboard.current

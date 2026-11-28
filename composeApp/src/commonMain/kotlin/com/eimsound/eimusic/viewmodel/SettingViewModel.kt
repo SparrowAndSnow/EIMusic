@@ -40,8 +40,8 @@ data class NotificationState(
 class SettingViewModel(private val storage: IStorage) : AppViewModel() {
     private val _themeState = MutableStateFlow(
         ThemeState(
-            darkMode = storage.get(Settings::darkMode, false),
-            themeFollowSystem = storage.get(Settings::themeFollowSystem, false)
+            darkMode = storage.get(Settings::darkMode, Settings.DEFAULT.darkMode),
+            themeFollowSystem = storage.get(Settings::themeFollowSystem, Settings.DEFAULT.themeFollowSystem)
         )
     )
     val themeState: StateFlow<ThemeState> = _themeState.asStateFlow()

@@ -9,10 +9,11 @@ import com.eimsound.eimusic.theme.Theme
 import com.eimsound.eimusic.util.ProxyUtils
 import com.eimsound.eimusic.viewmodel.SettingViewModel
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppEnvironment(content: @Composable () -> Unit) {
-    val settingViewModel = koinInject<SettingViewModel>()
+    val settingViewModel = koinViewModel<SettingViewModel>()
     val themeState by settingViewModel.themeState.collectAsState()
     val languageState by settingViewModel.languageState.collectAsState()
     val proxyState by settingViewModel.proxyState.collectAsState()

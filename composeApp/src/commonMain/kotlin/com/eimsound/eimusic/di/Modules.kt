@@ -142,21 +142,22 @@ val storeModule = module {
     single { LocalStore(get(), ::loadTrackFiles) }
 }
 
-/** 界面 ViewModel。 */
+/**
+ * 界面 ViewModel。`viewModel { }` 由 ViewModelStore 持有：导航条目离开或宿主销毁时，
+ * `AppViewModel.onCleared()` 取消其 viewModelScope。
+ */
 val viewModelModule = module {
-    single(createdAtStart = true) { SettingViewModel(get()) }
-    single(createdAtStart = true) { PlayingListViewModel(get()) }
-    single(createdAtStart = true) { PlayerViewModel(get()) }
-    single { ConfigViewModel(get()) }
-    single { AuthViewModel(get()) }
-    single { ChannelViewModel(get(), get()) }
-    single { MyViewModel(get()) }
-    single { TrackListViewModel(get(), get()) }
-    single { WelcomeViewModel(get()) }
-    single { LocalViewModel(get()) }
-    single { UpdateViewModel(get(), AppVersion.VERSION_NAME, getPlatform().type) }
-
-    // 搜索结果随导航条目结束而销毁。
+    viewModel { SettingViewModel(get()) }
+    viewModel { PlayingListViewModel(get()) }
+    viewModel { PlayerViewModel(get()) }
+    viewModel { ConfigViewModel(get()) }
+    viewModel { AuthViewModel(get()) }
+    viewModel { ChannelViewModel(get(), get()) }
+    viewModel { MyViewModel(get()) }
+    viewModel { TrackListViewModel(get(), get()) }
+    viewModel { WelcomeViewModel(get()) }
+    viewModel { LocalViewModel(get()) }
+    viewModel { UpdateViewModel(get(), AppVersion.VERSION_NAME, getPlatform().type) }
     viewModel { SearchResultViewModel(get()) }
 }
 

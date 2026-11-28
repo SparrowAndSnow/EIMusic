@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.views
 
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -66,8 +67,8 @@ private enum class LibraryTab { Playlists, Favorites, Local }
 
 @Composable
 fun MyView(onBackToHome: (() -> Unit)? = null) {
-    val myViewModel = koinInject<MyViewModel>()
-    val playingListViewModel = koinInject<PlayingListViewModel>()
+    val myViewModel = koinViewModel<MyViewModel>()
+    val playingListViewModel = koinViewModel<PlayingListViewModel>()
     val state by myViewModel.state.collectAsState()
     val playingListState by playingListViewModel.state.collectAsState()
 

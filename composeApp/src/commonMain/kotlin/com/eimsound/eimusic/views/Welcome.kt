@@ -18,6 +18,7 @@ import com.eimsound.eimusic.components.LoadingStateView
 import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.components.TrackList
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import com.eimsound.eimusic.playback.PlaybackStore
 import com.eimsound.eimusic.util.rememberAutoHideHeaderState
 import com.eimsound.eimusic.viewmodel.TrackListViewModel
@@ -40,8 +41,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun WelcomeView() {
-    val viewModel = koinInject<WelcomeViewModel>()
-    val trackListViewModel = koinInject<TrackListViewModel>()
+    val viewModel = koinViewModel<WelcomeViewModel>()
+    val trackListViewModel = koinViewModel<TrackListViewModel>()
     val playbackStore = koinInject<PlaybackStore>()
     val uiState by viewModel.state.collectAsState()
     val recentTracks by playbackStore.recentTracks.collectAsState()

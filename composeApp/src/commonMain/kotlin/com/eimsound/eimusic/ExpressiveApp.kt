@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -36,6 +37,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
@@ -89,11 +93,21 @@ fun ExpressiveApp(
         content: @Composable (windowInset: WindowInsets, contentInset: WindowInsets) -> Unit
     ) -> Unit = { it(WindowInsets(), WindowInsets()) },
 ) {
-    AppEnvironment {
-        EIMusicTheme {
-            windowFrame { windowInset, _ ->
-                Box(Modifier.fillMaxSize().windowInsetsPadding(windowInset)) {
-                    ExpressiveShell()
+    // 导航条目之外的界面（环境、播放器栏、全屏播放器）共用这一个根 ViewModelStore；
+    // 条目内部由 rememberViewModelStoreNavEntryDecorator() 提供各自的 store。
+    val parentOwner = LocalViewModelStoreOwner.current
+    val rootOwner = remember {
+        object : ViewModelStoreOwner {
+            override val viewModelStore = ViewModelStore()
+        }
+    }
+    CompositionLocalProvider(LocalViewModelStoreOwner provides (parentOwner ?: rootOwner)) {
+        AppEnvironment {
+            EIMusicTheme {
+                windowFrame { windowInset, _ ->
+                    Box(Modifier.fillMaxSize().windowInsetsPadding(windowInset)) {
+                        ExpressiveShell()
+                    }
                 }
             }
         }

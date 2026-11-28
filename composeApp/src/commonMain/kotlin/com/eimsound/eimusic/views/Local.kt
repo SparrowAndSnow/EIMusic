@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.views
 
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,7 +14,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LocalView() {
-    val localViewModel = koinInject<LocalViewModel>()
+    val localViewModel = koinViewModel<LocalViewModel>()
     val tracks by localViewModel.tracks.collectAsState()
 
     LibraryPane(

@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.components
 
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +49,7 @@ fun CommonPlayerBar(
 ) {
     val palette = LocalPalette.current
     val radii = LocalRadii.current
-    val playerViewModel = koinInject<PlayerViewModel>()
+    val playerViewModel = koinViewModel<PlayerViewModel>()
     val state by playerViewModel.state.collectAsState()
     val track = state.current ?: return
 
