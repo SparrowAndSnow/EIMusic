@@ -59,7 +59,7 @@ fun CommonPlayerBar(
     HorizontalFloatingToolbar(
         expanded = true,
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
             toolbarContainerColor = palette.surfaceGlass,
             toolbarContentColor = palette.textPrimary,
@@ -199,7 +199,8 @@ private fun RowScope.PlayerMainControl(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(18.dp)
+                .padding(horizontal = 8.dp)
+                .height(20.dp)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0f))
                 .clickable(enabled = false) {}
         ) {

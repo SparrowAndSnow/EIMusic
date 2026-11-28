@@ -89,7 +89,7 @@ fun PlayerSlider(
         if (!isDragging) progress = value
     }
 
-    Column(modifier = Modifier.fillMaxWidth().height(34.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Slider(
             modifier = Modifier.pulsatingEffect(
                 animatedProgress,
