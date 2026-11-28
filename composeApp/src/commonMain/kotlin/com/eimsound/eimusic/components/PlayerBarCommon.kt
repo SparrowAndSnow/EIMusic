@@ -66,14 +66,14 @@ fun CommonPlayerBar(
         ),
     ) {
             TrackImage(
-                modifier = Modifier.size(56.dp),
+                modifier = Modifier.size(56.dp).align(Alignment.CenterVertically),
                 image = track.album?.image,
                 isPlaying = state.playState.isPlaying,
                 onPlayClick = onOpenPlayer
             )
 
             if (showTrackInfo) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f).align(Alignment.CenterVertically)) {
                     Text(
                         text = track.name.orEmpty(),
                         style = MaterialTheme.typography.titleSmall,
@@ -92,7 +92,7 @@ fun CommonPlayerBar(
             }
 
             PlayerMainControl(
-                modifier = Modifier.weight(2f),
+                modifier = Modifier.weight(1.4f).align(Alignment.CenterVertically),
                 position = Duration(state.position),
                 onPositionChanged = { position ->
                     state.duration.let {
@@ -113,6 +113,7 @@ fun CommonPlayerBar(
 
             if (showVolume) {
                 Volume(
+                    modifier = Modifier.align(Alignment.CenterVertically),
                     volume = state.volume,
                     isMute = state.isMute,
                     onVolumeChanged = playerViewModel::onVolumeChanged,
@@ -162,7 +163,7 @@ private fun RowScope.PlayerMainControl(
     Column(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
             PlayModeButton(playMode = playMode, onPlayModeChanged = onPlayModeChanged)
