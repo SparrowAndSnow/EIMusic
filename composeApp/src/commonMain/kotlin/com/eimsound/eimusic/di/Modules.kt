@@ -111,32 +111,42 @@ val networkModule = module {
     }
 }
 
-/** 仓储解析器、数据源、Store 与 ViewModel。 */
-val featureModule = module {
+/** 曲目/分享链接解析器，按数据源命名。 */
+val resolverModule = module {
     single<TrackUriResolver>(named(TrackSource.NETEASE)) { NeteaseUriResolver(get(named(TrackSource.NETEASE))) }
     single<TrackUriResolver>(named(TrackSource.LOCAL)) { LocalUriResolver() }
     single<ShareLinkResolver>(named(TrackSource.NETEASE)) { NeteaseShareLinkResolver() }
+}
+
+/** 数据源仓储与工厂引用（工厂本身是 shared 里的 object，注入只为按类型取用）。 */
+val repositoryModule = module {
     single<TrackRepository>(named(TrackSource.NETEASE)) { NeteaseTrackRepository(get()) }
 
-    // 工厂本身是 shared 里的 object，注入的实例只为让 Store/ViewModel 按类型取用。
     single<TrackUriResolverFactory> { TrackUriResolverFactory }
     single<ShareLinkResolverFactory> { ShareLinkResolverFactory }
     single<TrackRepositoryFactory> { TrackRepositoryFactory }
+}
 
-    single(createdAtStart = true) { SettingViewModel(get()) }
+/** 应用状态容器（播放、搜索、歌单、本地曲库）。 */
+val storeModule = module {
     single { PlaybackStore(get(), get(), get(), get(), get(), Dispatchers.Default) }
     single(createdAtStart = true) { PlaybackEventBridge(get(), get(), Dispatchers.Default) }
+    single { SearchStore(get(), get()) }
+    single { PlaylistStore(get(), get(), get(), get()) }
+    single { LocalStore(get(), ::loadTrackFiles) }
+}
+
+/** 界面 ViewModel。 */
+val viewModelModule = module {
+    single(createdAtStart = true) { SettingViewModel(get()) }
     single(createdAtStart = true) { PlayingListViewModel(get()) }
     single(createdAtStart = true) { PlayerViewModel(get()) }
     single { ConfigViewModel(get()) }
     single { AuthViewModel(get()) }
     single { ChannelViewModel(get(), get()) }
-    single { SearchStore(get(), get()) }
-    single { PlaylistStore(get(), get(), get(), get()) }
     single { MyViewModel(get()) }
     single { TrackListViewModel(get(), get()) }
     single { WelcomeViewModel(get()) }
-    single { LocalStore(get(), ::loadTrackFiles) }
     single { LocalViewModel(get()) }
     single { UpdateViewModel(get(), AppVersion.VERSION_NAME, getPlatform().type) }
 
@@ -147,7 +157,10 @@ val featureModule = module {
 fun featureModules(): List<Module> = listOf(
     commonModule,
     networkModule,
-    featureModule,
+    resolverModule,
+    repositoryModule,
+    storeModule,
+    viewModelModule,
 )
 
 /** 工厂注册表按数据源登记，必须在 Koin 启动后完成一次。 */
