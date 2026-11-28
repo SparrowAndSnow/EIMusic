@@ -2,7 +2,7 @@
 
 > 位置：`docs/composeApp-TODO.md` · 维护规矩见 [`PROJECT_RULES.md`](PROJECT_RULES.md)
 > 持久化改造跟踪。terminalApp 已先迁移到 SQLDelight；composeApp 已完成歌单、最近播放/搜索历史的数据接入和会话恢复，`Settings` / `Auth` / `AppConfig` 仍使用 JSON。
-> 更新：2026-11-21
+> 更新：2026-11-28
 
 ## 背景
 
@@ -53,8 +53,8 @@
 ## 待做
 
 - [~] **Desktop Native 独立应用壳切换**（2026-11-21）
-  - 当前模块职责：`composeFeatures` 在 Android、iOS、Wasm、JVM Desktop 和 Desktop Native targets 持有共享页面、ViewModels、主题、资源、平台 UI actual，以及通用播放器栏和曲目列表布局；`shared` 持有业务状态和仓储。通用布局已并入 `composeFeatures`，单独的布局 Gradle 模块已移除。
-  - Android、iOS、Wasm 与 JVM Desktop 仍由 `composeApp` 持有 Navigation 3、路由、state decorators、根布局和 Android ViewModel lifecycle 装配。Native 壳独立持有窗口、Koin 生命周期、导航状态与全屏播放状态，并复用共享页面、播放器、设置和业务 bindings。
+  - 当前模块职责：`composeApp` 在 Android、iOS、Wasm、JVM Desktop 和 Desktop Native targets 持有共享页面、ViewModels、主题、资源、平台 UI actual，以及通用播放器栏和曲目列表布局；`shared` 持有业务状态和仓储。2026-11-28 起 `composeFeatures` 已并入 `composeApp`，单独的布局与特征 Gradle 模块均已移除。
+  - `composeApp` 持有图形端共用的 Navigation 3 路由、根布局与全屏播放状态。Native 平台模块负责 SDL 窗口、Koin 生命周期及平台服务；Native 搜索结果 ViewModel 由路由条目的 owner 管理。
   - Native 歌单创建和详情选择使用按调用返回的 suspending `PlaylistStore` API；详情选择按请求代次丢弃过期结果，Composable 离开或所选歌单变化会取消旧任务。Native 默认 `Typography()`，窗口宽度管理侧栏、内容和队列窗格。
   - Native 壳在已处于 Playlists 时重复点击该入口（含窄屏导航）会关闭队列覆盖、清除歌单选择并重置页面组合，取消旧详情任务后回到列表；不影响播放。首次进入列表行为不变。
   - 现有 Native 宿主能力沿用 `nativePlatform` 与 `desktopNativeApp`：SDL 音频引擎、原有数据库文件/路径、配置存储及已配置目录的本地曲目扫描。`openDirectoryPicker()` 的 Native actual 目前返回 `null`，因此 Native 设置页暂不能通过文件选择器新增路径；OS 通知音频未接线，更新链接也不能由 Native 壳打开，不伪报成功。
@@ -63,6 +63,49 @@
   - 最终修复深色标题对比度及窄窗播放时间排版后，Linux x64 Debug 重新链接通过，Xvfb 复验深色标题和 640dp 播放栏。
   - `:composeFeatures:compileKotlinWasmJs` 通过。官方 Android 和 Wasm 编译受离线 Lifecycle 等依赖缓存缺口限制，iOS 与其他 Native 目标尚未执行本轮验证。
   - 2026-11-21 Native `Theme.isSystemInDarkTheme` 改为读取 Compose Foundation 的系统主题状态，接入已有「跟随系统」开关。限资源 `:desktopNativeApp:compileKotlinLinuxX64` 通过。桌面系统主题实时变化待运行验证。
+  - 2026-11-28 Bitsycore `1.12.2-6` 成为默认后端。`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过，并在 Xvfb 的临时配置目录中验证窗口启动与渲染。目前配置 Linux x64。运行命令见 [README](../README.md#桌面客户端)。
+  - 2026-11-28 Native 入口迁到共享导航壳。封面统一使用 Coil，单例采用 Koin Compose 注入，Native Navigation 3 runtime 对齐 Bitsycore 的 `1.1.7`。Linux x64 Debug 链接、JVM Desktop 和 Android Debug 编译通过。Xvfb 临时配置验证设置页、搜索结果进出、Esc 返回、队列打开与关闭、本地音乐页重启恢复，以及本地文件和 HTTP 封面渲染。
+- [x] **共享壳结构梳理**（2026-11-28）
+  - 删除不再被任何入口引用的旧布局：`composeApp/commonMain/layout/DefaultLayout.kt`、`layout/BottomBar.kt`、`components/Navigation.kt`，以及 android/desktop/ios/wasmJs/linuxX64 五个平台的 `Navigation.*.kt` actual 与 `navigationLayoutType()` expect/actual；`route/Route.kt` 中重复的 `routes` 列表一并移除。根壳唯一入口是 `layout/ExpressiveNavigationScaffold.kt`。
+  - `ExpressiveApp.kt` 拆分：搜索落地页移到 `views/SearchLanding.kt`（`internal fun SearchLanding`），迷你播放器栏移到 `layout/ExpressivePlayerBar.kt`（`internal fun ExpressivePlayerBar`），根壳只保留 back stack、Scaffold、NavDisplay 以及队列/全屏播放状态。
+  - 导航外壳保持 expect/actual：`standardNavigationMain`（Android/JVM/iOS/Wasm）继续用 `NavigationSuiteScaffold`，`linuxX64Main` 用 `NavigationRail`/`NavigationBar`，因为 `material3-adaptive-navigation-suite` 没有 Linux x64 构件；两端各自沿用原有宽度与折叠规则。
+  - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:androidApp:compileDebugKotlin`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过。Xvfb 下 Native 壳（临时 HOME）渲染出侧栏、顶栏、首页与底部播放器，无崩溃；JVM `:desktopApp:run` 渲染出 rail、首页、最近播放并恢复上次曲目，新的 `ExpressivePlayerBar` 显示封面/曲名/上一首/播放/下一首/队列/进度并正常布局；`import` 截图确认无渲染异常。Xvfb 无窗口管理器，未能把 JVM 窗口调到 600dp 以下，非 Native 窄窗（底栏 + 紧凑播放器）分支和 Android 真机待验证。
+- [x] **Desktop Native 源集与平台差异归位**（2026-11-28）
+  - 合并 `composeFeatures` 时把它的 `desktopNativeMain` 并进了 `linuxX64Main`，等于用 Kotlin target 名（linux x64）命名一个概念（Desktop Native）。现已恢复 `composeApp/src/desktopNativeMain`，`linuxX64Main.dependsOn(desktopNativeMain)`，Bitsycore 端口支持的 `macosArm64` / `mingwX64` / `linuxArm64` 加入 targets 后直接复用同一源集，不再按平台复制文件。
+  - `targets` 里仍然只有 `linuxX64`：Kotlin target 名不能叫 nativeDesktop，且当前只在本机 Linux x64 构建验证；加 Windows/macOS 桌面端是 `targets` 里加一行 + 同一源集。
+  - 平台差异改为数据：新增 `util/PlatformUi.kt`，用 shared 已有的 `getPlatform().type` 推导 `platformSupportsVolumeControl`（桌面/浏览器有音量，移动端交给系统）与 `platformShowsAdvancedSettings`（Android 设置页只留主题项）。删除 `FullScreenPlayer`、`DisplaySettingView` 两个 expect 和 10 个 actual 文件（android/desktop/ios/wasmJs/desktopNative 各两份），`SettingView`、`FullScreenPlayer` 直接渲染共享实现。
+  - KMP 限制说明：`expect`/`actual` 必须在同一个 Gradle 模块内，所以 Native 的 UI actual 无法搬到 `desktopNativeApp`；已经在外面的部分是 SDL 窗口与启动（`desktopNativeApp`）、音频/存储/配置目录（`nativePlatform`）、Native 通知与 Koin 平台模块（`desktopNativeApp`）。留在 `composeApp/desktopNativeMain` 的 14 个文件是共享 composable 真正依赖的平台行为（主题/语言 CompositionLocal、返回键、目录选择、日志、剪贴板、代理、曲目扫描、主线程派发、列表滚动条、窗口拖拽、导航装饰器、搜索 ViewModel 宿主、导航外壳）。
+  - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 复跑 Native 壳，侧栏/首页/播放器栏渲染与之前一致。设置页在 Android（简化版）与桌面差异只有编译验证。
+- [x] **搜索结果 ViewModel 回归 ViewModel 生命周期**（2026-11-28）
+  - 删除 `SearchResultProvider`（1 个 expect + 5 个 actual）：它原先用「有没有 Lifecycle ViewModelOwner」把平台分成两桶，desktop/ios/wasm 靠 `KoinPlatform.get()` 取实例并手动 `releaseFromRoute()`。现统一为 `koinViewModel()`，释放交给 nav 条目作用域。
+  - 根因修复：`rememberNavEntryDecorators()` 原来只有 android 和 Desktop Native 挂了 `rememberViewModelStoreNavEntryDecorator()`，desktop/ios/wasm 只有 saveableStateHolder，所以拿不到条目级 VM 作用域。现在装饰器实现整体收敛到 `commonMain`（5 份 actual 删除），五个端行为一致；`androidx.lifecycle:lifecycle-viewmodel-navigation3` 与 `koin-compose-viewmodel` 提到 `commonMain`（已验证 jvm/ios/wasm/linuxX64/android 均有构件）。
+  - 连带删除 `SearchResultViewModel.releaseFromRoute()` 与 `SearchResultView` 的 `onViewModelDisposed` 参数（含其 `DisposableEffect`）。
+  - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopApp:compileKotlin`、`:wasmApp:compileKotlinWasmJs`、`:iosAppShared:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过。Xvfb 下 Native 首屏与改动前截图一致；临时把首屏路由指到 `SearchResultRoute` 后跑 JVM，`koinViewModel()` 正常创建 VM 并渲染搜索结果页（服务端离线故停在 Loading），无异常。
+- [x] **入口统一为 ExpressiveApp**（2026-11-28）
+  - 删除 `App()`（只是 `ExpressiveApp(windowFrame)` 的一行转发）与 `AndroidApp()`（`= ExpressiveApp()`）；iOS `MainViewController`、JVM `desktopApp/main.kt`、Wasm `main.kt`、Android `MainActivity` 现在都直接调用 `ExpressiveApp(...)`，与 Desktop Native 入口一致。
+  - `App.kt` 改名 `Koin.kt`，只保留 `initKoin(platformModule)`，文件语义与内容对应。
+  - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinLinuxX64`、`:composeApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopApp:compileKotlin`、`:wasmApp:compileKotlinWasmJs`、`:iosAppShared:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 下 Native 壳截图与改动前逐字节一致。
+- [x] **共享壳去掉 nativeDesktop 分支**（2026-11-28）
+  - `ExpressiveShell` 不再有平台布尔：删除 `platformUsesWindowShell`、`playlistStore` 注入、`libraryCompositionKey`。顶层路由统一为首页/搜索/我的/一起听；本地音乐走「我的」页内的 `LibraryTab.Local`（与 Android 一致），设置走右上齿轮；`entry<LocalRoute>` 因此不可达，一并删除。
+  - 返回逻辑统一为 `onBackHandler`（native 的 actual 本身就把 Esc 映射到 `onBackCompleted`，所以窗口级 `FocusRequester` + `onKeyEvent` 删除后 Esc 仍然有效）。旧 `lastTab` 映射归并为 `1,2 -> MyRoute, 3 -> TogetherRoute, else -> WelcomeRoute`。
+  - 保留的唯一平台分叉是导航外壳实现：`standardNavigationMain`（Navigation Suite）与 `desktopNativeMain`（NavigationRail/NavigationBar），共享壳不感知平台。
+  - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 下 Native 壳现在渲染 4 项导航 + 右上齿轮，与 Android 一致。真机/键盘交互（Esc、队列弹层）待运行验证。
+- [x] **播放器栏统一为 CommonPlayerBar**（2026-11-28）
+  - 删除 `layout/ExpressivePlayerBar.kt`（拆分 `ExpressiveApp` 时的错误版本），所有平台底部栏统一使用 `components/PlayerBarCommon.kt` 的 `CommonPlayerBar`，音量显隐由 `platformSupportsVolumeControl` 决定（Android/iOS 隐藏，桌面/浏览器显示）。
+  - `CommonPlayerBar` 改为在没有当前曲目时直接返回，补齐原来 `ExpressivePlayerBar` 的空态行为；此前 Native 常驻一条空栏。
+  - 顺带删除 `ExpressiveNavigationScaffold` 的 `content(isBottomNavigation: Boolean)` 参数：它只服务旧播放器栏的导航栏 inset，现在 expect/standard/native 三份实现都收窄为 `content: @Composable () -> Unit`，native 端仍用 `movableContent` 保留跨 820dp 的页面状态。
+  - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 跑 Native 壳（空曲库，底部栏按新空态隐藏）与 JVM `:desktopApp:run`（有曲目，`CommonPlayerBar` 含音量滑块正常渲染）。
+- [x] **过度封装清理**（2026-11-28）
+  - 删除零引用代码：`FloatingActionButton`（expect + 5 个 actual，含 Android 180 行拖拽实现）、`PlayerBar`（expect + 5 个 actual，功能已被 `CommonPlayerBar`/`ExpressivePlayerBar` 取代）、`ArtistList`、`TrackName`、`LinkText`、`SideBar`（连同 `SidebarComponent`）、`TopBar`、`media/MediaPlayerListener`、`media/PlaybackContext`。
+  - 内联只转一手的封装，`composeui` 包随之删除：`TrackListLayout`（等价于 `Column(modifier)`）并回 `TrackList`；`PlayerBarLayout`（7 参数 Surface+Row，仅一处调用且只用默认值）并回 `CommonPlayerBar`；`TrackRowLayout`（11 个参数全由唯一调用方 `TrackItem` 注入）并回 `TrackItem`。
+  - 移除死通道：`Toast`（CompositionLocal + SharedFlow + 单例，只有 2 处 emit、没有任何宿主）连同 `ToastView` 与 `EIMusicTheme` 里的 provider 删除；`ConfigViewModel`、`TrackListViewModel` 的「配置已保存」「已复制歌曲 ID」提示一并删除，这两条此前从未显示。`UpdateSnackbar`、`pulsatingEffect`、`isWindows1122H2OrLater` 同样零引用，删除。
+  - `DefaultLayoutViewModel`（`DefaultLayout` 时期遗留的 3 个 StateFlow + 3 个 state 类）实际只服务一个全屏开关，改为 `ExpressiveApp` 内 `var isFullScreen by remember { mutableStateOf(false) }`；`App.kt` 的 `viewModelModule` 与对应 Koin 注册删除，`Settings.navDrawerExpanded` 不再被读取（字段保留以兼容已存配置）。
+  - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过。Xvfb 复跑 Native 壳与 JVM `:desktopApp:run`，侧栏、首页、`CommonPlayerBar`、`ExpressivePlayerBar` 布局与清理前一致、无崩溃。窄窗分支、全屏播放器开关和 `TrackItem` 行布局只有编译验证，需在有真实曲库的环境补一次界面确认。
+- [x] **composeFeatures 并入 composeApp**（2026-11-28）
+  - 该模块已无独立消费方：只有 `composeApp` 通过 `api(projects.composeFeatures)` 引用它，其他应用壳都只依赖 `composeApp`。169 个源文件、74 个 Compose 资源和 `java-stream-player-10.0.0.jar` 全量 `git mv` 进 `composeApp`，模块目录与 `settings.gradle.kts` 的 include 一并移除；合并前检查路径冲突与同包顶层声明冲突均为 0。
+  - 重映射：`desktopNativeMain`（14 个平台 actual）并入 `linuxX64Main`，自定义中间源集删除；`bitsyDesktopMain` 空目录删除；资源包统一为 `eimusic.composeapp.generated.resources`（保留 `publicResClass`，`desktopApp`/`desktopNativeApp` 直接引用该包），废弃的空声明 `eimusic.composeapp.shell.resources` 删除；`BuildConfig`、`osdetector`、`version.toml` 版本注入和 Desktop Native bridge 插件改由 `composeApp` 独自承担。
+  - 依赖合并：保留 `api(projects.shared)` 与 `api(libs.koin.compose)` 以便下游继续可见；Coil loader 收进 `commonMain`，各平台重复声明删除；`linuxX64Main` 增加 `ktor-client-core`/`curl`、SQLDelight native driver 和 `koin-core`。
+  - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:desktopNativeApp:linkDebugExecutableLinuxX64`、`:androidApp:compileDebugKotlin`（59 个任务，4m34s）、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64` 通过（iOS 需联网补齐 klib 缓存）。Xvfb 复跑 Native 壳与 JVM `:desktopApp:run`，侧栏/顶栏/首页/最近播放/`ExpressivePlayerBar` 渲染与合并前一致，无崩溃。 `:androidApp:assembleDebug` 通过（2m43s），APK 内单一 Compose 资源 collector 正常打包。
 - [~] **Android Material 3 Expressive 应用壳首批接线**（2026-11-21）
   - 已完成：Android 显式 `AndroidApp()` / `AndroidExpressiveApp()` 入口、四项自适应 Navigation Suite、单根 back stack 和合法旧 lastTab 映射；跳根替换栈、重选回根，根返回首页。搜索输入只在 `SearchLandingRoute`，查询可保存，结果/设置/本地音乐有可见及系统返回。设置齿轮、本地音乐 TextButton、双语音乐库标签就位。
   - 播放器全屏以遮罩覆盖但保留 `NavDisplay` 和其页面 owner；遮罩屏蔽底层点击与语义，导航和迷你播放器不可见。compact 迷你栏不重复导航栏 inset，expanded rail 下加底部 inset；Scaffold content padding 和 IME padding 正常传递。Android BackHandler 现在尊重 `isBackEnabled`。

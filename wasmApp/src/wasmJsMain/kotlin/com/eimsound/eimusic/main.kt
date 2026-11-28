@@ -9,6 +9,6 @@ import kotlinx.browser.document
 fun main() {
     initKoin(wasmPlatformModule())
     ComposeViewport(document.body!!) {
-        App()
+        ExpressiveApp()
     }
 }

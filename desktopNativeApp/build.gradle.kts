@@ -1,76 +1,53 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.desktop.native.compose)
 }
 
-val nativePlatformLibDir = project(":nativePlatform").layout.buildDirectory.dir("native-libs")
+apply(plugin = "com.bitsycore.compose-desktop-native.bridge")
+
+val bitsyVersion = extra["composeDesktopNative.version"] as String
+val nativePlatformLibDir = project(":nativePlatform").layout.buildDirectory.dir("native-libs/linuxX64")
+val lowMemoryRelease = providers.gradleProperty("desktopNative.lowMemoryRelease").orNull == "true"
 
 kotlin {
-    desktopNative {
+    linuxX64 {
         binaries.executable {
             entryPoint = "com.eimsound.eimusic.main"
+            if (lowMemoryRelease && buildType == NativeBuildType.RELEASE) {
+                optimized = false
+            }
+            linkerOpts(
+                "-L${nativePlatformLibDir.get().asFile.absolutePath}",
+                "-L/usr/lib/x86_64-linux-gnu", "-L/usr/lib",
+                "-lminiaudio", "-lm", "-ldl", "-lpthread", "-lsqlite3",
+                // Host shared libraries can use newer glibc symbols than the Kotlin/Native sysroot.
+                "--allow-shlib-undefined",
+            )
         }
     }
 
-    linuxX64 {
-        binaries.configureEach {
-            linkerOpts("-L${nativePlatformLibDir.get().dir("linuxX64").asFile.absolutePath}")
-            linkerOpts("-lminiaudio")
-            linkerOpts("-lm")
-            linkerOpts("-ldl")
-            linkerOpts("-lpthread")
-            linkerOpts("-lsqlite3")
-        }
-    }
-
-    mingwX64 {
-        binaries.configureEach {
-            linkerOpts("-L${nativePlatformLibDir.get().dir("mingwX64").asFile.absolutePath}")
-            linkerOpts("-lminiaudio")
-            linkerOpts("-lsqlite3")
-        }
-    }
-
-    macosArm64 {
-        binaries.configureEach {
-            linkerOpts("-L${nativePlatformLibDir.get().dir("macosArm64").asFile.absolutePath}")
-            linkerOpts("-lminiaudio")
-            linkerOpts("-lm")
-            linkerOpts("-lpthread")
-            linkerOpts("-lsqlite3")
-        }
-    }
-
-    sourceSets {
-        desktopNativeMain.dependencies {
+    sourceSets.linuxX64Main {
+        kotlin.srcDir("src/desktopNativeMain/kotlin")
+        dependencies {
+            implementation(projects.composeApp)
             implementation(projects.nativePlatform)
-            implementation(projects.shared)
-            implementation(projects.composeFeatures)
-            implementation(libs.desktop.native.foundation)
-            implementation(libs.desktop.native.material3)
-            implementation(libs.desktop.native.ui)
-            implementation(libs.desktop.native.desktop)
+            implementation("com.bitsycore.compose:desktop-native-window:$bitsyVersion")
+            implementation(libs.bundles.compose)
             implementation(libs.koin.core)
-            implementation(libs.atomicfu)
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.io)
-            implementation(libs.sqldelight.native.driver)
-            implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.curl)
             implementation(libs.filekit.dialogs)
         }
     }
 }
 
-tasks.matching { it.name.startsWith("link") && it.name.contains("LinuxX64") }.configureEach {
+tasks.matching { it.name.startsWith("link") && it.name.endsWith("ExecutableLinuxX64") }.configureEach {
     dependsOn(":nativePlatform:compileMiniaudioLinux")
 }
-tasks.matching { it.name.startsWith("link") && it.name.contains("MacosArm64") }.configureEach {
-    dependsOn(":nativePlatform:compileMiniaudioMacosArm64")
-}
-tasks.matching { it.name.startsWith("link") && it.name.contains("MingwX64") }.configureEach {
-    dependsOn(":nativePlatform:compileMiniaudioMingwX64")
-    dependsOn(":nativePlatform:compileSqliteMingwX64")
+
+configurations.matching { it.name.contains("linuxX64", ignoreCase = true) }.configureEach {
+    resolutionStrategy.force("androidx.navigation3:navigation3-runtime:1.1.7")
 }

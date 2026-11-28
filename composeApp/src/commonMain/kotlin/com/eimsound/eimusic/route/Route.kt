@@ -73,8 +73,6 @@ data class SearchResultRoute(
 @Serializable
 object SearchLandingRoute : Route
 
-val routes: List<TopLevelRoute> = listOf(WelcomeRoute, MyRoute, LocalRoute, TogetherRoute, SettingRoute())
-
 @Composable
 fun TopLevelRoute.localizedRouteName(): String {
     return stringResource(this.name)

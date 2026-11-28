@@ -31,7 +31,7 @@ fun main() {
         ) {
             CompositionLocalProvider(LocalWindowScope provides this) {
                 window.minimumSize = Dimension(720, 480)
-                App(
+                ExpressiveApp(
                     windowFrame = {
                         WindowFrame(
                             titleBar = {},

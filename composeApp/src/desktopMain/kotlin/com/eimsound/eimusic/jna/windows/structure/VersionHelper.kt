@@ -10,5 +10,3 @@ val windowsBuildNumber by lazy {
 fun isWindows10OrLater() = windowsBuildNumber >= 10240
 
 fun isWindows11OrLater() = windowsBuildNumber >= 22000
-
-fun isWindows1122H2OrLater() = windowsBuildNumber >= 22621

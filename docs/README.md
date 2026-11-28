@@ -7,7 +7,6 @@
 - [项目维护规矩](PROJECT_RULES.md)
 - [terminalApp 跟进](terminalApp-TODO.md)
 - [composeApp 跟进](composeApp-TODO.md)
-- `composeFeatures` — 共享 Compose 页面、ViewModel、主题、资源与 UI 适配，并包含通用播放器栏和曲目列表布局；应用壳独立负责启动与导航
 - [管理端跟进](admin-TODO.md)
 
 ## 审查记录

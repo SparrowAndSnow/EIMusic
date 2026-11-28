@@ -1,0 +1,189 @@
+package com.eimsound.eimusic.views
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import com.eimsound.eimusic.playback.PlaybackStore
+import com.eimsound.eimusic.search.SearchFilter
+import com.eimsound.eimusic.search.SearchStore
+import com.eimsound.eimusic.views.components.home.RecentTracksRow
+import eimusic.composeapp.generated.resources.Res
+import eimusic.composeapp.generated.resources.close_24px
+import eimusic.composeapp.generated.resources.search
+import eimusic.composeapp.generated.resources.search_24px
+import eimusic.composeapp.generated.resources.search_clear
+import eimusic.composeapp.generated.resources.search_filter_albums
+import eimusic.composeapp.generated.resources.search_filter_all
+import eimusic.composeapp.generated.resources.search_filter_artists
+import eimusic.composeapp.generated.resources.search_filter_playlists
+import eimusic.composeapp.generated.resources.search_filter_tracks
+import eimusic.composeapp.generated.resources.search_landing_subtitle
+import eimusic.composeapp.generated.resources.search_no_recent
+import eimusic.composeapp.generated.resources.search_placeholder
+import eimusic.composeapp.generated.resources.search_recent
+import eimusic.composeapp.generated.resources.search_recommended
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
+    val searchStore = koinInject<SearchStore>()
+    val playbackStore = koinInject<PlaybackStore>()
+    val state by searchStore.state.collectAsState()
+    val recentTracks by playbackStore.recentTracks.collectAsState()
+    val playerState by playbackStore.state.collectAsState()
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(SearchFilter.All) }
+    val focusManager = LocalFocusManager.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.search),
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Text(
+            text = stringResource(Res.string.search_landing_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it; searchStore.updateQuery(it) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(Res.drawable.search_24px),
+                    contentDescription = null,
+                )
+            },
+            trailingIcon = if (query.isNotBlank()) {
+                {
+                    IconButton(onClick = {
+                        query = ""
+                        searchStore.updateQuery("")
+                        focusManager.clearFocus()
+                    }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.close_24px),
+                            contentDescription = stringResource(Res.string.search_clear),
+                        )
+                    }
+                }
+            } else null,
+            placeholder = { Text(stringResource(Res.string.search_placeholder)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = {
+                if (query.isNotBlank()) {
+                    focusManager.clearFocus()
+                    onSearch(query, filter)
+                }
+            }),
+        )
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            SearchFilter.entries.forEach { entry ->
+                FilterChip(
+                    selected = filter == entry,
+                    onClick = { filter = entry },
+                    label = { Text(searchFilterLabel(entry)) },
+                )
+            }
+        }
+
+        if (recentTracks.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.search_recommended),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            RecentTracksRow(
+                tracks = recentTracks,
+                currentTrackId = playerState.current?.id,
+                onPlay = { track -> playbackStore.playTrackFromList(recentTracks, track) },
+            )
+        }
+
+        Text(
+            text = stringResource(Res.string.search_recent),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (state.recentSearches.isEmpty()) {
+            Text(
+                text = stringResource(Res.string.search_no_recent),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                state.recentSearches.forEach { recent ->
+                    AssistChip(
+                        onClick = {
+                            query = recent
+                            searchStore.updateQuery(recent)
+                            onSearch(recent, filter)
+                        },
+                        label = { Text(recent) },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(Res.drawable.search_24px),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun searchFilterLabel(filter: SearchFilter): String = stringResource(
+    when (filter) {
+        SearchFilter.All -> Res.string.search_filter_all
+        SearchFilter.Tracks -> Res.string.search_filter_tracks
+        SearchFilter.Albums -> Res.string.search_filter_albums
+        SearchFilter.Artists -> Res.string.search_filter_artists
+        SearchFilter.Playlists -> Res.string.search_filter_playlists
+    }
+)

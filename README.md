@@ -9,7 +9,7 @@
 | Android | ✅ | `:androidApp:assembleDebug` 通过；CI 构建 debug APK，Release 使用签名 release APK |
 | iOS | 🚧 | Kotlin 模拟器目标编译通过，Xcode 链接和运行待验证 |
 | Desktop (JVM) | ✅ | `:desktopApp:run`，不发布 Desktop 发行包 |
-| Desktop Native | 🚧 | 独立壳迁移后 Linux x64 Kotlin 编译通过；链接与启动待人工验收，音频通过共享 `nativePlatform` 接入 miniaudio |
+| Desktop Native | ✅ | Bitsycore 1.12.2-6，Linux x64 Debug 已链接并在 Xvfb 验证启动 |
 | Web（wasmJs） | 🚧 | Kotlin 编译通过，浏览器运行待验证 |
 | Terminal Linux | ✅ | Release 二进制已构建；Debug 链接已加入 CI |
 | Terminal Windows | ✅ | Release workflow 曾成功构建；MSYS2 shell 下 Debug/Release 链接路径待新 workflow 实际运行验证 |
@@ -20,10 +20,9 @@
 
 ## 模块
 
-- `composeApp` — Android、iOS、Wasm 与 JVM Desktop 的官方应用壳（Navigation 3 路由、平台宿主与应用装配）
-- `composeFeatures` — 跨 Android、iOS、Wasm、JVM Desktop 与 Desktop Native 的共享页面、ViewModel、主题、资源、UI 适配，以及播放器栏和曲目列表等通用布局
+- `composeApp` — 图形客户端的共享应用壳与页面：Navigation 3 路由、主题、ViewModel、资源、平台 UI actual、播放器栏与曲目列表等通用布局
 - `desktopApp` — JVM 桌面应用入口与 Compose Desktop 打包
-- `desktopNativeApp` — 独立 Compose Native 桌面应用入口、原生导航壳与 Native-only DI、数据库、文件存储、配置路径和 SDL UI dispatcher
+- `desktopNativeApp` — Bitsycore Compose Native 桌面入口，负责 SDL 窗口和平台服务装配
 - `nativePlatform` — GUI/TUI 共用的 Kotlin/Native 音频、原生存储、SQLite 工厂和平台配置目录实现
 - `androidApp` — Android 应用入口
 - `wasmApp` — wasmJs 浏览器应用入口
@@ -34,9 +33,9 @@
 - `server` — Ktor 服务端（认证、房间同步、网易云接口代理）
 - `terminalApp` — 基于 Mosaic 的终端（TUI）客户端
 
-依赖注入：`composeFeatures` 提供可由官方壳与 Native 壳共同装配的业务 bindings 和 SQLDelight 数据库模块；启动入口及平台服务仍由各应用壳负责。Desktop Native 入口创建独立 Koin 容器，在初始化共享 ViewModel 前把 SDL `ComposeWindow` dispatcher 注入 `appMainDispatcher` actual；播放状态与会话恢复复用 `shared`。
+依赖注入：`composeApp` 提供可由官方壳与 Native 壳共同装配的业务 bindings 和 SQLDelight 数据库模块。Desktop Native 在 Bitsycore SDL 宿主安装 `Dispatchers.Main` 后启动 Koin；播放状态与会话恢复复用 `shared`。
 
-Desktop Native 默认直接运行自己的窗口导航壳，提供首页、歌单与播放队列、搜索、本地音乐、一起听、设置和全屏播放器。它直接依赖 `composeFeatures`、`shared` 与 `nativePlatform`，不依赖 `composeApp`。Native OS 通知音频尚未接线。
+Desktop Native 通过 `composeApp` 使用共享导航、页面和全屏播放器，并通过 `nativePlatform` 接入原生音频和存储。Native OS 通知音频尚未接线。
 
 ## 技术栈
 
@@ -79,7 +78,7 @@ JVM 桌面入口位于 `:desktopApp`。Native 桌面应用单独位于 `:desktop
 ./desktopNativeApp/build/bin/linuxX64/debugExecutable/desktopNativeApp.kexe
 ```
 
-Native 仍属实验性目标，打包与 Windows/macOS 运行待验证。桌面发行包暂不发布。
+Native 桌面入口目前配置了 Linux x64。Bitsycore 库从公开 Maven 仓库下载，链接需要系统的 SQLite、D-Bus、Fontconfig、OpenGL 和 X11 库。运行时可执行文件与 `data.kres` 放在同一目录。
 
 ### Android
 
@@ -135,7 +134,7 @@ Web 开发中：
 
 ## CI / Release
 
-- CI：push `main` / PR 构建 shared、server、desktop、Android debug APK，并在 Linux/Windows/macOS ARM64 链接 terminal Debug；macOS job 也链接 Release 并检查产物路径。PR workflow 仅有 `contents: read` 权限，不使用 secrets。
+- CI：push `main` / PR 构建 shared、server、JVM Desktop 和 Android Debug APK，在 Linux x64 链接 Desktop Native Debug，并在 Linux/Windows/macOS ARM64 链接 terminal Debug。macOS terminal job 也链接 Release 并检查产物路径。PR workflow 仅有 `contents: read` 权限，不使用 secrets。
 - Release：推送 `v<version.toml 的 version.name>` tag 触发；构建签名 release APK、server fat jar、Linux/Windows/macOS ARM64 terminal，检查全部发布产物并成功推送 GHCR 镜像后，再发布 GitHub Release。
 - 更新检查：客户端直接读取 GitHub Releases 最新版本；服务端不再提供版本检查接口。
 

@@ -5,6 +5,6 @@ import com.eimsound.eimusic.di.iosPlatformModule
 
 fun MainViewController() = ComposeUIViewController {
     initKoin(iosPlatformModule())
-    App()
+    ExpressiveApp()
 }
 
