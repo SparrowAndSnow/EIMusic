@@ -5,6 +5,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,8 +40,10 @@ import eimusic.composeapp.generated.resources.skip_next_fill_24px
 import eimusic.composeapp.generated.resources.skip_previous_fill_24px
 import org.jetbrains.compose.resources.painterResource
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CommonPlayerBar(
+    modifier: Modifier = Modifier,
     showVolume: Boolean = true,
     showTrackInfo: Boolean = true,
     showDuration: Boolean = true,
@@ -51,17 +56,15 @@ fun CommonPlayerBar(
     val state by playerViewModel.state.collectAsState()
     val track = state.current ?: return
 
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        shape = MaterialTheme.shapes.large,
-        color = palette.surfaceGlass,
-        tonalElevation = 2.dp,
+    HorizontalFloatingToolbar(
+        expanded = true,
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+            toolbarContainerColor = palette.surfaceGlass,
+            toolbarContentColor = palette.textPrimary,
+        ),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
             TrackImage(
                 modifier = Modifier.size(56.dp),
                 image = track.album?.image,
@@ -117,15 +120,14 @@ fun CommonPlayerBar(
                 )
             }
 
-            IconButton(
-                onClick = onToggleQueue
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.queue_music_24px),
-                    contentDescription = "Queue",
-                    tint = if (queueOpen) palette.accent else palette.textSecondary
-                )
-            }
+        IconButton(
+            onClick = onToggleQueue
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.queue_music_24px),
+                contentDescription = "Queue",
+                tint = if (queueOpen) palette.accent else palette.textSecondary
+            )
         }
     }
 

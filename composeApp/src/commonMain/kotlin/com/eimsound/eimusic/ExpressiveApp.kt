@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +43,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.ViewModelStore
@@ -140,6 +144,8 @@ private fun ExpressiveShell() {
     val selectedRoot = backStack.lastOrNull { it in primaryRoutes } ?: WelcomeRoute
     var queueVisible by remember { mutableStateOf(false) }
     var isFullScreen by remember { mutableStateOf(false) }
+    var playerBarHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
 
     fun openRoot(route: Route) {
         backStack.clear()
@@ -229,17 +235,9 @@ private fun ExpressiveShell() {
                         }
                     }
                 },
-                bottomBar = {
-                    CommonPlayerBar(
-                        showVolume = platformSupportsVolumeControl,
-                        onOpenPlayer = { isFullScreen = true },
-                        onToggleQueue = { queueVisible = !queueVisible },
-                        queueOpen = queueVisible,
-                    )
-                },
             ) { padding ->
                 NavDisplay(
-                    modifier = Modifier.fillMaxSize().padding(padding).imePadding(),
+                    modifier = Modifier.fillMaxSize().padding(padding).padding(bottom = playerBarHeight).imePadding(),
                     backStack = backStack,
                     onBack = { goBack() },
                     entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
@@ -257,6 +255,27 @@ private fun ExpressiveShell() {
                         entry<TogetherRoute> { ChannelView(onBack = ::goBack) }
                         entry<SettingRoute> { SettingView(it.showLogin) }
                     },
+                )
+            }
+        }
+
+        if (!isFullScreen) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .height(IntrinsicSize.Min)
+                    .onSizeChanged {
+                        // 没有当前曲目时栏高度为 0，内容区的让位也随之消失
+                        playerBarHeight = with(density) { it.height.toDp() }
+                    },
+            ) {
+                CommonPlayerBar(
+                    showVolume = platformSupportsVolumeControl,
+                    onOpenPlayer = { isFullScreen = true },
+                    onToggleQueue = { queueVisible = !queueVisible },
+                    queueOpen = queueVisible,
                 )
             }
         }
