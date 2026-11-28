@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -266,11 +265,11 @@ private fun ExpressiveShell() {
                         .align(Alignment.BottomCenter)
                         .padding(horizontal = 16.dp)
                         .padding(bottom = 16.dp)
-                        .height(IntrinsicSize.Min)
                         .onSizeChanged {
                             // 没有当前曲目时栏高度为 0，内容区的让位也随之消失
                             playerBarHeight = with(density) { it.height.toDp() }
                         },
+                    contentAlignment = Alignment.Center,
                 ) {
                     CommonPlayerBar(
                         showVolume = platformSupportsVolumeControl,

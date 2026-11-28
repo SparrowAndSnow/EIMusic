@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.PlayMode
@@ -197,7 +198,8 @@ fun Volume(
     isMute: Boolean,
     onVolumeChanged: (Float) -> Unit = {},
     onIsMuteChanged: (Boolean) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sliderWidth: Dp = 92.dp,
 ) {
     val palette = LocalPalette.current
 
@@ -229,7 +231,7 @@ fun Volume(
             },
             modifier = Modifier
                 .height(16.dp)
-                .width(92.dp),
+                .width(sliderWidth),
             colors = SliderDefaults.colors(
                 thumbColor = palette.accent,
                 activeTrackColor = palette.accent,

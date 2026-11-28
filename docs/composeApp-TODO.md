@@ -76,7 +76,11 @@
   - 平台差异改为数据：新增 `util/PlatformUi.kt`，用 shared 已有的 `getPlatform().type` 推导 `platformSupportsVolumeControl`（桌面/浏览器有音量，移动端交给系统）与 `platformShowsAdvancedSettings`（Android 设置页只留主题项）。删除 `FullScreenPlayer`、`DisplaySettingView` 两个 expect 和 10 个 actual 文件（android/desktop/ios/wasmJs/desktopNative 各两份），`SettingView`、`FullScreenPlayer` 直接渲染共享实现。
   - KMP 限制说明：`expect`/`actual` 必须在同一个 Gradle 模块内，所以 Native 的 UI actual 无法搬到 `desktopNativeApp`；已经在外面的部分是 SDL 窗口与启动（`desktopNativeApp`）、音频/存储/配置目录（`nativePlatform`）、Native 通知与 Koin 平台模块（`desktopNativeApp`）。留在 `composeApp/desktopNativeMain` 的 14 个文件是共享 composable 真正依赖的平台行为（主题/语言 CompositionLocal、返回键、目录选择、日志、剪贴板、代理、曲目扫描、主线程派发、列表滚动条、窗口拖拽、导航装饰器、搜索 ViewModel 宿主、导航外壳）。
   - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 复跑 Native 壳，侧栏/首页/播放器栏渲染与之前一致。设置页在 Android（简化版）与桌面差异只有编译验证。
-- [x] **播放器栏纵向对齐与中部收紧**（2026-11-29）
+- [x] **浮动播放器左右留白**（2026-11-29）
+  - 桌面宽窗的播放栏居中，最大宽度 740dp。胶囊两侧各留 28dp，曲目信息、播放控制和音量与队列之间留 16dp。时间与进度条并排，音量滑条保留在栏内。
+  - 可用宽度低于 620dp 时，播放器保持单行，隐藏音量、循环、时间和进度。低于 440dp 时也收起上一首与下一首，保留封面、曲目信息、播放／暂停和队列，点击封面可切到全屏播放器。页面根据播放器栏实测高度留出底部空间。
+  - Xvfb 用临时曲库检查了 1280、850、580 和 360 宽的窗口。宽窗验证进度跳转与音量保存，窄窗验证播放和队列入口。Linux x64 Native Debug 链接、JVM Desktop 与 Android Debug 编译通过。
+- [x] **播放器栏纵向对齐与中部收紧**（2026-11-29，前一版）
   - 工具栏内所有子项（封面、曲目信息列、中间控制区、音量、队列）显式 `align(CenterVertically)`，之前中间控制区因为「按钮行 + 进度条」两行更高，导致其余元素看起来偏上。
   - 播放器栏改为**内容宽度**并居中：工具栏内部不再有任何 `weight`，`PlayerMainControl` 的按钮行与进度条也不再 `fillMaxWidth`（进度条固定 220dp），于是浮动工具栏按内容收缩、由覆盖层的 `align(BottomCenter)` 居中，不再被拉成整条。
   - 中间控制区用 `spacedBy(6.dp, CenterHorizontally)`，曲目信息列 `widthIn(max = 200.dp)` 且不再抢剩余宽度；音量滑块轨道色改为 `outline.copy(alpha = 0.65f)`，浅色主题下不再隐形。
