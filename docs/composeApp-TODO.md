@@ -68,7 +68,7 @@
 - [x] **共享壳结构梳理**（2026-11-28）
   - 删除不再被任何入口引用的旧布局：`composeApp/commonMain/layout/DefaultLayout.kt`、`layout/BottomBar.kt`、`components/Navigation.kt`，以及 android/desktop/ios/wasmJs/linuxX64 五个平台的 `Navigation.*.kt` actual 与 `navigationLayoutType()` expect/actual；`route/Route.kt` 中重复的 `routes` 列表一并移除。根壳唯一入口是 `layout/ExpressiveNavigationScaffold.kt`。
   - `ExpressiveApp.kt` 拆分：搜索落地页移到 `views/SearchLanding.kt`（`internal fun SearchLanding`），迷你播放器栏移到 `layout/ExpressivePlayerBar.kt`（`internal fun ExpressivePlayerBar`），根壳只保留 back stack、Scaffold、NavDisplay 以及队列/全屏播放状态。
-  - 导航外壳保持 expect/actual：`standardNavigationMain`（Android/JVM/iOS/Wasm）继续用 `NavigationSuiteScaffold`，`linuxX64Main` 用 `NavigationRail`/`NavigationBar`，因为 `material3-adaptive-navigation-suite` 没有 Linux x64 构件；两端各自沿用原有宽度与折叠规则。
+  - 导航外壳保持 expect/actual：`standardMain`（Android/JVM/iOS/Wasm）继续用上游 `NavigationSuiteScaffold`，`linuxX64Main` 用 `NavigationRail`/`NavigationBar`，因为 `material3-adaptive-navigation-suite` 没有 Linux x64 构件；两端各自沿用原有宽度与折叠规则。
   - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:androidApp:compileDebugKotlin`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过。Xvfb 下 Native 壳（临时 HOME）渲染出侧栏、顶栏、首页与底部播放器，无崩溃；JVM `:desktopApp:run` 渲染出 rail、首页、最近播放并恢复上次曲目，新的 `ExpressivePlayerBar` 显示封面/曲名/上一首/播放/下一首/队列/进度并正常布局；`import` 截图确认无渲染异常。Xvfb 无窗口管理器，未能把 JVM 窗口调到 600dp 以下，非 Native 窄窗（底栏 + 紧凑播放器）分支和 Android 真机待验证。
 - [x] **Desktop Native 源集与平台差异归位**（2026-11-28）
   - 合并 `composeFeatures` 时把它的 `desktopNativeMain` 并进了 `linuxX64Main`，等于用 Kotlin target 名（linux x64）命名一个概念（Desktop Native）。现已恢复 `composeApp/src/desktopNativeMain`，`linuxX64Main.dependsOn(desktopNativeMain)`，Bitsycore 端口支持的 `macosArm64` / `mingwX64` / `linuxArm64` 加入 targets 后直接复用同一源集，不再按平台复制文件。
@@ -107,7 +107,7 @@
 - [x] **共享壳去掉 nativeDesktop 分支**（2026-11-28）
   - `ExpressiveShell` 不再有平台布尔：删除 `platformUsesWindowShell`、`playlistStore` 注入、`libraryCompositionKey`。顶层路由统一为首页/搜索/我的/一起听；本地音乐走「我的」页内的 `LibraryTab.Local`（与 Android 一致），设置走右上齿轮；`entry<LocalRoute>` 因此不可达，一并删除。
   - 返回逻辑统一为 `onBackHandler`（native 的 actual 本身就把 Esc 映射到 `onBackCompleted`，所以窗口级 `FocusRequester` + `onKeyEvent` 删除后 Esc 仍然有效）。旧 `lastTab` 映射归并为 `1,2 -> MyRoute, 3 -> TogetherRoute, else -> WelcomeRoute`。
-  - 保留的唯一平台分叉是导航外壳实现：`standardNavigationMain`（Navigation Suite）与 `desktopNativeMain`（NavigationRail/NavigationBar），共享壳不感知平台。
+  - 保留的唯一平台分叉是导航外壳实现：`standardMain`（上游 Navigation Suite）与 `desktopNativeMain`（NavigationRail/NavigationBar，端口无 Suite 构件），共享壳不感知平台。
   - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 下 Native 壳现在渲染 4 项导航 + 右上齿轮，与 Android 一致。真机/键盘交互（Esc、队列弹层）待运行验证。
 - [x] **播放器栏统一为 CommonPlayerBar**（2026-11-28）
   - 删除 `layout/ExpressivePlayerBar.kt`（拆分 `ExpressiveApp` 时的错误版本），所有平台底部栏统一使用 `components/PlayerBarCommon.kt` 的 `CommonPlayerBar`，音量显隐由 `platformSupportsVolumeControl` 决定（Android/iOS 隐藏，桌面/浏览器显示）。

@@ -61,8 +61,8 @@ kotlin {
         val desktopMain by getting
         val wasmJsMain by getting
 
-        // Navigation Suite 没有 Linux x64 构件，非 Native 端共用这套实现
-        val standardNavigationMain = create("standardNavigationMain") {
+        // 上游 Navigation Suite 没有 Linux x64 构件，非 Native 端共用这套实现
+        val standardMain = create("standardMain") {
             dependsOn(commonMain.get())
             dependencies {
                 implementation(libs.compose.material3.adaptive)
@@ -70,7 +70,7 @@ kotlin {
             }
         }
         listOf("androidMain", "desktopMain", "iosMain", "wasmJsMain").forEach {
-            maybeCreate(it).dependsOn(standardNavigationMain)
+            maybeCreate(it).dependsOn(standardMain)
         }
 
         commonMain.dependencies {
