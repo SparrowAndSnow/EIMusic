@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -73,7 +75,11 @@ fun CommonPlayerBar(
             )
 
             if (showTrackInfo) {
-                Column(modifier = Modifier.weight(1f).align(Alignment.CenterVertically)) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 200.dp)
+                        .align(Alignment.CenterVertically),
+                ) {
                     Text(
                         text = track.name.orEmpty(),
                         style = MaterialTheme.typography.titleSmall,
@@ -91,8 +97,10 @@ fun CommonPlayerBar(
                 }
             }
 
+            Spacer(Modifier.weight(1f))
+
             PlayerMainControl(
-                modifier = Modifier.weight(1.4f).align(Alignment.CenterVertically),
+                modifier = Modifier.align(Alignment.CenterVertically),
                 position = Duration(state.position),
                 onPositionChanged = { position ->
                     state.duration.let {
@@ -121,16 +129,19 @@ fun CommonPlayerBar(
                 )
             }
 
-        IconButton(
-            onClick = onToggleQueue
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.queue_music_24px),
-                contentDescription = "Queue",
-                tint = if (queueOpen) palette.accent else palette.textSecondary
-            )
+            IconButton(
+                onClick = onToggleQueue,
+                modifier = Modifier.align(Alignment.CenterVertically),
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.queue_music_24px),
+                    contentDescription = "Queue",
+                    tint = if (queueOpen) palette.accent else palette.textSecondary
+                )
+            }
+
+            Spacer(Modifier.weight(1f))
         }
-    }
 
     if (state.isLoading) {
         CircularProgressIndicator(
