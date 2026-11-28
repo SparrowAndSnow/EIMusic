@@ -39,6 +39,7 @@ import com.eimsound.eimusic.resolver.track.NeteaseUriResolver
 import com.eimsound.eimusic.resolver.track.TrackUriResolver
 import com.eimsound.eimusic.search.SearchStore
 import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.NotificationSettingsStore
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.together.TogetherStore
 import com.eimsound.eimusic.together.TogetherSyncManager
@@ -68,9 +69,10 @@ import org.koin.dsl.module
  * 选择 [databaseModule] 或 [inMemoryModule]。
  */
 
-/** 应用配置（服务端地址、数据源）落盘与读取。 */
+/** 服务端地址、数据源和通知设置的持久化。 */
 val configModule = module {
     single<AppConfig> { get<IStorage>().get(AppConfig()) }
+    single { NotificationSettingsStore(get()) }
 }
 
 /** 登录态。 */
@@ -143,11 +145,11 @@ val storeModule = module {
 }
 
 /**
- * 界面 ViewModel。`viewModel { }` 由 ViewModelStore 持有：导航条目离开或宿主销毁时，
+ * 界面 ViewModel 由应用宿主的 ViewModelStore 持有，切换路由时复用。宿主销毁时，
  * `AppViewModel.onCleared()` 取消其 viewModelScope。
  */
 val viewModelModule = module {
-    viewModel { SettingViewModel(get()) }
+    viewModel { SettingViewModel(get(), get()) }
     viewModel { PlayingListViewModel(get()) }
     viewModel { PlayerViewModel(get()) }
     viewModel { ConfigViewModel(get()) }

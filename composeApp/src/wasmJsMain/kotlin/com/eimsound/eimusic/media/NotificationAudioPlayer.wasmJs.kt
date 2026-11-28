@@ -1,6 +1,6 @@
 package com.eimsound.eimusic.media
 
-import com.eimsound.eimusic.viewmodel.NotificationState
+import com.eimsound.eimusic.storage.NotificationState
 import kotlinx.browser.document
 import kotlinx.coroutines.flow.StateFlow
 import org.w3c.dom.HTMLAudioElement

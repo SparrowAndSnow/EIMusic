@@ -1,6 +1,6 @@
 package com.eimsound.eimusic.media
 
-import com.eimsound.eimusic.viewmodel.NotificationState
+import com.eimsound.eimusic.storage.NotificationState
 import kotlinx.coroutines.flow.StateFlow
 
 /** iOS currently has no app-level notification UI; keep the common service contract callable. */

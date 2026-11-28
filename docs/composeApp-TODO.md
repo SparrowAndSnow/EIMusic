@@ -54,7 +54,7 @@
 
 - [~] **Desktop Native 独立应用壳切换**（2026-11-21）
   - 当前模块职责：`composeApp` 在 Android、iOS、Wasm、JVM Desktop 和 Desktop Native targets 持有共享页面、ViewModels、主题、资源、平台 UI actual，以及通用播放器栏和曲目列表布局；`shared` 持有业务状态和仓储。2026-11-28 起 `composeFeatures` 已并入 `composeApp`，单独的布局与特征 Gradle 模块均已移除。
-  - `composeApp` 持有图形端共用的 Navigation 3 路由、根布局与全屏播放状态。Native 平台模块负责 SDL 窗口、Koin 生命周期及平台服务；Native 搜索结果 ViewModel 由路由条目的 owner 管理。
+  - `composeApp` 持有图形端共用的 Navigation 3 路由、根布局与全屏播放状态。Native 平台模块负责 SDL 窗口、Koin 生命周期及平台服务。搜索结果 ViewModel 与其他界面 ViewModel 一起由应用宿主管理。
   - Native 歌单创建和详情选择使用按调用返回的 suspending `PlaylistStore` API；详情选择按请求代次丢弃过期结果，Composable 离开或所选歌单变化会取消旧任务。Native 默认 `Typography()`，窗口宽度管理侧栏、内容和队列窗格。
   - Native 壳在已处于 Playlists 时重复点击该入口（含窄屏导航）会关闭队列覆盖、清除歌单选择并重置页面组合，取消旧详情任务后回到列表；不影响播放。首次进入列表行为不变。
   - 现有 Native 宿主能力沿用 `nativePlatform` 与 `desktopNativeApp`：SDL 音频引擎、原有数据库文件/路径、配置存储及已配置目录的本地曲目扫描。`openDirectoryPicker()` 的 Native actual 目前返回 `null`，因此 Native 设置页暂不能通过文件选择器新增路径；OS 通知音频未接线，更新链接也不能由 Native 壳打开，不伪报成功。
@@ -80,6 +80,9 @@
   - 动画：`480c70a`（share Material 3 Expressive app shell）把全屏播放器改成 `zIndex(1f)` 遮罩时丢了 `51dd689` 引入的 `AnimatedVisibility` 过渡。现恢复 `slideInVertically(initialOffsetY = { it }) + fadeIn()` 进入、`slideOutVertically(targetOffsetY = { it }) + fadeOut()` 退出；遮罩与底层点击拦截仍包在动画内容里。
   - 封面溢出：`TrackImage(Modifier.fillMaxWidth(0.78f).widthIn(max = 320.dp).aspectRatio(1f))` 里 `fillMaxWidth` 先把宽度固定，后面的 `widthIn(max)` 无法再收窄（实测 1280 宽窗口下封面被拉到 960dp，且高度由宽度决定，超出可用高度而压到播放控制区）。改为 `BoxWithConstraints` 内按 `minOf(maxWidth * 0.78f, 320.dp, maxHeight - 96.dp)` 取正方形边长，封面不再越界，标题与艺术家两行恢复可见。
   - 验证：2026-11-28 `composeApp` 五个目标、`androidApp` Debug、`desktopApp`、`wasmApp`、`iosAppShared` 编译与 `desktopNativeApp` 链接通过；Xvfb 下把首屏强制进全屏播放器后截图确认封面 320dp 居中、标题可见、控制区不再被遮挡（验证后已还原）；Native 首屏截图与改动前逐字节相同。动画只有代码恢复，静态截图无法验证过渡效果。
+- [x] **修复通知设置同步与搜索重试**（2026-11-28）
+  - 设置页和通知服务共用应用级通知设置流。搜索失败后可重新提交同一个词，新查询只显示当前查询的结果或错误。
+  - JVM Desktop、Android Debug 编译及 Linux x64 Native Debug 链接通过。Xvfb 使用临时配置验证通知开关写入；本机模拟音源验证同词失败后重试成功、换词失败时显示错误且清除旧结果。
 - [x] **ViewModel 全 App 共用一份**（2026-11-28）
   - 按需求把「页面销毁 VM」改成「全 App 一份」：`ExpressiveApp` 在没有上游 owner 时提供一个根 `ViewModelStore`，`NavDisplay` 不再挂 `rememberViewModelStoreNavEntryDecorator()`，条目内容继承根 owner，于是 `koinViewModel()` 按类型懒创建一次后跨页面复用，只在退出组合时 `viewModelStore.clear()`。
   - 收益：`SettingViewModel` 唯一（设置页改主题/语言实时生效）、`ChannelViewModel` 的 `incomingMessages` 收集不会因离开一起听页面而取消（后台通知不再中断）、`PlayerViewModel` 在迷你栏/全屏/页面内同一实例。代价：页面级 UI 状态不再随进出复位，搜索请求离开页面后不会自动取消。

@@ -1,6 +1,6 @@
 package com.eimsound.eimusic.media
 
-import com.eimsound.eimusic.viewmodel.NotificationState
+import com.eimsound.eimusic.storage.NotificationState
 import eimusic.composeapp.generated.resources.Res
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

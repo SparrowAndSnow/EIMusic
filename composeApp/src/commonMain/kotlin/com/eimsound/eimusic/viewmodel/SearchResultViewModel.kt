@@ -10,10 +10,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SearchResultState(
+    val query: String? = null,
     val tracks: List<Track> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
@@ -24,37 +24,29 @@ class SearchResultViewModel(
 ) : AppViewModel() {
     private val _state = MutableStateFlow(SearchResultState())
     val state: StateFlow<SearchResultState> = _state.asStateFlow()
-    private var requestedQuery: String? = null
     private var searchJob: Job? = null
 
     fun search(keyword: String) {
-        if (requestedQuery == keyword) return
-        requestedQuery = keyword
+        val current = _state.value
+        if (current.query == keyword && current.error == null) return
         searchJob?.cancel()
 
-        if (keyword.isBlank()) {
-            _state.update { SearchResultState() }
-            return
-        }
+        _state.value = SearchResultState(query = keyword, loading = keyword.isNotBlank())
+        if (keyword.isBlank()) return
 
-        _state.update { it.copy(loading = true, error = null) }
         searchJob = viewModelScope.launch {
-            try {
-                val result = store.searchTracks(keyword)
-                currentCoroutineContext().ensureActive()
-                when (result) {
-                    is Result.Success -> _state.update {
-                        it.copy(tracks = result.data, loading = false, error = null)
-                    }
-                    is Result.Error -> _state.update {
-                        it.copy(loading = false, error = result.message)
-                    }
+            val completed = try {
+                when (val result = store.searchTracks(keyword)) {
+                    is Result.Success -> SearchResultState(query = keyword, tracks = result.data)
+                    is Result.Error -> SearchResultState(query = keyword, error = result.message)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
-                _state.update { it.copy(loading = false, error = "Exception: ${error.message}") }
+                SearchResultState(query = keyword, error = "Exception: ${error.message}")
             }
+            currentCoroutineContext().ensureActive()
+            _state.value = completed
         }
     }
 

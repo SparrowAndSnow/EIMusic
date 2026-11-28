@@ -9,7 +9,7 @@ import com.eimsound.eimusic.playback.IMediaPlayerController
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.util.UpdateService
 import com.eimsound.eimusic.util.IosUpdateService
-import com.eimsound.eimusic.viewmodel.SettingViewModel
+import com.eimsound.eimusic.storage.NotificationSettingsStore
 import org.koin.dsl.module
 
 fun platformModule() = module {
@@ -18,7 +18,7 @@ fun platformModule() = module {
     single<IStorage>(createdAtStart = true) { Storage() }
     single<IMediaPlayerController>(createdAtStart = true) { IosMediaPlayerController(get()) }
     single<NotificationService> {
-        IosNotificationService(get<SettingViewModel>().notificationState)
+        IosNotificationService(get<NotificationSettingsStore>().state)
     }
     single<UpdateService> { IosUpdateService(get()) }
 }

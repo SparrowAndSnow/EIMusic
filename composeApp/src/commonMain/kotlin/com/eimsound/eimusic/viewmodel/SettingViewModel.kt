@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.NotificationSettingsStore
 import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
@@ -32,12 +33,10 @@ data class ProxyState(
     val proxyEnabled: Boolean = false
 )
 
-data class NotificationState(
-    val enabledNotification: Boolean = true,
-    val enabledNotificationSound: Boolean = true
-)
-
-class SettingViewModel(private val storage: IStorage) : AppViewModel() {
+class SettingViewModel(
+    private val storage: IStorage,
+    private val notificationSettings: NotificationSettingsStore,
+) : AppViewModel() {
     private val _themeState = MutableStateFlow(
         ThemeState(
             darkMode = storage.get(Settings::darkMode, Settings.DEFAULT.darkMode),
@@ -71,14 +70,7 @@ class SettingViewModel(private val storage: IStorage) : AppViewModel() {
     )
     val proxyState: StateFlow<ProxyState> = _proxyState.asStateFlow()
 
-    private val _notificationState = MutableStateFlow(
-        NotificationState(
-            enabledNotification = storage.get(Settings::enabledNotification, true),
-            enabledNotificationSound = storage.get(Settings::enabledNotificationSound, true),
-        )
-    )
-
-    val notificationState = _notificationState.asStateFlow()
+    val notificationState = notificationSettings.state
 
     fun updateTheme(darkMode: Boolean, themeFollowSystem: Boolean) {
         viewModelScope.launch {
@@ -111,20 +103,12 @@ class SettingViewModel(private val storage: IStorage) : AppViewModel() {
         }
     }
 
-    fun updateNotification(enabledNotification: Boolean, enabledNotificationSound: Boolean) {
-        viewModelScope.launch {
-            storage.save(Settings::enabledNotification, enabledNotification)
-            storage.save(Settings::enabledNotificationSound, enabledNotificationSound)
-            _notificationState.value = NotificationState(enabledNotification, enabledNotificationSound)
-        }
-    }
-
     fun setNotificationEnabled(enabledNotification: Boolean) {
-        updateNotification(enabledNotification, _notificationState.value.enabledNotificationSound)
+        viewModelScope.launch { notificationSettings.setEnabled(enabledNotification) }
     }
 
     fun setNotificationSoundEnabled(enabledNotificationSound: Boolean) {
-        updateNotification(_notificationState.value.enabledNotification, enabledNotificationSound)
+        viewModelScope.launch { notificationSettings.setSoundEnabled(enabledNotificationSound) }
     }
 
     // 恢复被删除的方法

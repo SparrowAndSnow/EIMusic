@@ -12,7 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.eimsound.eimusic.AppStateProvider
 import com.eimsound.eimusic.AndroidAppContext
 import com.eimsound.eimusic.composeapp.R
-import com.eimsound.eimusic.viewmodel.NotificationState
+import com.eimsound.eimusic.storage.NotificationState
 import kotlinx.coroutines.flow.StateFlow
 
 class AndroidNotificationService(
