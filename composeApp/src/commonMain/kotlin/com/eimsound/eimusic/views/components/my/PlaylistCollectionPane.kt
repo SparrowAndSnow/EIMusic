@@ -104,7 +104,7 @@ fun PlaylistCollectionPane(
             onRefresh = onRefresh,
             list = mediaLists,
             key = MediaList::id,
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 110.dp),
+            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) { playlist ->
             PlaylistCollectionItem(

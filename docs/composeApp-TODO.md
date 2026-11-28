@@ -76,6 +76,10 @@
   - 平台差异改为数据：新增 `util/PlatformUi.kt`，用 shared 已有的 `getPlatform().type` 推导 `platformSupportsVolumeControl`（桌面/浏览器有音量，移动端交给系统）与 `platformShowsAdvancedSettings`（Android 设置页只留主题项）。删除 `FullScreenPlayer`、`DisplaySettingView` 两个 expect 和 10 个 actual 文件（android/desktop/ios/wasmJs/desktopNative 各两份），`SettingView`、`FullScreenPlayer` 直接渲染共享实现。
   - KMP 限制说明：`expect`/`actual` 必须在同一个 Gradle 模块内，所以 Native 的 UI actual 无法搬到 `desktopNativeApp`；已经在外面的部分是 SDL 窗口与启动（`desktopNativeApp`）、音频/存储/配置目录（`nativePlatform`）、Native 通知与 Koin 平台模块（`desktopNativeApp`）。留在 `composeApp/desktopNativeMain` 的 14 个文件是共享 composable 真正依赖的平台行为（主题/语言 CompositionLocal、返回键、目录选择、日志、剪贴板、代理、曲目扫描、主线程派发、列表滚动条、窗口拖拽、导航装饰器、搜索 ViewModel 宿主、导航外壳）。
   - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 复跑 Native 壳，侧栏/首页/播放器栏渲染与之前一致。设置页在 Android（简化版）与桌面差异只有编译验证。
+- [x] **底部边距与播放器栏对齐**（2026-11-29）
+  - 播放器栏从根 `Box` 移到导航壳内容区的 `Box` 内，因此只在导轨右侧的内容区展开、与页面内容左右对齐，不再横跨整条导航栏；水平/底部内边距统一 16dp。
+  - 列表里为旧常驻播放器栏写死的 `bottom = 110.dp` 内容内边距（`TrackList`、`PlaylistCollectionPane`）降到 16dp —— 让位现在由外壳按播放器栏实测高度统一处理（无曲目时为 0）。
+  - 验证：用 `/home/snarrow/Music` 本地曲库跑 JVM（临时把默认 tab 指到「本地音乐」后已还原），确认播放器栏左边缘与内容对齐、右侧留 16dp、列表最后一行不被遮挡；Native 首页（无曲目）不出现空栏也不留空白。
 - [~] **倾向 md3ex 的组件样式（第一批）**（2026-11-29）
   - `EIMusicRadii` 数值对齐 M3 Expressive 默认 shapes（small 8 / medium 12 / large 16 / hero 28，chip 保持胶囊）。
   - 首页 Hero 的「播放 + 刷新」改成连体按钮组：`Row(spacedBy(2.dp))` + `ButtonGroupDefaults.connectedLeadingButtonShape` / `connectedTrailingButtonShape`，主按钮 `Button`、次按钮 `FilledTonalButton`；两种宽度布局共用同一个 `HeroActions`，删掉重复的按钮行。

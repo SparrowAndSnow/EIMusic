@@ -64,7 +64,7 @@ fun TrackList(
             onRefresh = onRefresh,
             list = tracks,
             key = key,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)
         ) { track ->
             TrackItem(
                 track = track,

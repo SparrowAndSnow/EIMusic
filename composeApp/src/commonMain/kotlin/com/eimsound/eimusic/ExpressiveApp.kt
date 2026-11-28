@@ -191,6 +191,8 @@ private fun ExpressiveShell() {
             },
             label = { Text(routeLabel(it)) },
         ) {
+            // 内容区内的 Box：播放器栏与导航栏右侧对齐，而不是横跨整个窗口
+            Box(Modifier.fillMaxSize()) {
             Scaffold(
                 modifier = Modifier.fillMaxSize().statusBarsPadding(),
                 topBar = {
@@ -257,26 +259,28 @@ private fun ExpressiveShell() {
                     },
                 )
             }
-        }
 
-        if (!isFullScreen) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .height(IntrinsicSize.Min)
-                    .onSizeChanged {
-                        // 没有当前曲目时栏高度为 0，内容区的让位也随之消失
-                        playerBarHeight = with(density) { it.height.toDp() }
-                    },
-            ) {
-                CommonPlayerBar(
-                    showVolume = platformSupportsVolumeControl,
-                    onOpenPlayer = { isFullScreen = true },
-                    onToggleQueue = { queueVisible = !queueVisible },
-                    queueOpen = queueVisible,
-                )
+            if (!isFullScreen) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 16.dp)
+                        .height(IntrinsicSize.Min)
+                        .onSizeChanged {
+                            // 没有当前曲目时栏高度为 0，内容区的让位也随之消失
+                            playerBarHeight = with(density) { it.height.toDp() }
+                        },
+                ) {
+                    CommonPlayerBar(
+                        showVolume = platformSupportsVolumeControl,
+                        onOpenPlayer = { isFullScreen = true },
+                        onToggleQueue = { queueVisible = !queueVisible },
+                        queueOpen = queueVisible,
+                    )
+                }
+            }
             }
         }
 
