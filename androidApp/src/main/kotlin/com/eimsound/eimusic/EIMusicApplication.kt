@@ -7,7 +7,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
-import com.eimsound.eimusic.di.androidPlatformModule
+import com.eimsound.eimusic.di.platformModule
 import org.koin.android.ext.koin.androidContext
 
 class EIMusicApplication : Application() {
@@ -15,7 +15,7 @@ class EIMusicApplication : Application() {
         super.onCreate()
         AndroidAppContext.application = this
         AppStateProvider.start()
-        initKoin(androidPlatformModule()) {
+        initKoin(platformModule()) {
             androidContext(this@EIMusicApplication)
         }
 

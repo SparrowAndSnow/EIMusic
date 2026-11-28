@@ -1,6 +1,7 @@
-package com.eimsound.eimusic
+package com.eimsound.eimusic.di
 
-import androidx.compose.runtime.*
+import com.eimsound.eimusic.AppVersion
+import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.auth.AuthStore
 import com.eimsound.eimusic.data.InMemoryRepositories
 import com.eimsound.eimusic.db.DbLibraryRepository
@@ -10,47 +11,39 @@ import com.eimsound.eimusic.db.EIMusicDatabase
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
 import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.lang.Locale
+import com.eimsound.eimusic.factory.ShareLinkResolverFactory
+import com.eimsound.eimusic.factory.TrackRepositoryFactory
+import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.getPlatform
+import com.eimsound.eimusic.local.LocalStore
 import com.eimsound.eimusic.music.TrackSource
-import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.network.AuthApi
 import com.eimsound.eimusic.network.AuthApiImpl
-import com.eimsound.eimusic.network.RequestUrlProvider
+import com.eimsound.eimusic.network.FallbackHttpClientFactory
+import com.eimsound.eimusic.network.GitHubUpdateApi
 import com.eimsound.eimusic.network.HttpClientProvider
 import com.eimsound.eimusic.network.NeteaseApi
 import com.eimsound.eimusic.network.NeteaseApiImpl
-import com.eimsound.eimusic.network.FallbackHttpClientFactory
-import com.eimsound.eimusic.network.GitHubUpdateApi
-import com.eimsound.eimusic.network.UpdateApi
-import com.eimsound.eimusic.repository.TrackRepository
-import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.theme.EIMusicTheme
-import com.eimsound.eimusic.theme.Theme
+import com.eimsound.eimusic.network.RequestUrlProvider
 import com.eimsound.eimusic.network.TogetherWebSocketClient
+import com.eimsound.eimusic.network.UpdateApi
+import com.eimsound.eimusic.playback.PlaybackEventBridge
+import com.eimsound.eimusic.playback.PlaybackStore
+import com.eimsound.eimusic.playlist.PlaylistStore
 import com.eimsound.eimusic.repository.NeteaseTrackRepository
+import com.eimsound.eimusic.repository.TrackRepository
 import com.eimsound.eimusic.resolver.share.NeteaseShareLinkResolver
+import com.eimsound.eimusic.resolver.share.ShareLinkResolver
 import com.eimsound.eimusic.resolver.track.LocalUriResolver
 import com.eimsound.eimusic.resolver.track.NeteaseUriResolver
 import com.eimsound.eimusic.resolver.track.TrackUriResolver
-import com.eimsound.eimusic.util.ProxyUtils
-import com.eimsound.eimusic.factory.ShareLinkResolverFactory
-import com.eimsound.eimusic.factory.TrackRepositoryFactory
-import com.eimsound.eimusic.PlatformType
-import com.eimsound.eimusic.getPlatform
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
-import com.eimsound.eimusic.playback.IMediaPlayerController
-import com.eimsound.eimusic.playback.PlaybackEventBridge
-import com.eimsound.eimusic.playback.PlaybackStore
-import kotlinx.coroutines.Dispatchers
-import com.eimsound.eimusic.playlist.PlaylistStore
-import com.eimsound.eimusic.local.LocalStore
-import com.eimsound.eimusic.util.loadTrackFiles
 import com.eimsound.eimusic.search.SearchStore
-import com.eimsound.eimusic.resolver.share.ShareLinkResolver
+import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.together.TogetherStore
 import com.eimsound.eimusic.together.TogetherSyncManager
 import com.eimsound.eimusic.util.UpdateService
+import com.eimsound.eimusic.util.loadTrackFiles
 import com.eimsound.eimusic.viewmodel.AuthViewModel
 import com.eimsound.eimusic.viewmodel.ChannelViewModel
 import com.eimsound.eimusic.viewmodel.ConfigViewModel
@@ -58,43 +51,24 @@ import com.eimsound.eimusic.viewmodel.LocalViewModel
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.PlayerViewModel
 import com.eimsound.eimusic.viewmodel.PlayingListViewModel
+import com.eimsound.eimusic.viewmodel.SearchResultViewModel
 import com.eimsound.eimusic.viewmodel.SettingViewModel
 import com.eimsound.eimusic.viewmodel.TrackListViewModel
 import com.eimsound.eimusic.viewmodel.UpdateViewModel
 import com.eimsound.eimusic.viewmodel.WelcomeViewModel
-import org.koin.compose.koinInject
-import org.koin.core.module.Module
+import kotlinx.coroutines.Dispatchers
 import org.koin.core.Koin
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
-@Composable
-fun AppEnvironment(content: @Composable () -> Unit) {
-    val settingViewModel = koinInject<SettingViewModel>()
-    val themeState by settingViewModel.themeState.collectAsState()
-    val languageState by settingViewModel.languageState.collectAsState()
-    val proxyState by settingViewModel.proxyState.collectAsState()
-    val isSystemInDarkTheme = Theme.isSystemInDarkTheme
-    val isDarkTheme = if (themeState.themeFollowSystem) {
-        isSystemInDarkTheme
-    } else {
-        themeState.darkMode
-    }
-
-    ProxyUtils.configureSystemProxy(proxyState.proxyEnabled, proxyState.proxyHost, proxyState.proxyPort)
-
-    CompositionLocalProvider(
-        Locale provides languageState.language,
-        Theme provides isDarkTheme
-    ) {
-        content()
-    }
-}
-
-
 /**
- * 跨平台服务。平台实现由各入口的 platformModule 注入。
+ * Koin 装配：三块与平台无关（[commonModule]、[networkModule]、[featureModule]），
+ * 再加一块平台存储实现（[databaseModule] 或 [inMemoryModule]，由各入口的 `platformModule()` 选择）。
  */
+
+/** 与平台无关的应用服务。 */
 val commonModule = module {
     single<AppConfig> { get<IStorage>().get(AppConfig()) }
 
@@ -122,42 +96,33 @@ val inMemoryModule = module {
     single<SessionRepository> { InMemoryRepositories.session }
 }
 
-fun networkModule() = module {
+/** HTTP / WebSocket 客户端与后端接口。 */
+val networkModule = module {
     single<RequestUrlProvider> {
         RequestUrlProvider(get<AppConfig>().sources[TrackSource.NETEASE] ?: emptyList())
     }
     single<AuthApi> { AuthApiImpl(get<AppConfig>().server.http, get()) }
-
     single<HttpClientProvider> { HttpClientProvider("${get<AppConfig>().server.http}/auth/refresh", get()) }
-
     single<TogetherWebSocketClient> { TogetherWebSocketClient(get<AppConfig>().server.ws, get(), get()) }
-
     single<UpdateApi> { GitHubUpdateApi(get()) }
-}
-
-val externalApiModule = module {
     single<NeteaseApi> {
         val requestUrlProvider = get<RequestUrlProvider>()
         NeteaseApiImpl(requestUrlProvider.url, FallbackHttpClientFactory.create(requestUrlProvider))
     }
 }
 
-val repositoryModule = module {
+/** 仓储解析器、数据源、Store 与 ViewModel。 */
+val featureModule = module {
     single<TrackUriResolver>(named(TrackSource.NETEASE)) { NeteaseUriResolver(get(named(TrackSource.NETEASE))) }
     single<TrackUriResolver>(named(TrackSource.LOCAL)) { LocalUriResolver() }
-
     single<ShareLinkResolver>(named(TrackSource.NETEASE)) { NeteaseShareLinkResolver() }
-
     single<TrackRepository>(named(TrackSource.NETEASE)) { NeteaseTrackRepository(get()) }
 
-    // Keep factory references in Koin for backward compatibility with existing ViewModels.
-    // The factories themselves are now object singletons in shared/ — they don't need Koin.
+    // 工厂本身是 shared 里的 object，注入的实例只为让 Store/ViewModel 按类型取用。
     single<TrackUriResolverFactory> { TrackUriResolverFactory }
     single<ShareLinkResolverFactory> { ShareLinkResolverFactory }
     single<TrackRepositoryFactory> { TrackRepositoryFactory }
-}
 
-val featureViewModelModule = module {
     single(createdAtStart = true) { SettingViewModel(get()) }
     single { PlaybackStore(get(), get(), get(), get(), get(), Dispatchers.Default) }
     single(createdAtStart = true) { PlaybackEventBridge(get(), get(), Dispatchers.Default) }
@@ -174,16 +139,18 @@ val featureViewModelModule = module {
     single { LocalStore(get(), ::loadTrackFiles) }
     single { LocalViewModel(get()) }
     single { UpdateViewModel(get(), AppVersion.VERSION_NAME, getPlatform().type) }
+
+    // 搜索结果随导航条目结束而销毁。
+    viewModel { SearchResultViewModel(get()) }
 }
 
 fun featureModules(): List<Module> = listOf(
     commonModule,
-    featureViewModelModule,
-    networkModule(),
-    externalApiModule,
-    repositoryModule,
+    networkModule,
+    featureModule,
 )
 
+/** 工厂注册表按数据源登记，必须在 Koin 启动后完成一次。 */
 fun registerFeatureFactories(koin: Koin) {
     TrackRepositoryFactory.register(TrackSource.NETEASE, koin.get(named(TrackSource.NETEASE)))
     TrackUriResolverFactory.register(TrackSource.NETEASE, koin.get(named(TrackSource.NETEASE)))

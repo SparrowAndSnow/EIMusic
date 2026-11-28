@@ -5,7 +5,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
-import com.eimsound.eimusic.di.desktopPlatformModule
+import com.eimsound.eimusic.di.platformModule
 import com.eimsound.eimusic.window.WindowFrame
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.app_name
@@ -17,7 +17,7 @@ import kotlin.system.exitProcess
 
 fun main() {
     FileKit.init(appId = "EIMusic")
-    initKoin(desktopPlatformModule())
+    initKoin(platformModule())
 
     application {
         val state = rememberWindowState(

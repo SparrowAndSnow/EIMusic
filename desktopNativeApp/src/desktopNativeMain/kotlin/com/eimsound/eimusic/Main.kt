@@ -9,14 +9,14 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.compose.sdl.Window
 import com.compose.sdl.nativeComposeApp
-import com.eimsound.eimusic.di.desktopNativePlatformModule
+import com.eimsound.eimusic.di.platformModule
 import io.github.vinceglb.filekit.FileKit
 
 fun main() {
     FileKit.init(appId = "EIMusic")
     nativeComposeApp {
         val koinApp = remember {
-            initKoin(desktopNativePlatformModule())
+            initKoin(platformModule())
         }
         DisposableEffect(koinApp) {
             onDispose { koinApp.close() }

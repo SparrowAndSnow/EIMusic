@@ -107,8 +107,6 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.navigation.event)
             implementation(libs.koin.android)
-            implementation(libs.koin.compose.viewmodel)
-            implementation(libs.androidx.lifecycle.viewmodel.navigation3)
             implementation(libs.androidx.lifecycle.process)
             implementation(libs.sqldelight.android.driver)
         }
@@ -138,11 +136,10 @@ kotlin {
 
         // Desktop Native（Bitsycore SDL）共用的平台 actual。当前只启用 linuxX64；
         // macosArm64 / mingwX64 / linuxArm64 加入 targets 后同样依赖这一个源集。
+        // Desktop Native 只补 Ktor / SQLDelight 的原生实现，Koin 由 commonMain 统一提供
         val desktopNativeMain = create("desktopNativeMain") {
             dependsOn(commonMain.get())
             dependencies {
-                implementation(libs.koin.core)
-                implementation(libs.koin.compose.viewmodel)
                 implementation(libs.ktor.client.core)
                 implementation(libs.ktor.client.curl)
                 implementation(libs.sqldelight.native.driver)
