@@ -23,6 +23,7 @@ import kotlinx.cinterop.reinterpret
 import kotlinx.coroutines.delay
 import sdl3.SDL_GetWindowDisplayScale
 
+@OptIn(ExperimentalForeignApi::class)
 fun main() {
     FileKit.init(appId = "EIMusic")
     nativeComposeApp {

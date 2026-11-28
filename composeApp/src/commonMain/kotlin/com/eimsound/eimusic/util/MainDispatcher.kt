@@ -2,10 +2,5 @@ package com.eimsound.eimusic.util
 
 import kotlinx.coroutines.CoroutineDispatcher
 
-/**
- * Platform main dispatcher.
- *
- * Kotlin/Native (non-Apple) does not provide `Dispatchers.Main`, so desktop-native
- * falls back to a background dispatcher until a UI-loop dispatcher is wired.
- */
+/** UI dispatcher. On Native Desktop, the SDL host installs it before app composition. */
 expect val appMainDispatcher: CoroutineDispatcher

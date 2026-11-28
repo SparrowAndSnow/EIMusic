@@ -66,9 +66,7 @@ fun SettingView(showLoginDialog: Boolean) {
                 SettingAccount(authState, authViewModel::login, authViewModel::logout, showLoginDialog)
             }
             item(2) {
-                SettingTheme(
-                    themeState, settingViewModel::setThemeFollowSystem, settingViewModel::setDarkMode
-                )
+                SettingTheme(themeState, settingViewModel::updateTheme)
             }
             item(3){
                 SettingNotification(notificationState,
@@ -88,7 +86,6 @@ fun SettingView(showLoginDialog: Boolean) {
             if (advanced) item(7) {
                 SettingLocalPath(
                     localPathsState,
-                    settingViewModel::onOpenDirectoryPicker,
                     settingViewModel::addLocalPath,
                     settingViewModel::removeLocalPath,
                 )

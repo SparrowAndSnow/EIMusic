@@ -5,8 +5,6 @@ import com.eimsound.eimusic.storage.NotificationSettingsStore
 import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
-import io.github.vinceglb.filekit.PlatformFile
-import com.eimsound.eimusic.util.openDirectoryPicker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,11 +70,25 @@ class SettingViewModel(
 
     val notificationState = notificationSettings.state
 
-    fun updateTheme(darkMode: Boolean, themeFollowSystem: Boolean) {
+    fun updateTheme(darkModeOverride: Boolean?) {
+        val currentTheme = _themeState.value
+        val theme = if (darkModeOverride == null) {
+            currentTheme.copy(themeFollowSystem = true)
+        } else {
+            ThemeState(darkMode = darkModeOverride, themeFollowSystem = false)
+        }
+        // Publish immediately so the app theme responds to the selection without
+        // waiting for disk I/O or a coroutine dispatch.
+        _themeState.value = theme
         viewModelScope.launch {
-            storage.save(Settings::darkMode, darkMode)
-            storage.save(Settings::themeFollowSystem, themeFollowSystem)
-            _themeState.value = ThemeState(darkMode, themeFollowSystem)
+            // Read the current state when this main-dispatcher task runs so rapid
+            // selections cannot leave an older choice as the final persisted state.
+            val latestTheme = _themeState.value
+            val settings = storage.get(Settings.DEFAULT).copy(
+                darkMode = latestTheme.darkMode,
+                themeFollowSystem = latestTheme.themeFollowSystem,
+            )
+            storage.save(settings)
         }
     }
 
@@ -111,15 +123,6 @@ class SettingViewModel(
         viewModelScope.launch { notificationSettings.setSoundEnabled(enabledNotificationSound) }
     }
 
-    // 恢复被删除的方法
-    fun setThemeFollowSystem(followSystem: Boolean) {
-        updateTheme(_themeState.value.darkMode, followSystem)
-    }
-
-    fun setDarkMode(darkMode: Boolean) {
-        updateTheme(darkMode, _themeState.value.themeFollowSystem)
-    }
-
     fun setLanguage(language: String) {
         updateLanguage(language)
     }
@@ -138,9 +141,4 @@ class SettingViewModel(
         updateLocalPaths(currentPaths)
     }
 
-    fun onOpenDirectoryPicker(result: (PlatformFile?) -> Unit) {
-        viewModelScope.launch {
-            result(openDirectoryPicker())
-        }
-    }
 }

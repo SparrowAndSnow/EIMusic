@@ -4,4 +4,4 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
 actual val appMainDispatcher: CoroutineDispatcher
-    get() = Dispatchers.Main
+    get() = Dispatchers.Main.immediate

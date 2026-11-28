@@ -22,7 +22,7 @@ import eimusic.composeapp.generated.resources.setting_light_mode
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun SettingTheme(themeState: ThemeState, setThemeFollowSystem: (Boolean) -> Unit, setDarkMode: (Boolean) -> Unit) {
+fun SettingTheme(themeState: ThemeState, onThemeSelected: (Boolean?) -> Unit) {
     SettingSection(title = stringResource(Res.string.setting_appearance)) {
         Column(
             modifier = Modifier
@@ -33,23 +33,17 @@ fun SettingTheme(themeState: ThemeState, setThemeFollowSystem: (Boolean) -> Unit
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = themeState.themeFollowSystem,
-                    onClick = { setThemeFollowSystem(true) },
+                    onClick = { onThemeSelected(null) },
                     label = { Text(stringResource(Res.string.setting_follow_system)) }
                 )
                 FilterChip(
                     selected = !themeState.themeFollowSystem && !themeState.darkMode,
-                    onClick = {
-                        setThemeFollowSystem(false)
-                        setDarkMode(false)
-                    },
+                    onClick = { onThemeSelected(false) },
                     label = { Text(stringResource(Res.string.setting_light_mode)) }
                 )
                 FilterChip(
                     selected = !themeState.themeFollowSystem && themeState.darkMode,
-                    onClick = {
-                        setThemeFollowSystem(false)
-                        setDarkMode(true)
-                    },
+                    onClick = { onThemeSelected(true) },
                     label = { Text(stringResource(Res.string.setting_dark_mode)) }
                 )
             }

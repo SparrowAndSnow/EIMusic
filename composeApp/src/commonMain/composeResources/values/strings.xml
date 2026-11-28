@@ -103,6 +103,7 @@
     <string name="setting_local_paths">Local Music Paths</string>
     <string name="setting_local_paths_desc">Manage local music library paths</string>
     <string name="setting_add_local_path">Add Path</string>
+    <string name="setting_directory_picker_error">Unable to open the directory picker. Please enter the path manually.</string>
     <string name="setting_remove_local_path">Remove</string>
 
     <!-- Proxy Settings -->

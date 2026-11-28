@@ -103,6 +103,7 @@
     <string name="setting_local_paths">本地音乐路径</string>
     <string name="setting_local_paths_desc">管理本地音乐库路径</string>
     <string name="setting_add_local_path">添加路径</string>
+    <string name="setting_directory_picker_error">无法打开目录选择器，请手动输入路径</string>
     <string name="setting_remove_local_path">移除</string>
     
     <!-- Proxy Settings -->
