@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -41,13 +42,13 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
 import com.eimsound.eimusic.components.CommonPlayerBar
 import com.eimsound.eimusic.components.PlayingList
 import com.eimsound.eimusic.db.SessionRepository
 import com.eimsound.eimusic.layout.ExpressiveNavigationScaffold
-import com.eimsound.eimusic.layout.rememberNavEntryDecorators
 import com.eimsound.eimusic.route.LocalRoute
 import com.eimsound.eimusic.route.MyRoute
 import com.eimsound.eimusic.route.Route
@@ -93,13 +94,16 @@ fun ExpressiveApp(
         content: @Composable (windowInset: WindowInsets, contentInset: WindowInsets) -> Unit
     ) -> Unit = { it(WindowInsets(), WindowInsets()) },
 ) {
-    // 导航条目之外的界面（环境、播放器栏、全屏播放器）共用这一个根 ViewModelStore；
-    // 条目内部由 rememberViewModelStoreNavEntryDecorator() 提供各自的 store。
+    // 全 App 共用一个 ViewModelStore：ViewModel 首次用到时创建，切页面不重建，
+    // 只在退出组合时统一清理。上游已有 owner（Android Activity）时沿用上游。
     val parentOwner = LocalViewModelStoreOwner.current
     val rootOwner = remember {
         object : ViewModelStoreOwner {
             override val viewModelStore = ViewModelStore()
         }
+    }
+    DisposableEffect(rootOwner) {
+        onDispose { rootOwner.viewModelStore.clear() }
     }
     CompositionLocalProvider(LocalViewModelStoreOwner provides (parentOwner ?: rootOwner)) {
         AppEnvironment {
@@ -233,7 +237,7 @@ private fun ExpressiveShell() {
                     modifier = Modifier.fillMaxSize().padding(padding).imePadding(),
                     backStack = backStack,
                     onBack = { goBack() },
-                    entryDecorators = rememberNavEntryDecorators(),
+                    entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
                     entryProvider = entryProvider {
                         entry<WelcomeRoute> { WelcomeView() }
                         entry<SearchLandingRoute> { SearchLanding(onSearch = ::submitSearch) }

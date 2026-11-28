@@ -76,6 +76,11 @@
   - 平台差异改为数据：新增 `util/PlatformUi.kt`，用 shared 已有的 `getPlatform().type` 推导 `platformSupportsVolumeControl`（桌面/浏览器有音量，移动端交给系统）与 `platformShowsAdvancedSettings`（Android 设置页只留主题项）。删除 `FullScreenPlayer`、`DisplaySettingView` 两个 expect 和 10 个 actual 文件（android/desktop/ios/wasmJs/desktopNative 各两份），`SettingView`、`FullScreenPlayer` 直接渲染共享实现。
   - KMP 限制说明：`expect`/`actual` 必须在同一个 Gradle 模块内，所以 Native 的 UI actual 无法搬到 `desktopNativeApp`；已经在外面的部分是 SDL 窗口与启动（`desktopNativeApp`）、音频/存储/配置目录（`nativePlatform`）、Native 通知与 Koin 平台模块（`desktopNativeApp`）。留在 `composeApp/desktopNativeMain` 的 14 个文件是共享 composable 真正依赖的平台行为（主题/语言 CompositionLocal、返回键、目录选择、日志、剪贴板、代理、曲目扫描、主线程派发、列表滚动条、窗口拖拽、导航装饰器、搜索 ViewModel 宿主、导航外壳）。
   - 验证：2026-11-28 `:composeApp:compileKotlinDesktop`、`:composeApp:compileKotlinLinuxX64`、`:androidApp:compileDebugKotlin`、`:composeApp:compileKotlinWasmJs`、`:wasmApp:compileKotlinWasmJs`、`:composeApp:compileKotlinIosSimulatorArm64`、`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过；Xvfb 复跑 Native 壳，侧栏/首页/播放器栏渲染与之前一致。设置页在 Android（简化版）与桌面差异只有编译验证。
+- [x] **ViewModel 全 App 共用一份**（2026-11-28）
+  - 按需求把「页面销毁 VM」改成「全 App 一份」：`ExpressiveApp` 在没有上游 owner 时提供一个根 `ViewModelStore`，`NavDisplay` 不再挂 `rememberViewModelStoreNavEntryDecorator()`，条目内容继承根 owner，于是 `koinViewModel()` 按类型懒创建一次后跨页面复用，只在退出组合时 `viewModelStore.clear()`。
+  - 收益：`SettingViewModel` 唯一（设置页改主题/语言实时生效）、`ChannelViewModel` 的 `incomingMessages` 收集不会因离开一起听页面而取消（后台通知不再中断）、`PlayerViewModel` 在迷你栏/全屏/页面内同一实例。代价：页面级 UI 状态不再随进出复位，搜索请求离开页面后不会自动取消。
+  - `layout/NavEntryDecorators.kt` 删除：装饰器只剩 saveable 一个，`NavDisplay(entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()))` 就地写；`lifecycle-viewmodel-navigation3` 依赖从 `commonMain` 移除。
+  - 验证：2026-11-28 `composeApp` 五个目标、`androidApp` Debug、`desktopApp`、`wasmApp`、`iosAppShared` 编译与 `desktopNativeApp` 链接通过；Xvfb 下 JVM 与 Native 首屏截图均与改动前**逐字节相同**。
 - [x] **ViewModel 回归 Koin 的 viewModel DSL**（2026-11-28）
   - `viewModelModule` 全部改为 `viewModel { }`（原为 `single { }` + `createdAtStart`），ViewModel 由 `ViewModelStore` 持有，条目离开/宿主销毁时 `AppViewModel.onCleared()` 取消协程。
   - 10 个文件里的 `koinInject<XViewModel>()` 全部改为 `koinViewModel<X>()`；Store 与服务仍用 `koinInject`。
