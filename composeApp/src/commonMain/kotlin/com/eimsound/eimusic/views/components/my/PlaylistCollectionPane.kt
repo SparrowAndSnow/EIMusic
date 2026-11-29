@@ -42,7 +42,6 @@ import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.MediaListId
 import com.eimsound.eimusic.theme.LocalMotion
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.theme.LocalRadii
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.library_music_24px
@@ -64,7 +63,6 @@ fun PlaylistCollectionPane(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    val palette = LocalPalette.current
 
     if (isLoading && mediaLists.isEmpty()) {
         LoadingStateView(text = stringResource(Res.string.loading_text))
@@ -122,7 +120,6 @@ private fun CompactPlaylistCard(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val palette = LocalPalette.current
     val radii = LocalRadii.current
     val (_, _, name, _, image, totalTracks) = when (mediaList) {
         is MediaList.PlaylistMediaList -> mediaList.toUniversalMediaList()
@@ -134,7 +131,7 @@ private fun CompactPlaylistCard(
             .width(174.dp)
             .clip(radii.medium)
             .background(
-                if (selected) palette.accent.copy(alpha = 0.18f)
+                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
                 else MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)
             )
             .clickable(onClick = onClick)
@@ -156,7 +153,7 @@ private fun CompactPlaylistCard(
                     Icon(
                         painter = painterResource(Res.drawable.library_music_24px),
                         contentDescription = null,
-                        tint = palette.textSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(22.dp)
                     )
                 } else {
@@ -172,14 +169,14 @@ private fun CompactPlaylistCard(
                 Text(
                     text = name.ifBlank { stringResource(Res.string.my_unknown_playlist) },
                     style = MaterialTheme.typography.titleSmall,
-                    color = palette.textPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = stringResource(Res.string.my_track_count, totalTracks),
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -194,7 +191,6 @@ private fun PlaylistCollectionItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val palette = LocalPalette.current
     val radii = LocalRadii.current
     val motion = LocalMotion.current
 
@@ -213,8 +209,8 @@ private fun PlaylistCollectionItem(
     )
 
     val idleColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.18f)
-    val hoverColor = palette.surfaceRaised.copy(alpha = 0.75f)
-    val selectedColor = palette.accent.copy(alpha = 0.2f)
+    val hoverColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.75f)
+    val selectedColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
 
     val itemBackground = if (selected) {
         lerp(idleColor, selectedColor, selectedProgress)
@@ -222,9 +218,9 @@ private fun PlaylistCollectionItem(
         lerp(idleColor, hoverColor, hoverProgress)
     }
 
-    val idleBorder = palette.borderSoft.copy(alpha = 0.24f)
-    val hoverBorder = palette.borderSoft.copy(alpha = 0.6f)
-    val selectedBorder = palette.accent.copy(alpha = 0.56f)
+    val idleBorder = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f)
+    val hoverBorder = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+    val selectedBorder = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f)
     val itemBorder = if (selected) {
         lerp(idleBorder, selectedBorder, selectedProgress)
     } else {
@@ -260,7 +256,7 @@ private fun PlaylistCollectionItem(
                 Icon(
                     painter = painterResource(Res.drawable.library_music_24px),
                     contentDescription = null,
-                    tint = palette.textSecondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
                 )
             } else {
@@ -277,7 +273,7 @@ private fun PlaylistCollectionItem(
             Text(
                 text = name.ifBlank { stringResource(Res.string.my_unknown_playlist) },
                 style = MaterialTheme.typography.titleSmall,
-                color = palette.textPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -285,7 +281,7 @@ private fun PlaylistCollectionItem(
             Text(
                 text = stringResource(Res.string.my_track_count, totalTracks),
                 style = MaterialTheme.typography.bodySmall,
-                color = palette.textSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp)
@@ -296,7 +292,7 @@ private fun PlaylistCollectionItem(
                 Text(
                     text = creator,
                     style = MaterialTheme.typography.labelSmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp)

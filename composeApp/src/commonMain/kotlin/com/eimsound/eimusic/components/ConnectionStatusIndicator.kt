@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.together.ConnectionState
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.autorenew_24px
@@ -46,7 +45,6 @@ fun ConnectionStatusIndicator(
     onReconnect: () -> Unit = {},
     showDetails: Boolean = true
 ) {
-    val palette = LocalPalette.current
 
     Card(
         modifier = modifier,
@@ -84,7 +82,7 @@ fun ConnectionStatusIndicator(
                         Icon(
                             painterResource(Res.drawable.refresh_24px),
                             contentDescription = stringResource(Res.string.connection_reconnect),
-                            tint = palette.accent
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 } else {
@@ -96,7 +94,7 @@ fun ConnectionStatusIndicator(
                 Text(
                     text = getConnectionDescription(connectionState),
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp)
                 )
             }

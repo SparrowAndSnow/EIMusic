@@ -20,7 +20,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.theme.LocalRadii
 
 private val CompactBreakPoint = 980.dp
@@ -32,7 +31,6 @@ fun MyLibraryScaffold(
     collectionPane: @Composable () -> Unit,
     detailPane: @Composable (showCompactBack: Boolean) -> Unit,
 ) {
-    val palette = LocalPalette.current
     val radii = LocalRadii.current
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -77,7 +75,7 @@ fun MyLibraryScaffold(
                     .weight(1f)
                     .fillMaxHeight(),
                 shape = radii.medium,
-                color = palette.surfaceGlass,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp
             ) {

@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.eimsound.eimusic.components.ColumnList
 import com.eimsound.eimusic.components.ConnectionStatusIndicator
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.together.Channel
 import com.eimsound.eimusic.together.ChannelMessage
 import com.eimsound.eimusic.together.ChannelState
@@ -161,7 +160,6 @@ private fun ChannelSelectionScreen(
     connectionState: ConnectionState,
     onReconnect: () -> Unit
 ) {
-    val palette = LocalPalette.current
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val wide = maxWidth >= 720.dp
@@ -174,12 +172,12 @@ private fun ChannelSelectionScreen(
             Text(
                 text = stringResource(Res.string.together_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = palette.textPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(Res.string.together_description),
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.textSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             if (wide) {
@@ -251,7 +249,6 @@ private fun TogetherActionCard(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalPalette.current
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -265,17 +262,17 @@ private fun TogetherActionCard(
                 painter = iconPainter,
                 contentDescription = null,
                 modifier = Modifier.size(36.dp),
-                tint = palette.accent
+                tint = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
-                color = palette.textPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.textSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (filled) {
                 Button(
@@ -313,7 +310,6 @@ private fun ChannelChatScreen(
     formatTimestamp: (Instant) -> String,
     isMessageCurrentUser: (ChannelMessage) -> Boolean
 ) {
-    val palette = LocalPalette.current
     var messageInput by remember { mutableStateOf(TextFieldValue("")) }
     var showMemberList by remember { mutableStateOf(false) }
 
@@ -332,27 +328,27 @@ private fun ChannelChatScreen(
                     Icon(
                         painter = painterResource(Res.drawable.arrow_back_24px),
                         contentDescription = stringResource(Res.string.together_back),
-                        tint = palette.textPrimary
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = channel.name,
                         style = MaterialTheme.typography.titleLarge,
-                        color = palette.textPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = "${channel.members.size} members online",
                         style = MaterialTheme.typography.bodySmall,
-                        color = palette.textSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = { showMemberList = true }) {
                     Icon(
                         painter = painterResource(Res.drawable.group_24px),
                         contentDescription = stringResource(Res.string.together_members_label),
-                        tint = palette.textSecondary
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -448,7 +444,7 @@ private fun ChannelChatScreen(
                         Icon(
                             painter = painterResource(Res.drawable.send_24px),
                             contentDescription = stringResource(Res.string.together_send),
-                            tint = palette.accent
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -467,7 +463,6 @@ private fun MessageItem(
     formatTimestamp: (Instant) -> String,
     isMessageCurrentUser: (ChannelMessage) -> Boolean
 ) {
-    val palette = LocalPalette.current
     when (message) {
         is ChannelMessage.Text -> {
             if (isMessageCurrentUser(message)) {
@@ -480,23 +475,23 @@ private fun MessageItem(
                             Text(
                                 formatTimestamp(message.timestamp),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = palette.textSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 message.sender.username,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = palette.textPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Surface(
                             modifier = Modifier.padding(top = 4.dp),
                             shape = RoundedCornerShape(10.dp),
-                            color = palette.accent.copy(alpha = 0.25f)
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
                         ) {
                             Text(
                                 text = message.content,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = palette.textPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
@@ -511,12 +506,12 @@ private fun MessageItem(
                             Text(
                                 message.sender.username,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = palette.textPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 formatTimestamp(message.timestamp),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = palette.textSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Surface(
@@ -527,7 +522,7 @@ private fun MessageItem(
                             Text(
                                 text = message.content,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = palette.textPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
@@ -550,7 +545,7 @@ private fun MessageItem(
                     Text(
                         text = content,
                         style = MaterialTheme.typography.labelSmall,
-                        color = palette.textSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -605,18 +600,17 @@ private fun JoinChannelDialog(
 
 @Composable
 private fun MemberAvatar(word: String?) {
-    val palette = LocalPalette.current
     Box(
         modifier = Modifier
             .size(30.dp)
             .clip(CircleShape)
-            .background(palette.accent.copy(alpha = 0.35f)),
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = word ?: "U",
             style = MaterialTheme.typography.labelMedium,
-            color = palette.textPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

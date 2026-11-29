@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.PlayingListViewModel
 import com.eimsound.eimusic.views.components.my.LocalPlaylistPickerDialog
@@ -38,7 +37,6 @@ fun PlayingList() {
     val myState by myViewModel.state.collectAsState()
     var pickerTrack by remember { mutableStateOf<Track?>(null) }
     val lazyListState = rememberLazyListState()
-    val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize()) {
@@ -50,14 +48,14 @@ fun PlayingList() {
             Text(
                 text = stringResource(Res.string.queue_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = palette.textPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Row {
                 IconButton(onClick = { playingListViewModel.sendClearQueue() }) {
                     Icon(
                         painter = painterResource(Res.drawable.delete_24px),
                         contentDescription = stringResource(Res.string.queue_clear),
-                        tint = palette.textSecondary
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = {
@@ -70,7 +68,7 @@ fun PlayingList() {
                     Icon(
                         painter = painterResource(Res.drawable.my_location_fill_24px),
                         contentDescription = null,
-                        tint = palette.textSecondary
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

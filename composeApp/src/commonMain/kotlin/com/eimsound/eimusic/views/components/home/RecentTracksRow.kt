@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.components.TrackImage
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackId
-import com.eimsound.eimusic.theme.LocalPalette
 
 @Composable
 fun RecentTracksRow(
@@ -26,7 +25,6 @@ fun RecentTracksRow(
     onPlay: (Track) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalPalette.current
     LazyRow(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 2.dp),
@@ -48,14 +46,14 @@ fun RecentTracksRow(
                 Text(
                     text = track.name,
                     style = MaterialTheme.typography.titleSmall,
-                    color = palette.textPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = track.artists.joinToString(", ") { it.name.orEmpty() },
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

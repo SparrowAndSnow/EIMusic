@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,7 +19,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.util.AutoHideHeaderState
 import com.eimsound.eimusic.util.rememberAutoHideHeaderConnection
 import com.eimsound.eimusic.util.thenIf
@@ -69,7 +69,6 @@ actual fun <T> ColumnList(
             }
         }
         if (userScrollEnabled) {
-            val palette = LocalPalette.current
             VerticalScrollbar(
                 modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().thenIf(reverseLayout, {
                     graphicsLayer(scaleY = if (reverseLayout) -1f else 1f)
@@ -78,8 +77,8 @@ actual fun <T> ColumnList(
                     scrollState = state
                 ),
                 style = LocalScrollbarStyle.current.copy(
-                    hoverColor = palette.accent,
-                    unhoverColor = palette.accentMuted
+                    hoverColor = MaterialTheme.colorScheme.primary,
+                    unhoverColor = MaterialTheme.colorScheme.primaryContainer
                 )
             )
         }

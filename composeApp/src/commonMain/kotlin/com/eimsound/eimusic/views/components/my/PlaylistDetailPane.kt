@@ -36,7 +36,6 @@ import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.UniversalMediaList
 import com.eimsound.eimusic.theme.LocalMotion
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.theme.LocalRadii
 import com.eimsound.eimusic.util.onBackHandler
 import eimusic.composeapp.generated.resources.Res
@@ -71,7 +70,6 @@ fun PlaylistDetailPane(
     onBackHandler(isBackEnabled = backEnabled) {
         onBack()
     }
-    val palette = LocalPalette.current
     if (mediaList == null) {
         MessageStateView(
             title = stringResource(Res.string.my_empty_title),
@@ -112,12 +110,12 @@ fun PlaylistDetailPane(
                 Icon(
                     painter = painterResource(Res.drawable.arrow_back_24px),
                     contentDescription = null,
-                    tint = palette.textSecondary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = stringResource(Res.string.my_title),
                     style = MaterialTheme.typography.labelLarge,
-                    color = palette.textSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -141,7 +139,7 @@ fun PlaylistDetailPane(
 
                     HorizontalDivider(
                         thickness = 1.dp,
-                        color = palette.borderSoft.copy(alpha = 0.55f)
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
                     )
                     if (tracks.isEmpty()) {
                         MessageStateView(
@@ -159,12 +157,12 @@ fun PlaylistDetailPane(
                         Text(
                             text = stringResource(Res.string.route_my),
                             style = MaterialTheme.typography.labelMedium,
-                            color = palette.textSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = stringResource(Res.string.my_track_count, totalTracks),
                             style = MaterialTheme.typography.labelMedium,
-                            color = palette.textSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -178,7 +176,6 @@ private fun PlaylistHeader(
     mediaList: UniversalMediaList,
     onRemove: () -> Unit,
 ) {
-    val palette = LocalPalette.current
     val radii = LocalRadii.current
     val motion = LocalMotion.current
 
@@ -214,8 +211,8 @@ private fun PlaylistHeader(
                         .fillMaxSize()
                         .background(
                             lerp(
-                                palette.surfaceRaised,
-                                palette.surfaceRaised.copy(alpha = 0.5f),
+                                MaterialTheme.colorScheme.surfaceContainer,
+                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f),
                                 1f - imageReveal
                             )
                         )
@@ -224,7 +221,7 @@ private fun PlaylistHeader(
                 Icon(
                     painter = painterResource(Res.drawable.queue_music_24px),
                     contentDescription = null,
-                    tint = palette.textSecondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(30.dp)
                 )
             }
@@ -234,7 +231,7 @@ private fun PlaylistHeader(
             Text(
                 text = mediaList.name.orEmpty().ifBlank { stringResource(Res.string.my_unknown_playlist) },
                 style = MaterialTheme.typography.headlineSmall,
-                color = palette.textPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -243,7 +240,7 @@ private fun PlaylistHeader(
             Text(
                 text = stringResource(Res.string.my_track_count, count),
                 style = MaterialTheme.typography.bodySmall,
-                color = palette.textSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp)
             )
 
@@ -252,7 +249,7 @@ private fun PlaylistHeader(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 6.dp)

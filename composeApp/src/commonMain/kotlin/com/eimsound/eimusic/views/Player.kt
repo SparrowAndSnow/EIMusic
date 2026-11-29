@@ -37,7 +37,6 @@ import com.eimsound.eimusic.components.TrackImage
 import com.eimsound.eimusic.components.Volume
 import com.eimsound.eimusic.components.WindowDragHandle
 import com.eimsound.eimusic.music.Duration
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.together.isPlaying
 import com.eimsound.eimusic.util.onBackHandler
 import com.eimsound.eimusic.util.platformSupportsVolumeControl
@@ -63,7 +62,6 @@ fun FullScreenPlayer(
     onOpenQueue: () -> Unit = {},
 ) {
     val showVolume = platformSupportsVolumeControl
-    val palette = LocalPalette.current
     val playerViewModel = koinViewModel<PlayerViewModel>()
     val state by playerViewModel.state.collectAsState()
 
@@ -95,13 +93,13 @@ fun FullScreenPlayer(
                     Icon(
                         painter = painterResource(Res.drawable.keyboard_arrow_down_24px),
                         contentDescription = stringResource(Res.string.player_close),
-                        tint = palette.textPrimary
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Text(
                     text = stringResource(Res.string.player_now_playing),
                     style = MaterialTheme.typography.titleMedium,
-                    color = palette.textPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                 )
@@ -109,7 +107,7 @@ fun FullScreenPlayer(
                     Icon(
                         painter = painterResource(Res.drawable.queue_music_24px),
                         contentDescription = stringResource(Res.string.player_queue),
-                        tint = palette.textSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -136,7 +134,7 @@ fun FullScreenPlayer(
                 Text(
                     text = state.current?.name ?: stringResource(Res.string.player_unknown_track),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = palette.textPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
@@ -146,7 +144,7 @@ fun FullScreenPlayer(
                     text = state.current?.artists?.joinToString(", ") { it.name ?: "" }
                         ?: stringResource(Res.string.player_unknown_artist),
                     style = MaterialTheme.typography.titleMedium,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
@@ -196,7 +194,7 @@ fun FullScreenPlayer(
                         Icon(
                             painter = painterResource(Res.drawable.skip_previous_fill_24px),
                             contentDescription = stringResource(Res.string.player_previous),
-                            tint = palette.textSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     PlayPauseButton(
@@ -208,7 +206,7 @@ fun FullScreenPlayer(
                         Icon(
                             painter = painterResource(Res.drawable.skip_next_fill_24px),
                             contentDescription = stringResource(Res.string.player_next),
-                            tint = palette.textSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 

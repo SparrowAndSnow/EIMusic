@@ -105,6 +105,10 @@
   - `HorizontalFloatingToolbar` 的 `contentPadding` 统一为水平 16dp / 垂直 8dp（原 12/10）。
   - 进度条原本被压在一个 18dp 高的 `Box` 里、而 `PlayerSlider` 自身是 20dp 高，滑块被纵向裁掉；同时 `PlayerSlider` 外层 Column 还留着 34dp 旧高度（当年给已注释掉的缓冲条预留）。现在 Column 去掉固定高度、`Box` 改 20dp，并给进度条左右各 8dp 内缩，不再贴住胶囊两端。
   - 验证：JVM（真实曲库）截图确认播放器栏内部元素不再被裁剪、进度条两端留白；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **删除 `EIMusicPalette` 与 `LocalPalette`**（2026-11-29）
+  - 色板已经是完整的 M3 `ColorScheme`，`EIMusicPalette` 只是 7 个字段的别名。129 处 `palette.xxx` 全部换成 `MaterialTheme.colorScheme.*`（`textPrimary→onSurface`、`textSecondary→onSurfaceVariant`、`accent→primary`、`accentMuted→primaryContainer`、`surfaceRaised→surfaceContainer`、`surfaceGlass→surfaceContainerHigh`、`borderSoft→outlineVariant`），涉及 20 个文件。
+  - 删除 `EIMusicPalette`、`DarkPalette`、`LightPalette`、`LocalPalette`，`EIMusicTheme` 不再 provide `LocalPalette`；背景渐变从 `EIMusicGradients` 的写死色改为在 `Theme.kt` 内用 `surface` / `surfaceContainerLow` 组合；`Tokens.kt` 只剩 `EIMusicSpacing`。
+  - 验证：2026-11-29 JVM 截图与删除前一致（暖沙底、琥珀主色、绿色音符按钮、播放器栏胶囊均正常）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
 - [x] **导航展开改为就地加宽侧栏**（2026-11-29）
   - 原来点菜单打开的是 `ModalNavigationDrawer`（覆盖内容，参考实现也是这么做的），现在改成侧栏就地加宽：宽度在 `80dp ↔ 220dp` 之间 `animateDpAsState`，展开时每个入口用 `NavigationDrawerItem`（图标 + 文字 + 胶囊选中态），收起时用 `NavigationRailItem`（纯图标）。内容区跟着被推开，不再被覆盖。
   - `ModalNavigationDrawer` 相关状态/协程/手势全部移除；展开状态用 `rememberSaveable` 保存，`onBackHandler` 在展开时负责收起。

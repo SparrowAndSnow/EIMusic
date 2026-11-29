@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.components.TrackList
 import com.eimsound.eimusic.music.Track
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.util.rememberAutoHideHeaderState
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.library_no_tracks
@@ -40,7 +39,6 @@ fun LibraryPane(
     tracks: List<Track>,
     chipLabels: List<String> = emptyList(),
 ) {
-    val palette = LocalPalette.current
     val autoHideHeaderState = rememberAutoHideHeaderState()
     Column(
         modifier = Modifier.fillMaxSize()
@@ -56,11 +54,11 @@ fun LibraryPane(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
             ) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(text = title, style = MaterialTheme.typography.headlineSmall, color = palette.textPrimary)
+                    Text(text = title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = palette.textSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                     Row(
@@ -73,7 +71,7 @@ fun LibraryPane(
                                 label = { Text(label) },
                                 colors = AssistChipDefaults.assistChipColors(
                                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.45f),
-                                    labelColor = palette.textSecondary
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }

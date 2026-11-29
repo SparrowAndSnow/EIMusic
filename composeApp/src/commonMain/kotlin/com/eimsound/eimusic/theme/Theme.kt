@@ -1,6 +1,8 @@
 package com.eimsound.eimusic.theme
 
 import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -15,9 +17,7 @@ import androidx.compose.ui.Modifier
 fun EIMusicTheme(content: @Composable () -> Unit) {
     val isDark = Theme.current
     val color = if (isDark) DarkColorScheme else LightColorScheme
-    val palette = if (isDark) DarkPalette else LightPalette
     CompositionLocalProvider(
-        LocalPalette provides palette,
         LocalMotion provides EIMusicMotion(),
         LocalSpacing provides EIMusicSpacing(),
         LocalRadii provides EIMusicRadii(),
@@ -30,7 +30,7 @@ fun EIMusicTheme(content: @Composable () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(EIMusicGradients.appBackground(isDark))
+                    .background(appBackgroundGradient())
             ) {
                 content()
             }
@@ -45,4 +45,13 @@ expect object Theme {
 
     @Composable
     infix fun provides(value: Boolean?): ProvidedValue<*>
+}
+
+/** 背景用两层 surface 容器做轻微渐变，颜色全部来自 ColorScheme。 */
+@Composable
+private fun appBackgroundGradient(): Brush {
+    val scheme = MaterialTheme.colorScheme
+    return Brush.linearGradient(
+        colors = listOf(scheme.surface, scheme.surfaceContainerLow, scheme.surface),
+    )
 }

@@ -29,7 +29,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.eimsound.eimusic.theme.LocalPalette
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.action_play
 import eimusic.composeapp.generated.resources.music_note_24px
@@ -49,7 +48,6 @@ fun HomeHeroCard(
     onRefresh: () -> Unit = {},
     isLoading: Boolean = false,
 ) {
-    val palette = LocalPalette.current
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val compact = maxWidth < 560.dp
@@ -63,7 +61,7 @@ fun HomeHeroCard(
                 .background(
                     brush = Brush.linearGradient(
                         colors = listOf(
-                            palette.accent.copy(alpha = 0.38f),
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
                             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
                             MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
                         )
@@ -92,19 +90,19 @@ fun HomeHeroCard(
                         Text(
                             text = "EIMUSIC MIX",
                             style = MaterialTheme.typography.labelLarge,
-                            color = palette.textSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
                             text = title,
                             style = MaterialTheme.typography.headlineSmall,
-                            color = palette.textPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = palette.textSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -129,19 +127,19 @@ fun HomeHeroCard(
                         Text(
                             text = "EIMUSIC MIX",
                             style = MaterialTheme.typography.labelLarge,
-                            color = palette.textSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
                             text = title,
                             style = MaterialTheme.typography.headlineLarge,
-                            color = palette.textPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = palette.textSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -170,13 +168,12 @@ fun HomeHeroCard(
 
 @Composable
 private fun HeroImage(image: String?, title: String, modifier: Modifier = Modifier) {
-    val palette = LocalPalette.current
     if (image.isNullOrBlank()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             Icon(
                 painter = painterResource(Res.drawable.music_note_24px),
                 contentDescription = null,
-                tint = palette.textSecondary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(48.dp),
             )
         }

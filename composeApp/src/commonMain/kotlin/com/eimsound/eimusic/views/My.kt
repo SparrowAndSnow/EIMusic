@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.theme.LocalRadii
 import com.eimsound.eimusic.Result
 import com.eimsound.eimusic.components.MessageStateView
@@ -305,7 +304,6 @@ private fun CompactLibraryHeader(
     onRefresh: () -> Unit,
     isLoading: Boolean = false,
 ) {
-    val palette = LocalPalette.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -317,12 +315,12 @@ private fun CompactLibraryHeader(
                 Text(
                     text = stringResource(Res.string.my_title),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = palette.textPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = stringResource(Res.string.my_subtitle),
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -336,7 +334,7 @@ private fun CompactLibraryHeader(
             Text(
                 text = stringResource(Res.string.my_playlist_count, playlistCount),
                 style = MaterialTheme.typography.labelLarge,
-                color = palette.accent,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
             LibraryActions(
@@ -355,7 +353,6 @@ private fun MyHeroSection(
     onRefresh: () -> Unit,
     isLoading: Boolean = false
 ) {
-    val palette = LocalPalette.current
     val radii = LocalRadii.current
 
     val textBlock: @Composable () -> Unit = {
@@ -363,12 +360,12 @@ private fun MyHeroSection(
             Text(
                 text = stringResource(Res.string.my_title),
                 style = MaterialTheme.typography.headlineSmall,
-                color = palette.textPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(Res.string.my_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.textSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp)
             )
             Row(
@@ -379,7 +376,7 @@ private fun MyHeroSection(
                 Text(
                     text = stringResource(Res.string.my_playlist_count, playlistCount),
                     style = MaterialTheme.typography.labelLarge,
-                    color = palette.accent,
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 RefreshButton(onRefresh, !isLoading)
             }
@@ -396,7 +393,7 @@ private fun MyHeroSection(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = radii.medium,
-        color = palette.surfaceGlass,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {

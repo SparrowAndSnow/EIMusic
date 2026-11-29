@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.music.AddTrackStrategy
 import com.eimsound.eimusic.music.Artist
 import com.eimsound.eimusic.music.Track
-import com.eimsound.eimusic.theme.LocalPalette
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.artists_divider
 import eimusic.composeapp.generated.resources.delete_24px
@@ -77,7 +76,6 @@ fun TrackItem(
     onDownload: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null
 ) {
-    val palette = LocalPalette.current
     var menuExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
@@ -92,8 +90,8 @@ fun TrackItem(
             } else {
                 MaterialTheme.colorScheme.surface.copy(alpha = 0f)
             },
-            headlineColor = if (isPlaying) palette.accent else palette.textPrimary,
-            supportingColor = palette.textSecondary,
+            headlineColor = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            supportingColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         leadingContent = {
             Row(
@@ -102,7 +100,7 @@ fun TrackItem(
             ) {
                 Text(
                     text = index?.toString() ?: "",
-                    color = if (isPlaying) palette.accent else palette.textSecondary,
+                    color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.size(20.dp),
                 )
@@ -129,7 +127,7 @@ fun TrackItem(
                     Text(
                         text = artist.name.orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = palette.textSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -139,7 +137,7 @@ fun TrackItem(
                     if (artistIndex != track.artists.orEmpty().lastIndex) {
                         Text(
                             text = stringResource(Res.string.artists_divider),
-                            color = palette.textSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
@@ -154,7 +152,7 @@ fun TrackItem(
                 Text(
                     text = track.duration?.toString().orEmpty(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.alpha(if (hovered || isPlaying) 1f else 0.72f),
                 )
         Box {
@@ -162,7 +160,7 @@ fun TrackItem(
                 Icon(
                     painter = painterResource(Res.drawable.more_vert_24px),
                     contentDescription = stringResource(Res.string.track_menu_more_options),
-                    tint = if (hovered || menuExpanded) palette.textPrimary else palette.textSecondary
+                    tint = if (hovered || menuExpanded) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 

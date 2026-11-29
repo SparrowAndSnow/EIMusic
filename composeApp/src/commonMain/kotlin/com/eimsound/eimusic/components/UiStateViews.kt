@@ -14,12 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.eimsound.eimusic.theme.LocalPalette
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LoadingStateView(text: String) {
-    val palette = LocalPalette.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -27,11 +25,11 @@ fun LoadingStateView(text: String) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        LoadingIndicator(color = palette.accent)
+        LoadingIndicator(color = MaterialTheme.colorScheme.primary)
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = palette.textSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 12.dp)
         )
     }
@@ -39,7 +37,6 @@ fun LoadingStateView(text: String) {
 
 @Composable
 fun MessageStateView(title: String, description: String) {
-    val palette = LocalPalette.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -47,11 +44,11 @@ fun MessageStateView(title: String, description: String) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = title, style = MaterialTheme.typography.headlineSmall, color = palette.textPrimary)
+        Text(text = title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
-            color = palette.textSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp)
         )
     }

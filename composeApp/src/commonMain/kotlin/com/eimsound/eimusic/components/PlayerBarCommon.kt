@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.PlayMode
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.together.isPlaying
 import com.eimsound.eimusic.viewmodel.PlayerViewModel
 import eimusic.composeapp.generated.resources.Res
@@ -51,7 +50,6 @@ fun CommonPlayerBar(
     onToggleQueue: () -> Unit = {},
     queueOpen: Boolean = false,
 ) {
-    val palette = LocalPalette.current
     val playerViewModel = koinViewModel<PlayerViewModel>()
     val state by playerViewModel.state.collectAsState()
     val track = state.current ?: return
@@ -67,8 +65,8 @@ fun CommonPlayerBar(
                 .heightIn(max = if (narrowLayout) 64.dp else 88.dp),
             contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = 8.dp),
             colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                toolbarContainerColor = palette.surfaceGlass,
-                toolbarContentColor = palette.textPrimary,
+                toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                toolbarContentColor = MaterialTheme.colorScheme.onSurface,
             ),
         ) {
             if (narrowLayout) {
@@ -92,7 +90,7 @@ fun CommonPlayerBar(
                             Icon(
                                 painterResource(Res.drawable.skip_previous_fill_24px),
                                 contentDescription = null,
-                                tint = palette.textSecondary,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -106,7 +104,7 @@ fun CommonPlayerBar(
                             Icon(
                                 painterResource(Res.drawable.skip_next_fill_24px),
                                 contentDescription = null,
-                                tint = palette.textSecondary,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -114,7 +112,7 @@ fun CommonPlayerBar(
                         Icon(
                             painter = painterResource(Res.drawable.queue_music_24px),
                             contentDescription = "Queue",
-                            tint = if (queueOpen) palette.accent else palette.textSecondary,
+                            tint = if (queueOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -164,7 +162,7 @@ fun CommonPlayerBar(
                                 Icon(
                                     painter = painterResource(Res.drawable.queue_music_24px),
                                     contentDescription = "Queue",
-                                    tint = if (queueOpen) palette.accent else palette.textSecondary,
+                                    tint = if (queueOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -175,7 +173,7 @@ fun CommonPlayerBar(
     }
 
     if (state.isLoading) CircularProgressIndicator(
-        modifier = Modifier.padding(top = 6.dp).size(16.dp), color = palette.accent,
+        modifier = Modifier.padding(top = 6.dp).size(16.dp), color = MaterialTheme.colorScheme.primary,
     )
 }
 
@@ -191,7 +189,6 @@ private fun TrackInfo(
     showTrackInfo: Boolean,
     onOpenPlayer: () -> Unit,
 ) {
-    val palette = LocalPalette.current
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         TrackImage(
             modifier = Modifier.size(imageSize),
@@ -204,14 +201,14 @@ private fun TrackInfo(
                 Text(
                     title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = palette.textPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     artists,
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -265,7 +262,6 @@ private fun PlayerMainControl(
     onNextClick: () -> Unit = {},
     duration: Duration,
 ) {
-    val palette = LocalPalette.current
     Column(
         modifier = modifier.padding(horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -277,11 +273,11 @@ private fun PlayerMainControl(
         ) {
             PlayModeButton(playMode = playMode, onPlayModeChanged = onPlayModeChanged)
             IconButton(onClick = onPreviousClick) {
-                Icon(painterResource(Res.drawable.skip_previous_fill_24px), null, tint = palette.textSecondary)
+                Icon(painterResource(Res.drawable.skip_previous_fill_24px), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             PlayPauseButton(isPlaying = isPlaying, onIsPlayingChanged = onIsPlayingChanged, modifier = Modifier.size(44.dp))
             IconButton(onClick = onNextClick) {
-                Icon(painterResource(Res.drawable.skip_next_fill_24px), null, tint = palette.textSecondary)
+                Icon(painterResource(Res.drawable.skip_next_fill_24px), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Row(
