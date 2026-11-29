@@ -16,6 +16,7 @@ import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.network.UpdateApi
 import com.eimsound.eimusic.network.models.NetworkResult
 import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
@@ -82,6 +83,7 @@ private fun sourceLabel(source: TrackSource): String = when (source) {
 
 @Composable
 fun SettingsScreen(
+    settings: SettingsRepository,
     storage: IStorage,
     updateApi: UpdateApi,
     isDark: Boolean,
@@ -92,9 +94,10 @@ fun SettingsScreen(
     val terminal = LocalTerminalState.current
 
     var config by remember { mutableStateOf(storage.get(AppConfig())) }
-    var proxyEnabled by remember { mutableStateOf(storage.get(Settings::proxyEnabled, false)) }
-    var proxyHost by remember { mutableStateOf(storage.get(Settings::proxyHost, "127.0.0.1")) }
-    var proxyPort by remember { mutableStateOf(storage.get(Settings::proxyPort, 8080)) }
+    val initialSettings = remember { settings.current() }
+    var proxyEnabled by remember { mutableStateOf(initialSettings.proxyEnabled) }
+    var proxyHost by remember { mutableStateOf(initialSettings.proxyHost ?: "127.0.0.1") }
+    var proxyPort by remember { mutableStateOf(initialSettings.proxyPort) }
     var editing by remember { mutableStateOf<SettingEdit?>(null) }
     var editValue by remember { mutableStateOf("") }
     var editPlaceholder by remember { mutableStateOf("") }
@@ -139,16 +142,14 @@ fun SettingsScreen(
         proxyEnabled = enabled
         proxyHost = host
         proxyPort = port
-        storage.save(Settings::proxyEnabled, enabled)
-        storage.save(Settings::proxyHost, host)
-        storage.save(Settings::proxyPort, port)
+        scope.launch { settings.update { it.copy(proxyEnabled = enabled, proxyHost = host, proxyPort = port) } }
         notice = t("settings.saved")
     }
 
     fun switchLanguage() {
         val next = if (I18n.language == Language.Chinese) Language.English else Language.Chinese
         I18n.setLanguage(next)
-        storage.save(Settings::language, next.code)
+        scope.launch { settings.update { it.copy(language = next.code) } }
         notice = t("settings.saved")
     }
 

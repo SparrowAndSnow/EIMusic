@@ -36,17 +36,21 @@ class AuthRepository(
     }
 
     fun setToken(token: BearerTokens) {
-        storage.save(Auth::accessToken, token.accessToken)
-        token.refreshToken?.let {
-            storage.save(Auth::refreshToken, it)
-        }
+        // 整对象写一次，避免按字段 read-modify-write
+        storage.save(
+            current().copy(
+                accessToken = token.accessToken,
+                refreshToken = token.refreshToken ?: current().refreshToken,
+            )
+        )
         _state.value = AuthState.Authenticated(current().user)
     }
 
     fun getToken(): BearerTokens {
+        val auth = current()
         return BearerTokens(
-            accessToken = storage.get(Auth::accessToken, ""),
-            refreshToken = storage.get(Auth::refreshToken, "")
+            accessToken = auth.accessToken,
+            refreshToken = auth.refreshToken,
         )
     }
 

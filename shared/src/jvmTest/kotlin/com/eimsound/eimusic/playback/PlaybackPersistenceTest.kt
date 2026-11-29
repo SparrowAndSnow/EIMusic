@@ -11,11 +11,10 @@ import com.eimsound.eimusic.music.TrackId
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.name
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.Persisted
-import com.eimsound.eimusic.storage.SettingsRepository
-import com.eimsound.eimusic.storage.get
+import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.save
+import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.together.PlayState
 import com.eimsound.eimusic.together.SyncState
 import kotlinx.coroutines.CoroutineScope
@@ -36,9 +35,7 @@ class PlaybackPersistenceTest {
     @Test
     fun restoresSettingsAndSessionSynchronously() {
         val storage = MemoryStorage().apply {
-            save(Settings::volume, 0.35f)
-            save(Settings::isMuted, true)
-            save(Settings::playMode, PlayMode.RepeatOne.name)
+            save(Settings.DEFAULT.copy(volume = 0.35f, isMuted = true, playMode = PlayMode.RepeatOne.name))
         }
         val savedTrack = track("saved")
         val session = MemorySession(SessionSnapshot(0, savedTrack.id.toString(), listOf(savedTrack)))
@@ -66,7 +63,8 @@ class PlaybackPersistenceTest {
         val session = MemorySession()
         val controller = MemoryController()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        val persistence = PlaybackPersistence(controller, SettingsRepository(storage), library, session, scope)
+        val settingsRepository = SettingsRepository(storage)
+        val persistence = PlaybackPersistence(controller, settingsRepository, library, session, scope)
         persistence.start()
 
         val first = track("first")
@@ -80,14 +78,14 @@ class PlaybackPersistenceTest {
 
         assertEquals(listOf(first), session.savedQueue)
         assertEquals(first.id.toString(), session.savedCurrentTrackId)
-        assertEquals(0.6f, storage.get(Settings::volume, 1f))
-        assertTrue(storage.get(Settings::isMuted, false))
-        assertEquals("RepeatOne", storage.get(Settings::playMode, "Loop"))
+        assertEquals(0.6f, settingsRepository.current().volume)
+        assertTrue(settingsRepository.current().isMuted)
+        assertEquals("RepeatOne", settingsRepository.current().playMode)
         assertEquals(listOf(first), persistence.recentTracks.value)
         assertEquals(listOf(first), library.recordedRecent)
 
         val savedQueueCount = session.savedQueueCalls
-        val savedSettings = storage.get(Settings.DEFAULT)
+        val savedSettings = settingsRepository.current()
         val recordedRecentCount = library.recordedRecent.size
         scope.cancel()
 
@@ -101,7 +99,7 @@ class PlaybackPersistenceTest {
         )
 
         assertEquals(savedQueueCount, session.savedQueueCalls)
-        assertEquals(savedSettings, storage.get(Settings.DEFAULT))
+        assertEquals(savedSettings, settingsRepository.current())
         assertEquals(recordedRecentCount, library.recordedRecent.size)
         assertEquals(listOf(first), persistence.recentTracks.value)
         assertEquals(false, scope.coroutineContext[Job]?.isActive)

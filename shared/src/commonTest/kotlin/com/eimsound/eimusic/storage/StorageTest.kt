@@ -36,22 +36,6 @@ class StorageTest {
     }
 
     @Test
-    fun fieldGetReturnsFieldDefaultWhenMissing() {
-        val s = InMemoryStorage()
-        assertEquals(1.0f, s.get(Settings::volume, 1.0f))
-    }
-
-    @Test
-    fun fieldSaveKeepsOtherFields() {
-        val s = InMemoryStorage()
-        s.save(Settings.DEFAULT.copy(volume = 0.5f))
-        s.save(Settings::isMuted, true)
-        val loaded = s.get(Settings.DEFAULT)
-        assertEquals(0.5f, loaded.volume)
-        assertEquals(true, loaded.isMuted)
-    }
-
-    @Test
     fun appConfigUsesEimusicJsonKey() {
         val s = InMemoryStorage()
         s.save(AppConfig())
