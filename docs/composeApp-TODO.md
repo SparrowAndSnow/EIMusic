@@ -114,6 +114,9 @@
   - 色板已经是完整的 M3 `ColorScheme`，`EIMusicPalette` 只是 7 个字段的别名。129 处 `palette.xxx` 全部换成 `MaterialTheme.colorScheme.*`（`textPrimary→onSurface`、`textSecondary→onSurfaceVariant`、`accent→primary`、`accentMuted→primaryContainer`、`surfaceRaised→surfaceContainer`、`surfaceGlass→surfaceContainerHigh`、`borderSoft→outlineVariant`），涉及 20 个文件。
   - 删除 `EIMusicPalette`、`DarkPalette`、`LightPalette`、`LocalPalette`，`EIMusicTheme` 不再 provide `LocalPalette`；背景渐变从 `EIMusicGradients` 的写死色改为在 `Theme.kt` 内用 `surface` / `surfaceContainerLow` 组合；`Tokens.kt` 只剩 `EIMusicSpacing`。
   - 验证：2026-11-29 JVM 截图与删除前一致（暖沙底、琥珀主色、绿色音符按钮、播放器栏胶囊均正常）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **手机端边距复查与收尾**（2026-11-29）
+  - 实机截图（Android 17 / RMX8899，深色主题）复查：首页 Hero 铺底与 16dp 对齐、最近播放 / 时下流行间距正常；我的页歌单已是纵向列表（封面 + 名称 + 曲目数）；搜索页 DockedSearchBar 与最近搜索 chips 正常。
+  - 遗留问题：设置页顶部的「偏好设置」卡之前是通栏（没吃到 `LazyColumn` 的 contentPadding），已给它补 `PageHorizontalPadding`，与下面的分组对齐。
 - [x] **我的页歌单改为纵向列表**（2026-11-29）
   - 手机（compact）分支原来是 `LazyRow` + `CompactPlaylistCard` 横向排卡片，宽度一窄就只能露出两张、也看不出条目结构；现在 compact 与宽布局共用同一个 `ColumnList` + `PlaylistCollectionItem`（纵向列表，封面 / 名称 / 曲目数 + 选中态动画），`CompactPlaylistCard` 与 `LazyRow` 一并删除。
   - 验证：`androidApp:assembleDebug`、composeApp linuxX64 编译与 Desktop Native 链接通过。手机截图未做（设备锁屏）。
