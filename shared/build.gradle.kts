@@ -59,17 +59,11 @@ kotlin {
         }
 
         val commonMain by getting
-        val nonIosNativeMain by creating {
-            dependsOn(commonMain)
-        }
-        val linuxX64Main by getting {
-            dependsOn(nonIosNativeMain)
-        }
-        val mingwX64Main by getting {
-            dependsOn(nonIosNativeMain)
-        }
-        val macosArm64Main by getting {
-            dependsOn(nonIosNativeMain)
+        // Desktop Native（linux / mingw / macos）共用的 actual；iOS 有自己的实现
+        val desktopNativeMain = maybeCreate("desktopNativeMain")
+        desktopNativeMain.dependsOn(commonMain)
+        listOf("linuxX64Main", "mingwX64Main", "macosArm64Main").forEach {
+            maybeCreate(it).dependsOn(desktopNativeMain)
         }
 
         jvmTest.dependencies {
