@@ -22,7 +22,11 @@ fun EIMusicTheme(content: @Composable () -> Unit) {
         LocalSpacing provides EIMusicSpacing(),
         LocalRadii provides EIMusicRadii(),
     ) {
-        MaterialExpressiveTheme(colorScheme = color) {
+        MaterialExpressiveTheme(
+            colorScheme = color,
+            typography = typography,
+            shapes = shapes,
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

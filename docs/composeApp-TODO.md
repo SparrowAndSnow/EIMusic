@@ -105,6 +105,11 @@
   - `HorizontalFloatingToolbar` 的 `contentPadding` 统一为水平 16dp / 垂直 8dp（原 12/10）。
   - 进度条原本被压在一个 18dp 高的 `Box` 里、而 `PlayerSlider` 自身是 20dp 高，滑块被纵向裁掉；同时 `PlayerSlider` 外层 Column 还留着 34dp 旧高度（当年给已注释掉的缓冲条预留）。现在 Column 去掉固定高度、`Box` 改 20dp，并给进度条左右各 8dp 内缩，不再贴住胶囊两端。
   - 验证：JVM（真实曲库）截图确认播放器栏内部元素不再被裁剪、进度条两端留白；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **配色、字体与形状换成 M3 暖沙色板**（2026-11-29）
+  - `theme/Color.kt` 换成 Material Theme Builder 以暖沙色为种子生成的色板：light / dark 各 36 个 M3 角色（含 `surfaceContainer*`、`inverse*`、`surfaceDim/Bright`）。参考实现里另有 medium / high contrast 两档（依赖 Android 14 的 `UiModeManager.contrast`），桌面端没有对应 API，本次只保留 light / dark。
+  - `theme/Type.kt` 新增 `typography`（只调字号/字重，字体族默认）；`Shapes.kt` 增加 `shapes`（4/8/16/24/32），`EIMusicRadii` 同步为 8/16/24/32、chip 仍胶囊。
+  - `EIMusicTheme` 仍用 `MaterialExpressiveTheme`，但把 `typography = typography`、`shapes = shapes` 传进去；`Tokens.kt` 的 palette 与背景渐变改为从该色板取值（accent = primary、surfaceRaised = surfaceContainer、textSecondary = onSurfaceVariant、success = tertiary…），自有组件的颜色随之统一。
+  - 验证：2026-11-29 JVM 截图（暖沙底 + 琥珀主色 + 绿 tertiary，导航与播放器栏同步变色）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。深色档只做了编译验证。
 - [x] **底部边距与播放器栏对齐**（2026-11-29）
   - 播放器栏从根 `Box` 移到导航壳内容区的 `Box` 内，因此只在导轨右侧的内容区展开、与页面内容左右对齐，不再横跨整条导航栏；水平/底部内边距统一 16dp。
   - 列表里为旧常驻播放器栏写死的 `bottom = 110.dp` 内容内边距（`TrackList`、`PlaylistCollectionPane`）降到 16dp —— 让位现在由外壳按播放器栏实测高度统一处理（无曲目时为 0）。

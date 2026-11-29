@@ -36,17 +36,17 @@ object EIMusicGradients {
         return if (isDark) {
             Brush.linearGradient(
                 colors = listOf(
-                    Color(0xFF0A0C0E),
-                    Color(0xFF12171B),
-                    Color(0xFF0C1015),
+                    Color(0xFF18120B),
+                    Color(0xFF201B13),
+                    Color(0xFF18120B),
                 )
             )
         } else {
             Brush.linearGradient(
                 colors = listOf(
-                    Color(0xFFF4F7F5),
-                    Color(0xFFEAF0EC),
-                    Color(0xFFF5F8F6),
+                    Color(0xFFFFF8F4),
+                    Color(0xFFFFF1E5),
+                    Color(0xFFFFF8F4),
                 )
             )
         }
@@ -54,31 +54,31 @@ object EIMusicGradients {
 }
 
 val DarkPalette = EIMusicPalette(
-    accent = Color(0xFFD0BCFF),
-    accentMuted = Color(0xFFB69DF8),
-    surfaceBase = Color(0xFF141218),
-    surfaceRaised = Color(0xFF211D27),
-    surfaceGlass = Color(0xE8211D27),
-    borderSoft = Color(0xFF39333F),
-    borderStrong = Color(0xFF544B5D),
-    textPrimary = Color(0xFFE7E0EB),
-    textSecondary = Color(0xFFCAC4D0),
-    success = Color(0xFF9CD67D),
-    error = Color(0xFFF2B8B5),
+    accent = Color(0xFFF4BD6F),
+    accentMuted = Color(0xFF633F00),
+    surfaceBase = Color(0xFF18120B),
+    surfaceRaised = Color(0xFF251F17),
+    surfaceGlass = Color(0xE8251F17),
+    borderSoft = Color(0xFF4F4539),
+    borderStrong = Color(0xFF9C8F80),
+    textPrimary = Color(0xFFEDE0D4),
+    textSecondary = Color(0xFFD3C4B4),
+    success = Color(0xFFB8CEA1),
+    error = Color(0xFFFFB4AB),
 )
 
 val LightPalette = EIMusicPalette(
-    accent = Color(0xFF6750A4),
-    accentMuted = Color(0xFF8B78C6),
-    surfaceBase = Color(0xFFFFF7FF),
-    surfaceRaised = Color(0xFFF4EDFA),
-    surfaceGlass = Color(0xE8F4EDFA),
-    borderSoft = Color(0xFFD8CEE8),
-    borderStrong = Color(0xFFAA99C5),
-    textPrimary = Color(0xFF1D1925),
-    textSecondary = Color(0xFF625B71),
-    success = Color(0xFF386A20),
-    error = Color(0xFFB3261E),
+    accent = Color(0xFF805610),
+    accentMuted = Color(0xFFFFDDB3),
+    surfaceBase = Color(0xFFFFF8F4),
+    surfaceRaised = Color(0xFFF9ECDF),
+    surfaceGlass = Color(0xE8F9ECDF),
+    borderSoft = Color(0xFFD3C4B4),
+    borderStrong = Color(0xFF817567),
+    textPrimary = Color(0xFF201B13),
+    textSecondary = Color(0xFF4F4539),
+    success = Color(0xFF51643F),
+    error = Color(0xFFBA1A1A),
 )
 
 val LocalPalette = staticCompositionLocalOf { DarkPalette }
