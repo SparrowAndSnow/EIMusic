@@ -12,7 +12,7 @@ import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.change
 import com.eimsound.eimusic.music.name
-import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.together.ChannelState
 import com.eimsound.eimusic.together.PlayState
 import com.eimsound.eimusic.together.TogetherService
@@ -39,7 +39,7 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 class PlaybackService(
     private val controller: IMediaPlayerController,
-    private val storage: IStorage,
+    private val settings: SettingsRepository,
     private val library: LibraryRepository,
     private val session: SessionRepository,
     private val togetherStore: TogetherService,
@@ -49,7 +49,7 @@ class PlaybackService(
 
     val state: StateFlow<PlayerState> = controller.state
 
-    private val persistence = PlaybackPersistence(controller, storage, library, session, scope)
+    private val persistence = PlaybackPersistence(controller, settings, library, session, scope)
     val recentTracks: StateFlow<List<Track>> = persistence.recentTracks
 
     private val _pendingDelta = MutableStateFlow(0L)

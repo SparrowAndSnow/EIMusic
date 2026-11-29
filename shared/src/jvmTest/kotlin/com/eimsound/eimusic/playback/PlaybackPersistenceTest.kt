@@ -13,6 +13,7 @@ import com.eimsound.eimusic.music.name
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.Persisted
+import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
 import com.eimsound.eimusic.together.PlayState
@@ -44,7 +45,7 @@ class PlaybackPersistenceTest {
         val controller = MemoryController()
         val persistence = PlaybackPersistence(
             controller,
-            storage,
+            SettingsRepository(storage),
             MemoryLibrary(),
             session,
             CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
@@ -65,7 +66,7 @@ class PlaybackPersistenceTest {
         val session = MemorySession()
         val controller = MemoryController()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-        val persistence = PlaybackPersistence(controller, storage, library, session, scope)
+        val persistence = PlaybackPersistence(controller, SettingsRepository(storage), library, session, scope)
         persistence.start()
 
         val first = track("first")

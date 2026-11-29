@@ -8,10 +8,7 @@ import com.eimsound.eimusic.music.PlayMode
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackId
 import com.eimsound.eimusic.music.name
-import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.storage.save
+import com.eimsound.eimusic.storage.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +20,7 @@ import kotlinx.coroutines.launch
 /** Persistence wiring for the shared player. It borrows the store's scope and controller state. */
 internal class PlaybackPersistence(
     private val controller: IMediaPlayerController,
-    private val storage: IStorage,
+    private val settings: SettingsRepository,
     private val library: LibraryRepository,
     private val session: SessionRepository,
     private val scope: CoroutineScope,
@@ -32,9 +29,10 @@ internal class PlaybackPersistence(
     val recentTracks: StateFlow<List<Track>> = _recentTracks.asStateFlow()
 
     fun restore() {
-        val savedVolume = storage.get(Settings::volume, 1.0f)
-        val savedMuted = storage.get(Settings::isMuted, false)
-        val savedPlayMode = storage.get(Settings::playMode, PlayMode.Loop.name)
+        val saved = settings.current()
+        val savedVolume = saved.volume
+        val savedMuted = saved.isMuted
+        val savedPlayMode = saved.playMode
         controller.volume(savedVolume, savedMuted)
         controller.playMode(PlayMode.of(savedPlayMode))
 
@@ -68,9 +66,12 @@ internal class PlaybackPersistence(
             state.map { Triple(it.volume, it.isMute, it.playMode.name) }
                 .distinctUntilChanged()
                 .collect { (volume, isMute, playMode) ->
-                    storage.save(Settings::volume, volume)
-                    storage.save(Settings::isMuted, isMute)
-                    storage.save(Settings::playMode, playMode)
+                    // 三条设置一次写入，避免 read-modify-write 丢失其它字段
+                    scope.launch {
+                        settings.update {
+                            it.copy(volume = volume, isMuted = isMute, playMode = playMode)
+                        }
+                    }
                 }
         }
     }

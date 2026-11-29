@@ -16,10 +16,7 @@ import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.displayName
 import com.eimsound.eimusic.resolver.share.toMediaListId
-import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.storage.save
+import com.eimsound.eimusic.storage.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -44,7 +41,7 @@ data class PlaylistState(
 class PlaylistService(
     private val trackRepositoryFactory: TrackRepositoryFactory,
     private val shareLinkResolverFactory: ShareLinkResolverFactory,
-    private val storage: IStorage,
+    private val settings: SettingsRepository,
     private val db: PlaylistRepository,
     private val log: (String) -> Unit = {},
 ) {
@@ -172,7 +169,7 @@ class PlaylistService(
     }
 
     private suspend fun migrateLegacyPlaylists() {
-        val saved = storage.get(Settings::playlists, emptyMap<String, String>())
+        val saved = settings.current().playlists
         if (saved.isEmpty()) return
         var migrated = true
         saved.forEach { (key, name) ->
@@ -182,7 +179,7 @@ class PlaylistService(
                 importMediaList(mediaList, name)
             }.onFailure { migrated = false }
         }
-        if (migrated) storage.save(Settings::playlists, emptyMap<String, String>())
+        if (migrated) settings.update { it.copy(playlists = emptyMap()) }
     }
 
     private fun importMediaList(mediaList: MediaList, name: String) {

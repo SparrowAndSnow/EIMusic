@@ -1,10 +1,7 @@
 package com.eimsound.eimusic.local
 
 import com.eimsound.eimusic.music.Track
-import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.storage.save
+import com.eimsound.eimusic.storage.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,13 +20,13 @@ data class LocalLibraryState(
 
 /** 本地路径持久化与曲目扫描状态；文件扫描由平台壳注入。 */
 class LocalService(
-    private val storage: IStorage,
+    private val settings: SettingsRepository,
     private val loadTracks: suspend (Set<String>) -> List<Track>,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _state = MutableStateFlow(
-        LocalLibraryState(paths = storage.get(Settings::localPath, emptySet())),
+        LocalLibraryState(paths = settings.current().localPath),
     )
     val state: StateFlow<LocalLibraryState> = _state.asStateFlow()
 
@@ -56,7 +53,7 @@ class LocalService(
     fun setPaths(paths: Set<String>) {
         _state.update { it.copy(paths = paths) }
         scope.launch {
-            storage.save(Settings::localPath, paths)
+            settings.update { it.copy(localPath = paths) }
             _state.update { it.copy(tracks = loadTracks(paths)) }
         }
     }

@@ -39,6 +39,7 @@ import com.eimsound.eimusic.repository.TrackRepository
 import com.eimsound.eimusic.resolver.track.LocalUriResolver
 import com.eimsound.eimusic.resolver.track.NeteaseUriResolver
 import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.storage.NativeStorage
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.network.TogetherWebSocketClient
@@ -74,6 +75,7 @@ fun systemModule() = module {
     single<PlaylistRepository> { get<DbPlaylistRepository>() }
     single<LibraryRepository> { get<DbLibraryRepository>() }
     single<SessionRepository> { get<DbSessionRepository>() }
+    single { SettingsRepository(get()) }
     single<AppConfig> { get<IStorage>().get(AppConfig()) }
     single { HttpClientProvider("${get<AppConfig>().server.http}/auth/refresh", get()) }
     single<UpdateApi> { GitHubUpdateApi(get()) }
