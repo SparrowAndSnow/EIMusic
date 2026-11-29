@@ -10,19 +10,19 @@ import kotlin.reflect.KProperty1
 
 val storageJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-fun <T : Store> storeKey(clazz: KClass<T>): String = when (clazz) {
+fun <T : Persisted> storeKey(clazz: KClass<T>): String = when (clazz) {
     AppConfig::class -> "eimusic.json"
     else -> clazz.simpleName?.lowercase()?.let { "$it.json" } ?: "unknown.json"
 }
 
-fun <T : Store> defaultStore(clazz: KClass<T>): T = when (clazz) {
+fun <T : Persisted> defaultStore(clazz: KClass<T>): T = when (clazz) {
     Settings::class -> Settings.DEFAULT as T
     Auth::class -> Auth.EMPTY as T
     AppConfig::class -> AppConfig() as T
-    else -> error("Unknown Store: ${clazz.simpleName}")
+    else -> error("Unknown Persisted: ${clazz.simpleName}")
 }
 
-inline fun <reified T : Store> IStorage.get(defaultValue: T): T {
+inline fun <reified T : Persisted> IStorage.get(defaultValue: T): T {
     val bytes = read(T::class) ?: return defaultValue
     return try {
         storageJson.decodeFromString<T>(bytes.decodeToString())
@@ -31,11 +31,11 @@ inline fun <reified T : Store> IStorage.get(defaultValue: T): T {
     }
 }
 
-inline fun <reified T : Store> IStorage.save(value: T) {
+inline fun <reified T : Persisted> IStorage.save(value: T) {
     write(T::class, storageJson.encodeToString<T>(value).encodeToByteArray())
 }
 
-inline fun <reified T : Store, V> IStorage.get(key: KProperty1<T, *>, defaultValue: V): V {
+inline fun <reified T : Persisted, V> IStorage.get(key: KProperty1<T, *>, defaultValue: V): V {
     val bytes = read(T::class) ?: return defaultValue
     return try {
         key.get(storageJson.decodeFromString<T>(bytes.decodeToString())) as? V ?: defaultValue
@@ -44,7 +44,7 @@ inline fun <reified T : Store, V> IStorage.get(key: KProperty1<T, *>, defaultVal
     }
 }
 
-inline fun <reified T : Store, V> IStorage.save(key: KMutableProperty1<T, V>, value: V) {
+inline fun <reified T : Persisted, V> IStorage.save(key: KMutableProperty1<T, V>, value: V) {
     val obj = get(defaultStore(T::class))
     key.set(obj, value)
     save(obj)

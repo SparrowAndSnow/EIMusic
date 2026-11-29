@@ -2,7 +2,7 @@ package com.eimsound.eimusic.search
 
 import com.eimsound.eimusic.Result
 import com.eimsound.eimusic.db.LibraryRepository
-import com.eimsound.eimusic.factory.TrackRepositoryFactory
+import com.eimsound.eimusic.repository.TrackRepositoryFactory
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
 import kotlinx.coroutines.CancellationException

@@ -15,9 +15,9 @@ import com.eimsound.eimusic.db.PlaylistRepository
 import com.eimsound.eimusic.db.SessionRepository
 import com.eimsound.eimusic.db.createNativeEIMusicDatabase
 import com.eimsound.eimusic.nativeConfigDir
-import com.eimsound.eimusic.factory.ShareLinkResolverFactory
-import com.eimsound.eimusic.factory.TrackRepositoryFactory
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.share.ShareLinkResolverFactory
+import com.eimsound.eimusic.repository.TrackRepositoryFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.network.AuthApi
 import com.eimsound.eimusic.network.AuthApiImpl

@@ -3,7 +3,7 @@ package com.eimsound.eimusic.storage
 import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.defaultConfigDir
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Store
+import com.eimsound.eimusic.storage.Persisted
 import com.eimsound.eimusic.storage.storeKey
 import com.eimsound.eimusic.storage.storageJson
 import kotlinx.io.buffered
@@ -26,7 +26,7 @@ class NativeStorage(
         }
     }
 
-    override fun <T : Store> read(clazz: KClass<T>): ByteArray? {
+    override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? {
         val path = Path("$basePath/${storeKey(clazz)}")
         if (!SystemFileSystem.exists(path)) return null
         return runCatching {
@@ -40,7 +40,7 @@ class NativeStorage(
         }.getOrNull()
     }
 
-    override fun <T : Store> write(clazz: KClass<T>, data: ByteArray) {
+    override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
         runCatching {
             SystemFileSystem.sink(Path("$basePath/${storeKey(clazz)}")).buffered().use { sink ->
                 sink.write(data)

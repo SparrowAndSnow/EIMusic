@@ -7,29 +7,6 @@ import kotlin.time.Clock
 import kotlin.random.Random
 
 /** 数据库里的曲目快照，id 为全局唯一字符串（如 netease:123 / local:...）。 */
-data class DbTrack(
-    val id: String,
-    val source: TrackSource,
-    val externalId: String,
-    val title: String,
-    val artist: String?,
-    val album: String?,
-    val duration: Long?,
-    val uri: String?,
-    val artUrl: String?,
-)
-
-/** 歌单；只有 source == LOCAL 才可编辑。 */
-data class DbPlaylist(
-    val id: String,
-    val name: String,
-    val source: TrackSource,
-    val externalId: String?,
-    val tracks: List<DbTrack>,
-) {
-    val editable: Boolean get() = source == TrackSource.LOCAL
-}
-
 class DbPlaylistRepository(
     private val db: EIMusicDatabase,
 ) : PlaylistRepository {

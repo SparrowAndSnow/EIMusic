@@ -12,9 +12,9 @@ import com.eimsound.eimusic.db.EIMusicDatabase
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
 import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.factory.ShareLinkResolverFactory
-import com.eimsound.eimusic.factory.TrackRepositoryFactory
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.share.ShareLinkResolverFactory
+import com.eimsound.eimusic.repository.TrackRepositoryFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.eimsound.eimusic.getPlatform
 import com.eimsound.eimusic.local.LocalService
 import com.eimsound.eimusic.music.TrackSource

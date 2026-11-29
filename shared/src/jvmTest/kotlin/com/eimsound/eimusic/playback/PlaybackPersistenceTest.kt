@@ -12,7 +12,7 @@ import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.name
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.Store
+import com.eimsound.eimusic.storage.Persisted
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
 import com.eimsound.eimusic.together.PlayState
@@ -117,9 +117,9 @@ class PlaybackPersistenceTest {
 
 
     private class MemoryStorage : IStorage {
-        private val values = mutableMapOf<KClass<out Store>, ByteArray>()
-        override fun <T : Store> read(clazz: KClass<T>): ByteArray? = values[clazz]
-        override fun <T : Store> write(clazz: KClass<T>, data: ByteArray) {
+        private val values = mutableMapOf<KClass<out Persisted>, ByteArray>()
+        override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? = values[clazz]
+        override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
             values[clazz] = data
         }
     }

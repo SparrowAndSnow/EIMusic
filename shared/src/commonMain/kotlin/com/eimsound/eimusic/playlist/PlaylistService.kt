@@ -6,8 +6,8 @@ import com.eimsound.eimusic.db.PlaylistRepository
 import com.eimsound.eimusic.db.DbTrack
 import com.eimsound.eimusic.db.toDbTrack
 import com.eimsound.eimusic.db.toTrack
-import com.eimsound.eimusic.factory.ShareLinkResolverFactory
-import com.eimsound.eimusic.factory.TrackRepositoryFactory
+import com.eimsound.eimusic.resolver.share.ShareLinkResolverFactory
+import com.eimsound.eimusic.repository.TrackRepositoryFactory
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.MediaListId
 import com.eimsound.eimusic.music.MediaListType

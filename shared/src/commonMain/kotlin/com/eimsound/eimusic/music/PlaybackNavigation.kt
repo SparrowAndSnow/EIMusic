@@ -1,6 +1,6 @@
 package com.eimsound.eimusic.music
 
-import com.eimsound.eimusic.cycle
+import com.eimsound.eimusic.util.cycle
 
 /**
  * 与具体播放引擎无关的播放队列 / 导航纯逻辑，

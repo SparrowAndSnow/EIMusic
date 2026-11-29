@@ -20,7 +20,7 @@ data class Settings(
     var proxyEnabled: Boolean = false,
     var enabledNotification: Boolean = true,
     var enabledNotificationSound: Boolean = true,
-) : Store {
+) : Persisted {
     companion object {
         val DEFAULT = Settings(
             playMode = PlayMode.Loop.toString(),

@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.config
 
 import com.eimsound.eimusic.music.TrackSource
-import com.eimsound.eimusic.storage.Store
+import com.eimsound.eimusic.storage.Persisted
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -10,7 +10,7 @@ data class AppConfig(
     val sources: Map<TrackSource, List<String>> = mapOf(
         TrackSource.NETEASE to listOf("https://netease-source.com")
     )
-) : Store {
+) : Persisted {
     @Serializable
     data class ServerConfig(
         val http: String = "https://your-server.com",

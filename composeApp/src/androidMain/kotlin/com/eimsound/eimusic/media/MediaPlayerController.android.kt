@@ -21,7 +21,7 @@ import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackId
 import com.eimsound.eimusic.together.PlayState
 import com.eimsound.eimusic.together.SyncState
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.eimsound.eimusic.playback.IMediaPlayerController
 import com.eimsound.eimusic.playback.PlaybackOrigin
 import com.eimsound.eimusic.playback.toEventSource

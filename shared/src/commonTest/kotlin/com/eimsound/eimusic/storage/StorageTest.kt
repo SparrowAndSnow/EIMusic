@@ -8,8 +8,8 @@ import kotlin.test.assertTrue
 
 class InMemoryStorage : IStorage {
     val map = mutableMapOf<String, ByteArray>()
-    override fun <T : Store> read(clazz: KClass<T>): ByteArray? = map[storeKey(clazz)]
-    override fun <T : Store> write(clazz: KClass<T>, data: ByteArray) {
+    override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? = map[storeKey(clazz)]
+    override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
         map[storeKey(clazz)] = data
     }
 }

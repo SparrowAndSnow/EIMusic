@@ -2,7 +2,7 @@ package com.eimsound.eimusic.data
 
 import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Store
+import com.eimsound.eimusic.storage.Persisted
 import com.eimsound.eimusic.storage.storageJson
 import com.eimsound.eimusic.storage.storeKey
 import java.io.File
@@ -22,12 +22,12 @@ class Storage : IStorage {
         }
     }
 
-    override fun <T : Store> read(clazz: KClass<T>): ByteArray? {
+    override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? {
         val file = File(baseDir, storeKey(clazz))
         return if (file.exists()) file.readBytes() else null
     }
 
-    override fun <T : Store> write(clazz: KClass<T>, data: ByteArray) {
+    override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
         File(baseDir, storeKey(clazz)).writeBytes(data)
     }
 }
