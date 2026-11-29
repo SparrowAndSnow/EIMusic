@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.auth
 
-import com.eimsound.eimusic.network.AuthApi
-import com.eimsound.eimusic.network.models.NetworkResult
 import com.eimsound.eimusic.storage.Auth
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.get
@@ -18,23 +16,14 @@ sealed interface AuthState {
     data class Error(val message: String) : AuthState
 }
 
+/** 会话数据的唯一真源：读写 token/user 并暴露当前会话状态。登录流程在 [AuthService]。 */
 class AuthRepository(
-    private val authApi: Lazy<AuthApi>,
     private val storage: IStorage,
 ) {
     private val _state = MutableStateFlow<AuthState>(AuthState.Unauthenticated)
     val state: StateFlow<AuthState> = _state.asStateFlow()
 
     fun current() = storage.get(Auth.EMPTY)
-
-    var onUnauthenticatedBlock: suspend () -> Unit = {}
-     fun onUnauthenticated(block: suspend () -> Unit = {}) {
-        onUnauthenticatedBlock = block
-    }
-
-    suspend fun unauthenticated() {
-        onUnauthenticatedBlock()
-    }
 
     fun store(auth: Auth) {
         storage.save(auth)
@@ -61,70 +50,22 @@ class AuthRepository(
         )
     }
 
-    suspend fun check() {
-        when (val result: NetworkResult<AuthUser> = authApi.value.getCurrentUser()) {
-            is NetworkResult.Error -> {
-                if (result.code == 401) {
-                    _state.value = AuthState.Unauthenticated
-                }
-            }
-
-            is NetworkResult.Success -> {
-                _state.value = AuthState.Authenticated(result.data)
-            }
-
-            else -> {}
-        }
-    }
-
-    suspend fun login(username: String): AuthState {
+    fun markLoading() {
         _state.value = AuthState.Loading
-        return when (val result: NetworkResult<AuthResponse> = authApi.value.login(username)) {
-            is NetworkResult.Error -> {
-                val errorMsg = result.message
-                _state.value = AuthState.Error(errorMsg)
-                _state.value
-            }
-
-            is NetworkResult.Exception -> {
-                val errorMsg = result.message
-                _state.value = AuthState.Error(errorMsg ?: "未知错误")
-                _state.value
-            }
-
-            is NetworkResult.Success -> {
-                val data = result.data
-                store(
-                    Auth(
-                        accessToken = data.accessToken,
-                        refreshToken = data.refreshToken,
-                        expiresIn = data.expiresIn,
-                        user = data.user
-                    )
-                )
-                _state.value = AuthState.Authenticated(data.user)
-                _state.value
-            }
-        }
     }
 
-    suspend fun logout() {
-        when (val result: NetworkResult<Unit> = authApi.value.logout()) {
-            is NetworkResult.Error -> {
-                val errorMsg = result.message
-                _state.value = AuthState.Error(errorMsg)
-            }
-
-            is NetworkResult.Exception -> {
-                val errorMsg = result.message
-                _state.value = AuthState.Error(errorMsg ?: "未知错误")
-            }
-
-            is NetworkResult.Success -> {
-                clear()
-                _state.value = AuthState.Unauthenticated
-            }
-        }
+    fun markAuthenticated(user: AuthUser): AuthState {
+        _state.value = AuthState.Authenticated(user)
+        return _state.value
     }
 
+    fun markError(message: String): AuthState {
+        _state.value = AuthState.Error(message)
+        return _state.value
+    }
+
+    fun markUnauthenticated(): AuthState {
+        _state.value = AuthState.Unauthenticated
+        return _state.value
+    }
 }

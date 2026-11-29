@@ -3,6 +3,7 @@ package com.eimsound.eimusic.di
 import com.eimsound.eimusic.AppVersion
 import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.auth.AuthRepository
+import com.eimsound.eimusic.auth.AuthService
 import com.eimsound.eimusic.data.InMemoryRepositories
 import com.eimsound.eimusic.db.DbLibraryRepository
 import com.eimsound.eimusic.db.DbPlaylistRepository
@@ -78,7 +79,8 @@ val configModule = module {
 
 /** 登录态。 */
 val authModule = module {
-    single<AuthRepository> { AuthRepository(lazy { get() }, get()) }
+    single<AuthRepository> { AuthRepository(get()) }
+    single<AuthService> { AuthService(get(), lazy { get() }) }
 }
 
 /** 一起听的同步与状态。 */

@@ -5,6 +5,7 @@ import com.eimsound.eimusic.console.restoreConsoleMode
 import com.eimsound.eimusic.defaultCacheDir
 import com.eimsound.eimusic.audio.PlayerController
 import com.eimsound.eimusic.auth.AuthRepository
+import com.eimsound.eimusic.auth.AuthService
 import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.db.DbLibraryRepository
 import com.eimsound.eimusic.db.DbPlaylistRepository
@@ -77,7 +78,8 @@ fun systemModule() = module {
     single { HttpClientProvider("${get<AppConfig>().server.http}/auth/refresh", get()) }
     single<UpdateApi> { GitHubUpdateApi(get()) }
     single<AuthApi> { AuthApiImpl(get<AppConfig>().server.http, get()) }
-    single { AuthRepository(lazy { get() }, get()) }
+    single { AuthRepository(get()) }
+    single { AuthService(get(), lazy { get() }) }
 }
 
 fun networkModule() = module {
