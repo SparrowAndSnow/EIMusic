@@ -14,7 +14,7 @@
 | **一起听** | 未加入时提供加入与创建，已加入时显示房间、成员、聊天和同步状态。只有房间内才展示聊天输入框。 |
 | **设置** | 从顶栏进入。账号、外观、本地音乐、播放与通知、网络和关于分组。系统、浅色、深色三种外观模式互斥。 |
 
-手机上保持四个一级目的地。用短导航栏的选中指示器凸显当前位置；设置、歌单详情、专辑和艺人进入浏览历史。宽窗口把一级导航移到侧边，歌单列表和详情并排。切换宽窄后继续显示当前选中歌单，保留浏览位置、搜索词和表单草稿。 [Android 自适应导航](https://developer.android.com/develop/adaptive-apps/guides/build-adaptive-navigation) · [短导航栏](https://developer.android.com/develop/ui/compose/components/navigation-bar) · [标准布局](https://developer.android.com/develop/adaptive-apps/guides/canonical-layouts)
+手机上保持四个一级目的地。底部导航保留图标与文字；宽窗口侧栏用克制的纯图标入口，选中项采用主题色容器，侧栏与应用背景融为一体，图标仍提供路由的无障碍名称。设置、歌单详情、专辑和艺人进入浏览历史。宽窗口把一级导航移到侧边，歌单列表和详情并排。切换宽窄后继续显示当前选中歌单，保留浏览位置、搜索词和表单草稿。 [Android 自适应导航](https://developer.android.com/develop/adaptive-apps/guides/build-adaptive-navigation) · [短导航栏](https://developer.android.com/develop/ui/compose/components/navigation-bar) · [标准布局](https://developer.android.com/develop/adaptive-apps/guides/canonical-layouts)
 
 ## 播放和主要动作
 
