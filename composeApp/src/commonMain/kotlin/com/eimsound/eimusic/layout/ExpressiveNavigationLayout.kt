@@ -1,5 +1,10 @@
 package com.eimsound.eimusic.layout
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -125,7 +130,11 @@ internal fun ExpressiveNavigationLayout(
         Column(modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) { movableContent() }
             // 键盘弹起时收起底栏，把空间全部让给输入区域
-            if (!isImeVisible()) {
+            AnimatedVisibility(
+                visible = !isImeVisible(),
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+            ) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     routes.forEach { route ->
                         NavigationBarItem(
