@@ -2,8 +2,6 @@ package com.eimsound.eimusic.playback
 
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.db.toDbTrack
-import com.eimsound.eimusic.db.toTrack
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlayingListEvent
@@ -15,9 +13,6 @@ import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.change
 import com.eimsound.eimusic.music.name
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.storage.save
 import com.eimsound.eimusic.together.ChannelState
 import com.eimsound.eimusic.together.PlayState
 import com.eimsound.eimusic.together.TogetherStore
@@ -31,7 +26,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -55,8 +49,8 @@ class PlaybackStore(
 
     val state: StateFlow<PlayerState> = controller.state
 
-    private val _recentTracks = MutableStateFlow(library.recentTracks().map { it.toTrack() })
-    val recentTracks: StateFlow<List<Track>> = _recentTracks.asStateFlow()
+    private val persistence = PlaybackPersistence(controller, storage, library, session, scope)
+    val recentTracks: StateFlow<List<Track>> = persistence.recentTracks
 
     private val _pendingDelta = MutableStateFlow(0L)
     val displayPosition: StateFlow<Long> = combine(state, _pendingDelta) { s, delta ->
@@ -67,20 +61,7 @@ class PlaybackStore(
     private var debounceJob: Job? = null
 
     init {
-        val savedVolume = storage.get(Settings::volume, 1.0f)
-        val savedMuted = storage.get(Settings::isMuted, false)
-        val savedPlayMode = storage.get(Settings::playMode, PlayMode.Loop.name)
-        controller.volume(savedVolume, savedMuted)
-        controller.playMode(PlayMode.of(savedPlayMode))
-
-        val savedSession = session.load()
-        if (savedSession.queue.isNotEmpty() || savedSession.currentTrackId != null) {
-            val queue = savedSession.queue.map { it.toTrack() }
-            val currentId = savedSession.currentTrackId?.let {
-                runCatching { com.eimsound.eimusic.music.TrackId.parse(it) }.getOrNull()
-            }
-            controller.restore(queue, currentId)
-        }
+        persistence.restore()
 
         scope.launch {
             state.map { it.current?.id }.distinctUntilChanged().collect {
@@ -90,36 +71,7 @@ class PlaybackStore(
             }
         }
 
-        scope.launch {
-            state.map { it.queue to it.current?.id }
-                .distinctUntilChanged()
-                .collect { (queue, currentId) ->
-                    session.savePlayback(queue.map { it.toDbTrack() }, currentId?.toString())
-                }
-        }
-
-        scope.launch {
-            state.map { it.current }
-                .distinctUntilChanged()
-                .collect { track -> if (track != null) recordRecentTrack(track) }
-        }
-
-        scope.launch {
-            state.map { Triple(it.volume, it.isMute, it.playMode.name) }
-                .distinctUntilChanged()
-                .collect { (volume, isMute, playMode) ->
-                    storage.save(Settings::volume, volume)
-                    storage.save(Settings::isMuted, isMute)
-                    storage.save(Settings::playMode, playMode)
-                }
-        }
-    }
-
-    private fun recordRecentTrack(track: Track) {
-        val updated = (listOf(track) + _recentTracks.value.filterNot { it.id == track.id }).take(12)
-        if (updated == _recentTracks.value) return
-        _recentTracks.value = updated
-        library.recordRecent(track.toDbTrack())
+        persistence.start()
     }
 
     private fun togetherJoined(): Boolean =
