@@ -12,7 +12,8 @@ import kotlinx.coroutines.launch
 
 data class ThemeState(
     val darkMode: Boolean = false,
-    val themeFollowSystem: Boolean = false
+    val themeFollowSystem: Boolean = false,
+    val dynamicColor: Boolean = true,
 )
 
 data class LanguageState(
@@ -38,7 +39,8 @@ class SettingViewModel(
     private val _themeState = MutableStateFlow(
         ThemeState(
             darkMode = storage.get(Settings::darkMode, Settings.DEFAULT.darkMode),
-            themeFollowSystem = storage.get(Settings::themeFollowSystem, Settings.DEFAULT.themeFollowSystem)
+            themeFollowSystem = storage.get(Settings::themeFollowSystem, Settings.DEFAULT.themeFollowSystem),
+            dynamicColor = storage.get(Settings::dynamicColor, Settings.DEFAULT.dynamicColor),
         )
     )
     val themeState: StateFlow<ThemeState> = _themeState.asStateFlow()
@@ -87,6 +89,20 @@ class SettingViewModel(
             val settings = storage.get(Settings.DEFAULT).copy(
                 darkMode = latestTheme.darkMode,
                 themeFollowSystem = latestTheme.themeFollowSystem,
+                dynamicColor = latestTheme.dynamicColor,
+            )
+            storage.save(settings)
+        }
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        _themeState.value = _themeState.value.copy(dynamicColor = enabled)
+        viewModelScope.launch {
+            val latestTheme = _themeState.value
+            val settings = storage.get(Settings.DEFAULT).copy(
+                darkMode = latestTheme.darkMode,
+                themeFollowSystem = latestTheme.themeFollowSystem,
+                dynamicColor = latestTheme.dynamicColor,
             )
             storage.save(settings)
         }

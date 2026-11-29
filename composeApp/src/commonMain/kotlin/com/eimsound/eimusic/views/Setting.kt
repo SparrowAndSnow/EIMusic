@@ -68,7 +68,11 @@ fun SettingView(showLoginDialog: Boolean) {
                 SettingAccount(authState, authViewModel::login, authViewModel::logout, showLoginDialog)
             }
             item(2) {
-                SettingTheme(themeState, settingViewModel::updateTheme)
+                SettingTheme(
+                    themeState = themeState,
+                    onThemeSelected = settingViewModel::updateTheme,
+                    onDynamicColorChanged = settingViewModel::setDynamicColor,
+                )
             }
             item(3){
                 SettingNotification(notificationState,

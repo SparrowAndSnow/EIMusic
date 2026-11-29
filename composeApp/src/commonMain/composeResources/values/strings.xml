@@ -235,4 +235,6 @@
     <string name="together_send">Send</string>
     <string name="together_online">Online</string>
     <string name="together_offline">Offline</string>
+    <string name="setting_dynamic_color">System colors</string>
+    <string name="setting_dynamic_color_desc">Use wallpaper-based colors instead of the built-in palette</string>
 </resources>

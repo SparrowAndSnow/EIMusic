@@ -257,4 +257,6 @@
     <string name="together_send">发送</string>
     <string name="together_online">在线</string>
     <string name="together_offline">离线</string>
+    <string name="setting_dynamic_color">跟随系统配色</string>
+    <string name="setting_dynamic_color_desc">用系统壁纸取色，覆盖内置配色</string>
 </resources>

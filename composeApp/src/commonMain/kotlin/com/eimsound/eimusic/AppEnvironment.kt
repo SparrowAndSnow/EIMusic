@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.eimsound.eimusic.lang.Locale
+import com.eimsound.eimusic.theme.LocalDynamicColor
 import com.eimsound.eimusic.theme.Theme
 import com.eimsound.eimusic.util.ProxyUtils
 import com.eimsound.eimusic.viewmodel.SettingViewModel
@@ -28,7 +29,8 @@ fun AppEnvironment(content: @Composable () -> Unit) {
 
     CompositionLocalProvider(
         Locale provides languageState.language,
-        Theme provides isDarkTheme
+        Theme provides isDarkTheme,
+        LocalDynamicColor provides themeState.dynamicColor,
     ) {
         content()
     }

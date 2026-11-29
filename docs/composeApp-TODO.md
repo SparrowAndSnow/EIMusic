@@ -117,7 +117,8 @@
 - [x] **Android 跟随系统配色（Material You）**（2026-11-29）
   - 新增 `theme/SystemColorScheme.kt` 的 `expect fun systemColorScheme(isDark): ColorScheme?`：Android actual 在 Android 12+ 用 `dynamicLightColorScheme` / `dynamicDarkColorScheme`（取壁纸配色），其余平台返回 `null`。
   - `EIMusicTheme` 改为 `systemColorScheme(isDark) ?: 内置暖沙色板`：系统配色可用时整站（含 `surfaceContainer*`、`primaryContainer`、播放器栏、Hero 遮罩）都跟着壁纸走；不可用时仍是原来的暖沙色板。深浅色仍是既有的 `Theme.current`（跟随系统 / 浅色 / 深色三档）。
-  - 验证：手机上装包截图确认主色从琥珀变成壁纸取色（浅蓝紫），分段 tab、按钮、播放器栏同步变色；composeApp desktop / linuxX64 / wasmJs / iOS 编译、Android Debug 打包与 Desktop Native 链接通过。
+  - 设置里加开关「跟随系统配色」（默认开，仅在 `systemColorSupported` 的平台显示）：`Settings.dynamicColor` + `ThemeState.dynamicColor` 持久化，`AppEnvironment` 通过 `LocalDynamicColor` 注入，`EIMusicTheme` 按开关决定用系统配色还是内置色板。
+  - 验证：手机上装包截图确认默认用壁纸配色（浅蓝紫），关掉开关后整站立即回到暖沙色板（分段 tab、按钮、播放器栏、开关本身都跟着变）；composeApp desktop / linuxX64 / wasmJs / iOS 编译、Android Debug 打包与 Desktop Native 链接通过。
 - [x] **手机端边距复查与收尾**（2026-11-29）
   - 实机截图（Android 17 / RMX8899，深色主题）复查：首页 Hero 铺底与 16dp 对齐、最近播放 / 时下流行间距正常；我的页歌单已是纵向列表（封面 + 名称 + 曲目数）；搜索页 DockedSearchBar 与最近搜索 chips 正常。
   - 遗留问题：设置页顶部的「偏好设置」卡之前是通栏（没吃到 `LazyColumn` 的 contentPadding），已给它补 `PageHorizontalPadding`，与下面的分组对齐。

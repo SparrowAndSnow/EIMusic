@@ -8,3 +8,6 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 expect fun systemColorScheme(isDark: Boolean): ColorScheme?
+
+/** 当前平台是否支持系统配色（Android 12+ 的壁纸取色）。 */
+expect val systemColorSupported: Boolean

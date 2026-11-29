@@ -5,3 +5,6 @@ import androidx.compose.runtime.Composable
 
 @Composable
 actual fun systemColorScheme(isDark: Boolean): ColorScheme? = null
+
+actual val systemColorSupported: Boolean
+    get() = false

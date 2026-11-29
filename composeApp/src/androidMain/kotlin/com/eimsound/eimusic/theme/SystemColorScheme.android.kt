@@ -13,3 +13,6 @@ actual fun systemColorScheme(isDark: Boolean): ColorScheme? {
     val context = LocalContext.current
     return if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 }
+
+actual val systemColorSupported: Boolean
+    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
