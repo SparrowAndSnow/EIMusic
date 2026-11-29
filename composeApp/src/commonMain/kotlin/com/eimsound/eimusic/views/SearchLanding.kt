@@ -22,6 +22,13 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBar
+import com.eimsound.eimusic.components.TrackImage
+import com.eimsound.eimusic.viewmodel.SearchLandingViewModel
+import com.eimsound.eimusic.viewmodel.SearchLandingState
+import com.eimsound.eimusic.music.Track
+import eimusic.composeapp.generated.resources.loading_text
+import eimusic.composeapp.generated.resources.error_text
+import eimusic.composeapp.generated.resources.search_no_results
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +61,7 @@ import eimusic.composeapp.generated.resources.search_recommended
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -61,6 +69,8 @@ internal fun SearchLanding(
     onSearch: (String, SearchFilter) -> Unit,
 ) {
     val searchService = koinInject<SearchService>()
+    val searchViewModel = koinViewModel<SearchLandingViewModel>()
+    val suggestionState by searchViewModel.state.collectAsState()
     val playbackStore = koinInject<PlaybackStore>()
     val recentSearches by searchService.recentSearches.collectAsState()
     val recentTracks by playbackStore.recentTracks.collectAsState()
@@ -82,13 +92,16 @@ internal fun SearchLanding(
             recentSearches = recentSearches,
             onQueryChange = {
                 query = it
+                searchViewModel.onQueryChange(it)
             },
             onExpandedChange = { expanded = it },
             onClear = {
                 query = ""
+                searchViewModel.clear()
             },
             onSearch = {
                 if (query.isNotBlank()) {
+                    searchViewModel.confirmSearch(query)
                     focusManager.clearFocus()
                     expanded = false
                     onSearch(query, SearchFilter.All)
@@ -96,9 +109,16 @@ internal fun SearchLanding(
             },
             onRecentSearch = { recent ->
                 query = recent
+                searchViewModel.onQueryChange(recent)
+                searchViewModel.confirmSearch(recent)
                 focusManager.clearFocus()
                 expanded = false
                 onSearch(recent, SearchFilter.All)
+            },
+            suggestions = suggestionState,
+            onPlaySuggestion = { track ->
+                searchViewModel.confirmSearch(query)
+                playbackStore.playTrackFromList(suggestionState.results, track)
             },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -161,6 +181,8 @@ private fun SearchBar(
     onClear: () -> Unit,
     onSearch: () -> Unit,
     onRecentSearch: (String) -> Unit,
+    suggestions: SearchLandingState,
+    onPlaySuggestion: (Track) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     DockedSearchBar(
@@ -214,6 +236,48 @@ private fun SearchBar(
         onExpandedChange = onExpandedChange,
         content = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                // 有输入时展示即时结果，空输入回到最近搜索
+                if (query.isNotBlank()) {
+                    when {
+                        suggestions.isSearching -> Text(
+                            text = stringResource(Res.string.loading_text),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                        suggestions.error != null -> Text(
+                            text = stringResource(Res.string.error_text, suggestions.error),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                        suggestions.results.isEmpty() -> Text(
+                            text = stringResource(Res.string.search_no_results),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                        else -> suggestions.results.forEach { track ->
+                            ListItem(
+                                colors = ListItemDefaults.colors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ),
+                                headlineContent = { Text(track.name.orEmpty()) },
+                                supportingContent = {
+                                    Text(track.artists.joinToString(", ") { it.name.orEmpty() })
+                                },
+                                leadingContent = {
+                                    TrackImage(
+                                        modifier = Modifier.size(40.dp),
+                                        image = track.album?.image,
+                                    )
+                                },
+                                modifier = Modifier.clickable { onPlaySuggestion(track) },
+                            )
+                        }
+                    }
+                    return@Column
+                }
                 Text(
                     text = stringResource(Res.string.search_recent),
                     style = MaterialTheme.typography.titleSmall,

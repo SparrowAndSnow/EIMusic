@@ -52,6 +52,7 @@ import com.eimsound.eimusic.viewmodel.LocalViewModel
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.PlayerViewModel
 import com.eimsound.eimusic.viewmodel.PlayingListViewModel
+import com.eimsound.eimusic.viewmodel.SearchLandingViewModel
 import com.eimsound.eimusic.viewmodel.SearchResultViewModel
 import com.eimsound.eimusic.viewmodel.SettingViewModel
 import com.eimsound.eimusic.viewmodel.TrackListViewModel
@@ -161,6 +162,7 @@ val viewModelModule = module {
     viewModel { LocalViewModel(get()) }
     viewModel { UpdateViewModel(get(), AppVersion.VERSION_NAME, getPlatform().type) }
     viewModel { SearchResultViewModel(get()) }
+    viewModel { SearchLandingViewModel(get()) }
 }
 
 fun featureModules(): List<Module> = listOf(

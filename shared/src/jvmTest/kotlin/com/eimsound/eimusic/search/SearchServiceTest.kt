@@ -24,12 +24,23 @@ class SearchServiceTest {
     }
 
     @Test
-    fun recentHistoryIsCaseInsensitiveDeduplicatedAndLimitedToEight() = runBlocking {
+    fun searchingDoesNotRecordHistory() = runBlocking {
         val library = TestLibrary()
         val service = SearchService(TrackRepositoryFactory, library)
 
-        for (index in 1..9) service.searchTracks("term$index")
-        service.searchTracks("TERM5")
+        service.searchTracks("term1")
+
+        assertEquals(emptyList(), library.recorded)
+        assertEquals(emptyList(), service.recentSearches.value)
+    }
+
+    @Test
+    fun recordedHistoryIsCaseInsensitiveDeduplicatedAndLimitedToEight() {
+        val library = TestLibrary()
+        val service = SearchService(TrackRepositoryFactory, library)
+
+        for (index in 1..9) service.recordSearch("term$index")
+        service.recordSearch("TERM5")
 
         assertEquals(listOf("TERM5", "term9", "term8", "term7", "term6", "term4", "term3", "term2"), service.recentSearches.value)
         assertEquals("TERM5", library.recorded.last())

@@ -20,9 +20,9 @@ class SearchService(
     private val _recentSearches = MutableStateFlow(library.recentSearches())
     val recentSearches: StateFlow<List<String>> = _recentSearches.asStateFlow()
 
+    /** 纯查询，不写历史；边输入边搜时点击/回车才记历史。 */
     suspend fun searchTracks(query: String): Result<List<Track>> {
         if (query.isBlank()) return Result.Success(emptyList())
-        recordRecentSearch(query)
         return try {
             val repository = trackRepositoryFactory.get(TrackSource.NETEASE)
             repository.search(query).also {
@@ -34,6 +34,12 @@ class SearchService(
         } catch (error: Throwable) {
             Result.Error("Exception: ${error.message}")
         }
+    }
+
+    /** 记录搜索历史；由界面在用户确认这次查询时调用。 */
+    fun recordSearch(query: String) {
+        if (query.isBlank()) return
+        recordRecentSearch(query)
     }
 
     private fun recordRecentSearch(query: String) {

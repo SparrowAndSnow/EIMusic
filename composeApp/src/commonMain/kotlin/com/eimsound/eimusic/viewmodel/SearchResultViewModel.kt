@@ -33,6 +33,7 @@ class SearchResultViewModel(
 
         _state.value = SearchResultState(query = keyword, loading = keyword.isNotBlank())
         if (keyword.isBlank()) return
+        service.recordSearch(keyword)
 
         searchJob = viewModelScope.launch {
             val completed = try {
