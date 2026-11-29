@@ -105,6 +105,11 @@
   - `HorizontalFloatingToolbar` 的 `contentPadding` 统一为水平 16dp / 垂直 8dp（原 12/10）。
   - 进度条原本被压在一个 18dp 高的 `Box` 里、而 `PlayerSlider` 自身是 20dp 高，滑块被纵向裁掉；同时 `PlayerSlider` 外层 Column 还留着 34dp 旧高度（当年给已注释掉的缓冲条预留）。现在 Column 去掉固定高度、`Box` 改 20dp，并给进度条左右各 8dp 内缩，不再贴住胶囊两端。
   - 验证：JVM（真实曲库）截图确认播放器栏内部元素不再被裁剪、进度条两端留白；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **导航展开改为就地加宽侧栏**（2026-11-29）
+  - 原来点菜单打开的是 `ModalNavigationDrawer`（覆盖内容，参考实现也是这么做的），现在改成侧栏就地加宽：宽度在 `80dp ↔ 220dp` 之间 `animateDpAsState`，展开时每个入口用 `NavigationDrawerItem`（图标 + 文字 + 胶囊选中态），收起时用 `NavigationRailItem`（纯图标）。内容区跟着被推开，不再被覆盖。
+  - `ModalNavigationDrawer` 相关状态/协程/手势全部移除；展开状态用 `rememberSaveable` 保存，`onBackHandler` 在展开时负责收起。
+  - 顺带把「标志性音符按钮」抽成 `MusicButton()`（仍是占位，用途待定）。
+  - 验证：2026-11-29 把展开状态临时设为 true 后 JVM 截图确认侧栏加宽、文字入口与胶囊选中态、内容右移（验证后已还原）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
 - [x] **配色、字体与形状换成 M3 暖沙色板**（2026-11-29）
   - `theme/Color.kt` 换成 Material Theme Builder 以暖沙色为种子生成的色板：light / dark 各 36 个 M3 角色（含 `surfaceContainer*`、`inverse*`、`surfaceDim/Bright`）。参考实现里另有 medium / high contrast 两档（依赖 Android 14 的 `UiModeManager.contrast`），桌面端没有对应 API，本次只保留 light / dark。
   - `theme/Type.kt` 新增 `typography`（只调字号/字重，字体族默认）；`Shapes.kt` 增加 `shapes`（4/8/16/24/32），`EIMusicRadii` 同步为 8/16/24/32、chip 仍胶囊。
