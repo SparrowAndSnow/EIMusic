@@ -15,6 +15,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -31,9 +32,14 @@ actual fun ExpressiveNavigationScaffold(
     val currentContent = rememberUpdatedState(content)
     val movableContent = remember { movableContentOf { currentContent.value() } }
     BoxWithConstraints(modifier.fillMaxSize()) {
-        if (maxWidth >= 820.dp) {
+        val useNavigationRail = maxWidth >= 820.dp ||
+            (maxWidth >= 720.dp && maxHeight < 560.dp && maxHeight >= 360.dp)
+
+        if (useNavigationRail) {
             Row(Modifier.fillMaxSize()) {
-                NavigationRail {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ) {
                     routes.forEach { route ->
                         NavigationRailItem(
                             selected = route == selectedRoute,
@@ -48,7 +54,9 @@ actual fun ExpressiveNavigationScaffold(
         } else {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) { movableContent() }
-                NavigationBar {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
                     routes.forEach { route ->
                         NavigationBarItem(
                             selected = route == selectedRoute,

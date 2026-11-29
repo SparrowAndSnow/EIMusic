@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -16,11 +17,11 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -38,7 +40,6 @@ import com.eimsound.eimusic.search.SearchStore
 import com.eimsound.eimusic.views.components.home.RecentTracksRow
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.close_24px
-import eimusic.composeapp.generated.resources.search
 import eimusic.composeapp.generated.resources.search_24px
 import eimusic.composeapp.generated.resources.search_clear
 import eimusic.composeapp.generated.resources.search_filter_albums
@@ -46,7 +47,6 @@ import eimusic.composeapp.generated.resources.search_filter_all
 import eimusic.composeapp.generated.resources.search_filter_artists
 import eimusic.composeapp.generated.resources.search_filter_playlists
 import eimusic.composeapp.generated.resources.search_filter_tracks
-import eimusic.composeapp.generated.resources.search_landing_subtitle
 import eimusic.composeapp.generated.resources.search_no_recent
 import eimusic.composeapp.generated.resources.search_placeholder
 import eimusic.composeapp.generated.resources.search_recent
@@ -57,7 +57,9 @@ import org.koin.compose.koinInject
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
+internal fun SearchLanding(
+    onSearch: (String, SearchFilter) -> Unit,
+) {
     val searchStore = koinInject<SearchStore>()
     val playbackStore = koinInject<PlaybackStore>()
     val state by searchStore.state.collectAsState()
@@ -68,56 +70,25 @@ internal fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
     val focusManager = LocalFocusManager.current
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.search),
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text = stringResource(Res.string.search_landing_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
+        SearchHeader(
             value = query,
             onValueChange = { query = it; searchStore.updateQuery(it) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(Res.drawable.search_24px),
-                    contentDescription = null,
-                )
+            onClear = {
+                query = ""
+                searchStore.updateQuery("")
+                focusManager.clearFocus()
             },
-            trailingIcon = if (query.isNotBlank()) {
-                {
-                    IconButton(onClick = {
-                        query = ""
-                        searchStore.updateQuery("")
-                        focusManager.clearFocus()
-                    }) {
-                        Icon(
-                            painter = painterResource(Res.drawable.close_24px),
-                            contentDescription = stringResource(Res.string.search_clear),
-                        )
-                    }
-                }
-            } else null,
-            placeholder = { Text(stringResource(Res.string.search_placeholder)) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = {
+            onSearch = {
                 if (query.isNotBlank()) {
                     focusManager.clearFocus()
                     onSearch(query, filter)
                 }
-            }),
+            },
+            modifier = Modifier.fillMaxWidth(),
         )
-
         // md3ex 的连体分段按钮：单选筛选
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             SearchFilter.entries.forEachIndexed { index, entry ->
@@ -180,6 +151,48 @@ internal fun SearchLanding(onSearch: (String, SearchFilter) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun SearchHeader(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        singleLine = true,
+        shape = CircleShape,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+        ),
+        leadingIcon = {
+            Icon(
+                painter = painterResource(Res.drawable.search_24px),
+                contentDescription = null,
+            )
+        },
+        trailingIcon = if (value.isNotBlank()) {
+            {
+                IconButton(onClick = onClear) {
+                    Icon(
+                        painter = painterResource(Res.drawable.close_24px),
+                        contentDescription = stringResource(Res.string.search_clear),
+                    )
+                }
+            }
+        } else null,
+        placeholder = { Text(stringResource(Res.string.search_placeholder)) },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+    )
 }
 
 @Composable

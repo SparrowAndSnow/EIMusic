@@ -21,6 +21,14 @@
 
 ## 已完成
 
+- [x] **Native 桌面导航按窗口空间切换**
+  - 宽窗使用侧栏。720–819dp 宽且高度在 360dp 至 560dp 以下时也使用侧栏，给正文留出高度。其余窗口使用底栏。
+  - Linux Native Debug 链接通过。Xvfb 验证了同为 760dp 宽的矮窗和高窗切换导航，当前页面和搜索输入保留。
+
+- [x] **搜索框置于页面正文**
+  - 共享顶栏显示页面标题与设置入口。圆角搜索框是搜索正文第一项，随筛选、推荐和近期搜索一起滚动。搜索结果页继续提供返回按钮。
+  - Linux Native Debug 链接通过，Xvfb 验证了宽窄窗口、搜索提交和返回。
+
 - [x] **Playlist 迁移**
   - `MyViewModel` → `PlaylistStore` → `DbPlaylistRepository`，旧 `Settings.playlists` 一次性导入
   - 导入歌单（网易等）只读

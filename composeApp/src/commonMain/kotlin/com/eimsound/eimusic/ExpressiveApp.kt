@@ -169,6 +169,10 @@ private fun ExpressiveShell() {
         }
     }
 
+    fun openSettings() {
+        if (backStack.lastOrNull() !is SettingRoute) backStack.add(settingsRoute)
+    }
+
     onBackHandler(
         isBackEnabled = !isFullScreen && !queueVisible && backStack.size == 1 && selectedRoot != WelcomeRoute,
         onBackCompleted = { openRoot(WelcomeRoute) },
@@ -192,93 +196,65 @@ private fun ExpressiveShell() {
         ) {
             // 内容区内的 Box：播放器栏与导航栏右侧对齐，而不是横跨整个窗口
             Box(Modifier.fillMaxSize()) {
-            Scaffold(
-                modifier = Modifier.fillMaxSize().statusBarsPadding(),
-                topBar = {
-                    val currentRoute = backStack.lastOrNull() ?: WelcomeRoute
-                    val showBack = backStack.size > 1 &&
-                        (currentRoute is SearchResultRoute || currentRoute is SettingRoute)
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (showBack) {
-                            IconButton(onClick = ::goBack) {
-                                Icon(painterResource(Res.drawable.arrow_back_24px), contentDescription = stringResource(Res.string.action_back))
-                            }
-                        } else if (currentRoute == WelcomeRoute) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .size(32.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primary),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.music_note_24px),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(19.dp),
+                Scaffold(
+                    modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                    topBar = {
+                        val currentRoute = backStack.lastOrNull() ?: WelcomeRoute
+                        DefaultAppTopBar(
+                            route = currentRoute,
+                            showBack = backStack.size > 1 &&
+                                (currentRoute is SearchResultRoute || currentRoute is SettingRoute),
+                            onBack = ::goBack,
+                            onSettings = ::openSettings,
+                        )
+                    },
+                ) { padding ->
+                    NavDisplay(
+                        modifier = Modifier.fillMaxSize().padding(padding).padding(bottom = playerBarHeight).imePadding(),
+                        backStack = backStack,
+                        onBack = { goBack() },
+                        entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
+                        entryProvider = entryProvider {
+                            entry<WelcomeRoute> { WelcomeView() }
+                            entry<SearchLandingRoute> {
+                                SearchLanding(
+                                    onSearch = ::submitSearch,
                                 )
                             }
-                        }
-                        Text(
-                            text = destinationTitle(currentRoute),
-                            modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 10.dp),
-                            style = MaterialTheme.typography.titleLarge,
-                            maxLines = 1,
-                        )
-                        IconButton(onClick = {
-                            if (backStack.lastOrNull() !is SettingRoute) backStack.add(settingsRoute)
-                        }) {
-                            Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = stringResource(Res.string.route_setting))
-                        }
-                    }
-                },
-            ) { padding ->
-                NavDisplay(
-                    modifier = Modifier.fillMaxSize().padding(padding).padding(bottom = playerBarHeight).imePadding(),
-                    backStack = backStack,
-                    onBack = { goBack() },
-                    entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
-                    entryProvider = entryProvider {
-                        entry<WelcomeRoute> { WelcomeView() }
-                        entry<SearchLandingRoute> { SearchLanding(onSearch = ::submitSearch) }
-                        entry<SearchResultRoute> {
-                            SearchResultView(
-                                it.query,
-                                koinViewModel(),
-                                SearchFilter.fromKey(it.filter),
-                            )
-                        }
-                        entry<MyRoute> { MyView() }
-                        entry<TogetherRoute> { ChannelView(onBack = ::goBack) }
-                        entry<SettingRoute> { SettingView(it.showLogin) }
-                    },
-                )
-            }
-
-            if (!isFullScreen) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 16.dp)
-                        .onSizeChanged {
-                            // 没有当前曲目时栏高度为 0，内容区的让位也随之消失
-                            playerBarHeight = with(density) { it.height.toDp() }
+                            entry<SearchResultRoute> {
+                                SearchResultView(
+                                    it.query,
+                                    koinViewModel(),
+                                    SearchFilter.fromKey(it.filter),
+                                )
+                            }
+                            entry<MyRoute> { MyView() }
+                            entry<TogetherRoute> { ChannelView(onBack = ::goBack) }
+                            entry<SettingRoute> { SettingView(it.showLogin) }
                         },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CommonPlayerBar(
-                        showVolume = platformSupportsVolumeControl,
-                        onOpenPlayer = { isFullScreen = true },
-                        onToggleQueue = { queueVisible = !queueVisible },
-                        queueOpen = queueVisible,
                     )
                 }
-            }
+
+                if (!isFullScreen) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 16.dp)
+                            .onSizeChanged {
+                                // 没有当前曲目时栏高度为 0，内容区的让位也随之消失
+                                playerBarHeight = with(density) { it.height.toDp() }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CommonPlayerBar(
+                            showVolume = platformSupportsVolumeControl,
+                            onOpenPlayer = { isFullScreen = true },
+                            onToggleQueue = { queueVisible = !queueVisible },
+                            queueOpen = queueVisible,
+                        )
+                    }
+                }
             }
         }
 
@@ -310,6 +286,56 @@ private fun ExpressiveShell() {
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun DefaultAppTopBar(
+    route: Route,
+    showBack: Boolean,
+    onBack: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showBack) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    painter = painterResource(Res.drawable.arrow_back_24px),
+                    contentDescription = stringResource(Res.string.action_back),
+                )
+            }
+        } else if (route == WelcomeRoute) {
+            Box(
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.music_note_24px),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+        }
+        Text(
+            text = destinationTitle(route),
+            modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 10.dp),
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+        )
+        IconButton(onClick = onSettings) {
+            Icon(
+                painter = painterResource(Res.drawable.settings_fill_24px),
+                contentDescription = stringResource(Res.string.route_setting),
+            )
         }
     }
 }
