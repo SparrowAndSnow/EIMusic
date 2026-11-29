@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -77,23 +76,6 @@ fun PlaylistCollectionPane(
         return
     }
 
-    if (compact) {
-        LazyRow(
-            modifier = modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(mediaLists, key = { it.id.toString() }) { playlist ->
-                CompactPlaylistCard(
-                    mediaList = playlist,
-                    selected = playlist.id == selectedMediaListId,
-                    onClick = { onSelectMediaList(playlist) }
-                )
-            }
-        }
-        return
-    }
-
     Column(modifier = modifier.fillMaxSize()) {
         ColumnList(
             modifier = Modifier.fillMaxSize(),
@@ -110,77 +92,6 @@ fun PlaylistCollectionPane(
                 selected = playlist.id == selectedMediaListId,
                 onClick = { onSelectMediaList(playlist) }
             )
-        }
-    }
-}
-
-@Composable
-private fun CompactPlaylistCard(
-    mediaList: MediaList,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val radii = LocalRadii.current
-    val (_, _, name, _, image, totalTracks) = when (mediaList) {
-        is MediaList.PlaylistMediaList -> mediaList.toUniversalMediaList()
-        is MediaList.AlbumMediaList -> mediaList.toUniversalMediaList()
-    }
-
-    Column(
-        modifier = Modifier
-            .width(174.dp)
-            .clip(radii.medium)
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                else MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)
-            )
-            .clickable(onClick = onClick)
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (image.isNullOrBlank()) {
-                    Icon(
-                        painter = painterResource(Res.drawable.library_music_24px),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                } else {
-                    AsyncImage(
-                        model = image,
-                        contentDescription = name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = name.ifBlank { stringResource(Res.string.my_unknown_playlist) },
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = stringResource(Res.string.my_track_count, totalTracks),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
     }
 }

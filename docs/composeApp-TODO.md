@@ -114,6 +114,9 @@
   - 色板已经是完整的 M3 `ColorScheme`，`EIMusicPalette` 只是 7 个字段的别名。129 处 `palette.xxx` 全部换成 `MaterialTheme.colorScheme.*`（`textPrimary→onSurface`、`textSecondary→onSurfaceVariant`、`accent→primary`、`accentMuted→primaryContainer`、`surfaceRaised→surfaceContainer`、`surfaceGlass→surfaceContainerHigh`、`borderSoft→outlineVariant`），涉及 20 个文件。
   - 删除 `EIMusicPalette`、`DarkPalette`、`LightPalette`、`LocalPalette`，`EIMusicTheme` 不再 provide `LocalPalette`；背景渐变从 `EIMusicGradients` 的写死色改为在 `Theme.kt` 内用 `surface` / `surfaceContainerLow` 组合；`Tokens.kt` 只剩 `EIMusicSpacing`。
   - 验证：2026-11-29 JVM 截图与删除前一致（暖沙底、琥珀主色、绿色音符按钮、播放器栏胶囊均正常）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **我的页歌单改为纵向列表**（2026-11-29）
+  - 手机（compact）分支原来是 `LazyRow` + `CompactPlaylistCard` 横向排卡片，宽度一窄就只能露出两张、也看不出条目结构；现在 compact 与宽布局共用同一个 `ColumnList` + `PlaylistCollectionItem`（纵向列表，封面 / 名称 / 曲目数 + 选中态动画），`CompactPlaylistCard` 与 `LazyRow` 一并删除。
+  - 验证：`androidApp:assembleDebug`、composeApp linuxX64 编译与 Desktop Native 链接通过。手机截图未做（设备锁屏）。
 - [x] **页面边距统一为 16dp**（2026-11-29）
   - 新增 `layout/PageInsets.kt` 的 `PageHorizontalPadding = 16.dp`（Material compact 边距），所有整页级布局统一引用它，不再各页 0 / 18 / 24 混用。
   - 首页（Hero、区块、歌单列表）、我的、搜索页、一起听从 24dp 改为 16dp；搜索结果与本地页共用的 `LibraryPane` 之前完全没有水平内边距（内容贴边），现在补 16dp；设置页的 `LazyColumn` 之前也没有水平内边距，改为 `contentPadding(horizontal = 16dp, vertical = 8dp)`。
