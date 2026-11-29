@@ -31,13 +31,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.atomicfu.atomic
 import kotlin.collections.emptyMap
 
+/** 共享层只保留歌单数据本身；「选中哪首歌单、曲目列表、详情加载」由各端界面持有。 */
 data class PlaylistState(
     val playlists: List<MediaList> = emptyList(),
-    val selectedPlaylist: MediaList? = null,
-    val tracks: List<Track> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
 )
@@ -50,7 +48,6 @@ class PlaylistStore(
     private val db: PlaylistRepository,
     private val log: (String) -> Unit = {},
 ) {
-    private val selectionGeneration = atomic(0L)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _state = MutableStateFlow(PlaylistState())
@@ -134,145 +131,44 @@ class PlaylistStore(
             }
         }
 
-    /** Selects a playlist only after this request has loaded its exact tracks. */
-    suspend fun selectPlaylistResult(mediaList: MediaList): Result<List<Track>> {
-        val generation = selectionGeneration.incrementAndGet()
-        _state.update { it.copy(isLoading = true, error = null) }
-        return try {
-            when (val result = loadPlaylistTracks(mediaList)) {
-                is Result.Success -> {
-                    if (selectionGeneration.value == generation) {
-                        _state.update {
-                            it.copy(
-                                selectedPlaylist = mediaList,
-                                tracks = result.data,
-                                isLoading = false,
-                                error = null,
-                            )
-                        }
-                    }
-                    result
-                }
-                is Result.Error -> {
-                    if (selectionGeneration.value == generation) {
-                        _state.update { it.copy(isLoading = false, error = result.message) }
-                    }
-                    result
-                }
-            }
-        } catch (cancelled: CancellationException) {
-            if (selectionGeneration.value == generation) {
-                _state.update { it.copy(isLoading = false) }
-            }
-            throw cancelled
-        }
-    }
-
-    fun clearSelectedPlaylist() {
-        selectionGeneration.incrementAndGet()
-        _state.update {
-            it.copy(selectedPlaylist = null, tracks = emptyList(), isLoading = false, error = null)
-        }
-    }
-
     fun removePlaylist(mediaList: MediaList) {
         scope.launch {
             db.deletePlaylistRecord(mediaList.id.id)
-            if (_state.value.selectedPlaylist?.id == mediaList.id) {
-                _state.update { it.copy(selectedPlaylist = null, tracks = emptyList()) }
-            }
             reloadFromDb()
         }
     }
 
-    fun selectPlaylist(mediaList: MediaList) {
-        scope.launch {
-            val stored = resolvePlaylist(mediaList) ?: return@launch
-            _state.update {
-                it.copy(
-                    selectedPlaylist = stored.toMediaList(),
-                    tracks = stored.tracks.map(DbTrack::toTrack),
-                )
-            }
-        }
-    }
-
-    private suspend fun resolvePlaylist(mediaList: MediaList): DbPlaylist? =
-        db.playlist(mediaList.id.id) ?: run {
-            val fetched = fetchMediaList(mediaList.id) ?: return null
-            importMediaList(fetched, fetched.displayName())
-            db.playlist(mediaList.id.id)
-        }
-
-    fun refreshPlaylist(mediaList: MediaList? = _state.value.selectedPlaylist) {
-        if (mediaList == null || mediaList.id.source == TrackSource.LOCAL) return
-        scope.launch {
-            val fetched = fetchMediaList(mediaList.id) ?: return@launch
-            importMediaList(fetched, fetched.displayName())
-            val stored = db.playlist(mediaList.id.id) ?: return@launch
-            _state.update {
-                it.copy(
-                    selectedPlaylist = stored.toMediaList(),
-                    tracks = stored.tracks.map(DbTrack::toTrack),
-                )
-            }
-            reloadFromDb(preserveSelection = true)
-        }
+    /** 重新抓取导入歌单的曲目；调用方负责重新读取自己那份曲目列表。 */
+    suspend fun refreshPlaylist(mediaList: MediaList) {
+        if (mediaList.id.source == TrackSource.LOCAL) return
+        val fetched = fetchMediaList(mediaList.id) ?: return
+        importMediaList(fetched, fetched.displayName())
+        reloadFromDb()
     }
 
     fun addTrackToPlaylist(playlistId: String, track: Track) {
         scope.launch {
             runCatching { db.addTrack(playlistId, track.toDbTrack()) }
-                .onSuccess { if (_state.value.selectedPlaylist?.id?.id == playlistId) reloadSelectedTracks() }
                 .onFailure(::reportError)
         }
     }
 
-    fun removeTrackAt(index: Int) {
-        val selected = _state.value.selectedPlaylist ?: return
-        val track = _state.value.tracks.getOrNull(index) ?: return
-        scope.launch {
-            db.removeTrack(selected.id.id, track.id.toString())
-            reloadSelectedTracks()
-        }
+    fun removeTrack(playlistId: String, trackId: String) {
+        scope.launch { db.removeTrack(playlistId, trackId) }
     }
 
-    fun moveTrack(from: Int, to: Int) {
-        val selected = _state.value.selectedPlaylist ?: return
-        scope.launch {
-            db.moveTrack(selected.id.id, from, to)
-            reloadSelectedTracks()
-        }
+    fun moveTrack(playlistId: String, from: Int, to: Int) {
+        scope.launch { db.moveTrack(playlistId, from, to) }
     }
 
     fun clearError() = _state.update { it.copy(error = null) }
 
     fun release() = scope.cancel()
 
-    private suspend fun reloadFromDb(preserveSelection: Boolean = false) {
+    private suspend fun reloadFromDb() {
         _state.update { it.copy(isLoading = true) }
         val playlists = (db.localPlaylists() + db.importedPlaylists()).map(DbPlaylist::toMediaList)
-        val selectedId = if (preserveSelection) _state.value.selectedPlaylist?.id else null
-        val selected = selectedId?.let { id -> playlists.find { it.id == id } }
-        _state.update {
-            it.copy(
-                playlists = playlists,
-                selectedPlaylist = if (preserveSelection) selected else it.selectedPlaylist,
-                tracks = if (preserveSelection) it.tracks else it.tracks,
-                isLoading = false,
-            )
-        }
-    }
-
-    private fun reloadSelectedTracks() {
-        val selected = _state.value.selectedPlaylist ?: return
-        val stored = db.playlist(selected.id.id) ?: return
-        _state.update {
-            it.copy(
-                selectedPlaylist = stored.toMediaList(),
-                tracks = stored.tracks.map(DbTrack::toTrack),
-            )
-        }
+        _state.update { it.copy(playlists = playlists, isLoading = false) }
     }
 
     private suspend fun migrateLegacyPlaylists() {

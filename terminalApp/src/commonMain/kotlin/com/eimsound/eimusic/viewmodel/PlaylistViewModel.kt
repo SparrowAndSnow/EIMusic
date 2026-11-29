@@ -1,5 +1,6 @@
 package com.eimsound.eimusic.viewmodel
 
+import com.eimsound.eimusic.Result
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.playlist.PlaylistStore
@@ -31,14 +32,14 @@ class PlaylistViewModel(
     private val _state = MutableStateFlow(PlaylistUiState())
     val state: StateFlow<PlaylistUiState> = _state.asStateFlow()
 
+    private var selectionGeneration = 0L
+
     init {
         scope.launch {
             store.state.collect { shared ->
                 _state.update {
                     it.copy(
                         playlists = shared.playlists,
-                        tracks = shared.tracks,
-                        selectedPlaylist = shared.selectedPlaylist,
                         isLoading = shared.isLoading,
                         error = shared.error,
                     )
@@ -50,12 +51,75 @@ class PlaylistViewModel(
     fun load() = store.load()
     fun addPlaylist(url: String) = store.addPlaylist(url)
     fun createLocalPlaylist(name: String) = store.createLocalPlaylist(name)
-    fun removePlaylist(mediaList: MediaList) = store.removePlaylist(mediaList)
-    fun selectPlaylist(mediaList: MediaList) = store.selectPlaylist(mediaList)
-    fun refreshPlaylist() = store.refreshPlaylist()
-    fun addTrackToPlaylist(playlistId: String, track: Track) = store.addTrackToPlaylist(playlistId, track)
-    fun removeTrackAt(index: Int) = store.removeTrackAt(index)
-    fun moveTrack(from: Int, to: Int) = store.moveTrack(from, to)
+    fun removePlaylist(mediaList: MediaList) {
+        store.removePlaylist(mediaList)
+        if (_state.value.selectedPlaylist?.id == mediaList.id) {
+            selectionGeneration++
+            _state.update { it.copy(selectedPlaylist = null, tracks = emptyList()) }
+        }
+    }
+
+    /** 选中与曲目列表由终端自己持有；共享层只提供数据。 */
+    fun selectPlaylist(mediaList: MediaList) {
+        val generation = ++selectionGeneration
+        _state.update { it.copy(selectedPlaylist = mediaList, tracks = emptyList(), isLoading = true) }
+        scope.launch {
+            val result = store.loadPlaylistTracks(mediaList)
+            if (generation != selectionGeneration) return@launch
+            when (result) {
+                is Result.Success -> _state.update { it.copy(tracks = result.data, isLoading = false) }
+                is Result.Error -> _state.update { it.copy(error = result.message, isLoading = false) }
+            }
+        }
+    }
+
+    fun refreshPlaylist() {
+        val selection = _state.value.selectedPlaylist ?: return
+        val generation = ++selectionGeneration
+        scope.launch {
+            store.refreshPlaylist(selection)
+            val result = store.loadPlaylistTracks(selection)
+            if (generation != selectionGeneration) return@launch
+            when (result) {
+                is Result.Success -> _state.update { it.copy(tracks = result.data, isLoading = false) }
+                is Result.Error -> _state.update { it.copy(error = result.message, isLoading = false) }
+            }
+        }
+    }
+
+    fun addTrackToPlaylist(playlistId: String, track: Track) {
+        store.addTrackToPlaylist(playlistId, track)
+        refreshTracksIfSelected(playlistId)
+    }
+
+    fun removeTrackAt(index: Int) {
+        val selection = _state.value.selectedPlaylist ?: return
+        val track = _state.value.tracks.getOrNull(index) ?: return
+        store.removeTrack(selection.id.id, track.id.toString())
+        refreshTracksIfSelected(selection.id.id)
+    }
+
+    fun moveTrack(from: Int, to: Int) {
+        val selection = _state.value.selectedPlaylist ?: return
+        store.moveTrack(selection.id.id, from, to)
+        refreshTracksIfSelected(selection.id.id)
+    }
+
+    private fun refreshTracksIfSelected(playlistId: String) {
+        val selection = _state.value.selectedPlaylist ?: return
+        if (selection.id.id != playlistId) return
+        val generation = selectionGeneration
+        scope.launch {
+            when (val result = store.loadPlaylistTracks(selection)) {
+                is Result.Success -> if (generation == selectionGeneration) {
+                    _state.update { it.copy(tracks = result.data) }
+                }
+                is Result.Error -> if (generation == selectionGeneration) {
+                    _state.update { it.copy(error = result.message) }
+                }
+            }
+        }
+    }
 
     fun updateAddUrl(url: String) {
         _state.update { it.copy(addUrlInput = url) }
