@@ -1,12 +1,18 @@
 package com.eimsound.eimusic.layout
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import com.eimsound.eimusic.route.Route
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
+import com.eimsound.eimusic.route.Route
 
+/**
+ * 有 Suite 构件的平台（Android / JVM / iOS / Wasm）：由 `NavigationSuiteScaffoldLayout`
+ * 负责摆位与 insets，导航内容自己画（侧栏带菜单与就地加宽，底栏带 IME 收起动画）。
+ */
 @Composable
 actual fun ExpressiveNavigationScaffold(
     modifier: Modifier,
@@ -20,19 +26,35 @@ actual fun ExpressiveNavigationScaffold(
     content: @Composable () -> Unit,
 ) {
     val type = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
-    val isRail = type == NavigationSuiteType.NavigationRail ||
-        type == NavigationSuiteType.WideNavigationRailCollapsed ||
-        type == NavigationSuiteType.WideNavigationRailExpanded
-    ExpressiveNavigationLayout(
-        modifier = modifier,
-        routes = routes,
-        selectedRoute = selectedRoute,
-        settingsSelected = settingsSelected,
-        onSelect = onSelect,
-        onSettings = onSettings,
-        icon = icon,
-        label = label,
-        isRail = isRail,
-        content = content,
-    )
+    val isBottomBar = type == NavigationSuiteType.NavigationBar
+    Box(modifier) {
+    NavigationSuiteScaffoldLayout(
+        layoutType = type,
+        navigationSuite = {
+            if (isBottomBar) {
+                ExpressiveNavigationBar(
+                    routes = routes,
+                    selectedRoute = selectedRoute,
+                    settingsSelected = settingsSelected,
+                    onSelect = onSelect,
+                    onSettings = onSettings,
+                    icon = icon,
+                    label = label,
+                )
+            } else {
+                ExpressiveNavigationRail(
+                    routes = routes,
+                    selectedRoute = selectedRoute,
+                    settingsSelected = settingsSelected,
+                    onSelect = onSelect,
+                    onSettings = onSettings,
+                    icon = icon,
+                    label = label,
+                )
+            }
+        },
+    ) {
+        content()
+    }
+    }
 }

@@ -114,6 +114,11 @@
   - 色板已经是完整的 M3 `ColorScheme`，`EIMusicPalette` 只是 7 个字段的别名。129 处 `palette.xxx` 全部换成 `MaterialTheme.colorScheme.*`（`textPrimary→onSurface`、`textSecondary→onSurfaceVariant`、`accent→primary`、`accentMuted→primaryContainer`、`surfaceRaised→surfaceContainer`、`surfaceGlass→surfaceContainerHigh`、`borderSoft→outlineVariant`），涉及 20 个文件。
   - 删除 `EIMusicPalette`、`DarkPalette`、`LightPalette`、`LocalPalette`，`EIMusicTheme` 不再 provide `LocalPalette`；背景渐变从 `EIMusicGradients` 的写死色改为在 `Theme.kt` 内用 `surface` / `surfaceContainerLow` 组合；`Tokens.kt` 只剩 `EIMusicSpacing`。
   - 验证：2026-11-29 JVM 截图与删除前一致（暖沙底、琥珀主色、绿色音符按钮、播放器栏胶囊均正常）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **导航改用 `NavigationSuiteScaffoldLayout`**（2026-11-29）
+  - 之前所有平台都手写 Row/Column 摆放侧栏与内容；现在 Android / JVM / iOS / Wasm 的 `standardMain` actual 改用 Suite 的底层布局组件 `NavigationSuiteScaffoldLayout(layoutType, navigationSuite = {…}) { content() }`，由 Suite 决定摆位与 insets，导航内容自己画（与参考实现一致）。
+  - 共享导航内容拆成两个可复用 composable：`ExpressiveNavigationRail`（菜单按钮 + 就地加宽 + 标志性音符按钮 + 入口）与 `ExpressiveNavigationBar`（底栏，含 IME 收起动画）。`standardMain` 把它们塞进 Suite 的 `navigationSuite` 槽；`desktopNativeMain` 因为端口没有 Suite 构件，继续用手写 `Row`/`Column`（`ExpressiveNavigationLayout`）复用同一批内容。
+  - `NavigationSuiteScaffoldLayout` 在当前版本没有 `modifier` 参数，也没有需要 opt-in 的注解，外层用 `Box(modifier)` 承接尺寸。
+  - 验证：桌面 JVM 截图确认侧栏 + 内容布局与之前一致；手机（Android）竖屏底栏由 Suite 摆放正常；composeApp desktop / linuxX64 / wasmJs / iOS 编译、androidApp Debug 打包、desktopNativeApp 链接通过。横屏侧栏与「就地加宽」在 Suite 槽内的表现未验证。
 - [x] **键盘弹起时的空白块**（2026-11-29）
   - 现象：手机搜索页聚焦输入框后，内容与键盘之间空出一大块背景色，浮动播放器栏消失。
   - 原因：`imePadding()` 挂在 `NavDisplay` 上，而 `NavDisplay` 下方还有「底部导航栏 + 浮动播放器栏」这两块 chrome。IME inset 是从窗口底部量的整个键盘高度，`NavDisplay` 让出完整键盘高度后，这两块所占的空间又被重复让了一次，于是空出一条 ≈ 底栏高度的背景。

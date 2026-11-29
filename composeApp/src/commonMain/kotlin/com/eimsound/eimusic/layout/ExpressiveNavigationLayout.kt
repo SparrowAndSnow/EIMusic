@@ -59,6 +59,7 @@ import com.eimsound.eimusic.util.onBackHandler
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/** 手动布局（Desktop Native，没有 Suite 构件）：侧栏 + 内容，或内容 + 底栏。 */
 @Composable
 internal fun ExpressiveNavigationLayout(
     modifier: Modifier,
@@ -74,84 +75,131 @@ internal fun ExpressiveNavigationLayout(
 ) {
     val currentContent = rememberUpdatedState(content)
     val movableContent = remember { movableContentOf { currentContent.value() } }
-    // 展开是「就地加宽侧栏」，不是覆盖内容的抽屉
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    onBackHandler(
-        isBackEnabled = isRail && expanded,
-        onBackCompleted = { expanded = false },
-    )
 
     if (isRail) {
-        val railWidth by animateDpAsState(if (expanded) 220.dp else 80.dp, label = "railWidth")
         Row(modifier) {
-            Column(
-                modifier = Modifier
-                    .width(railWidth)
-                    .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.background)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                IconButton(
-                    onClick = { expanded = !expanded },
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        painterResource(Res.drawable.menu_24px),
-                        contentDescription = stringResource(
-                            if (expanded) Res.string.navigation_close else Res.string.navigation_open
-                        ),
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                MusicButton()
-                Spacer(Modifier.height(24.dp))
-                routes.forEach { route ->
-                    RailEntry(
-                        expanded = expanded,
-                        selected = !settingsSelected && route == selectedRoute,
-                        onClick = { onSelect(route) },
-                        icon = { icon(route) },
-                        label = { label(route) },
-                    )
-                }
-                RailEntry(
-                    expanded = expanded,
-                    selected = settingsSelected,
-                    onClick = onSettings,
-                    icon = { Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = null) },
-                    label = { Text(stringResource(Res.string.route_setting)) },
-                )
-            }
+            ExpressiveNavigationRail(
+                routes = routes,
+                selectedRoute = selectedRoute,
+                settingsSelected = settingsSelected,
+                onSelect = onSelect,
+                onSettings = onSettings,
+                icon = icon,
+                label = label,
+            )
             Box(Modifier.weight(1f).fillMaxHeight()) { movableContent() }
         }
     } else {
         Column(modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) { movableContent() }
-            // 键盘弹起时收起底栏，把空间全部让给输入区域
-            AnimatedVisibility(
-                visible = !isImeVisible(),
-                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-            ) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    routes.forEach { route ->
-                        NavigationBarItem(
-                            selected = !settingsSelected && route == selectedRoute,
-                            onClick = { onSelect(route) },
-                            icon = { icon(route) },
-                            label = { label(route) },
-                        )
-                    }
-                    NavigationBarItem(
-                        selected = settingsSelected,
-                        onClick = onSettings,
-                        icon = { Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = null) },
-                        label = { Text(stringResource(Res.string.route_setting)) },
-                    )
-                }
+            ExpressiveNavigationBar(
+                routes = routes,
+                selectedRoute = selectedRoute,
+                settingsSelected = settingsSelected,
+                onSelect = onSelect,
+                onSettings = onSettings,
+                icon = icon,
+                label = label,
+            )
+        }
+    }
+}
+
+/**
+ * 侧栏内容：菜单按钮（就地加宽/收起）、标志性音符按钮、导航入口。
+ * 交给 [androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout]
+ * 或手动 Row 摆放。
+ */
+@Composable
+internal fun ExpressiveNavigationRail(
+    routes: List<Route>,
+    selectedRoute: Route,
+    settingsSelected: Boolean,
+    onSelect: (Route) -> Unit,
+    onSettings: () -> Unit,
+    icon: @Composable (Route) -> Unit,
+    label: @Composable (Route) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    onBackHandler(
+        isBackEnabled = expanded,
+        onBackCompleted = { expanded = false },
+    )
+    val railWidth by animateDpAsState(if (expanded) 220.dp else 80.dp, label = "railWidth")
+
+    Column(
+        modifier = Modifier
+            .width(railWidth)
+            .fillMaxHeight()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        IconButton(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.size(48.dp),
+        ) {
+            Icon(
+                painterResource(Res.drawable.menu_24px),
+                contentDescription = stringResource(
+                    if (expanded) Res.string.navigation_close else Res.string.navigation_open
+                ),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        MusicButton()
+        Spacer(Modifier.height(24.dp))
+        routes.forEach { route ->
+            RailEntry(
+                expanded = expanded,
+                selected = !settingsSelected && route == selectedRoute,
+                onClick = { onSelect(route) },
+                icon = { icon(route) },
+                label = { label(route) },
+            )
+        }
+        RailEntry(
+            expanded = expanded,
+            selected = settingsSelected,
+            onClick = onSettings,
+            icon = { Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = null) },
+            label = { Text(stringResource(Res.string.route_setting)) },
+        )
+    }
+}
+
+/** 底栏内容：键盘弹起时滑动收起，把高度让给输入区。 */
+@Composable
+internal fun ExpressiveNavigationBar(
+    routes: List<Route>,
+    selectedRoute: Route,
+    settingsSelected: Boolean,
+    onSelect: (Route) -> Unit,
+    onSettings: () -> Unit,
+    icon: @Composable (Route) -> Unit,
+    label: @Composable (Route) -> Unit,
+) {
+    AnimatedVisibility(
+        visible = !isImeVisible(),
+        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+    ) {
+        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+            routes.forEach { route ->
+                NavigationBarItem(
+                    selected = !settingsSelected && route == selectedRoute,
+                    onClick = { onSelect(route) },
+                    icon = { icon(route) },
+                    label = { label(route) },
+                )
             }
+            NavigationBarItem(
+                selected = settingsSelected,
+                onClick = onSettings,
+                icon = { Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = null) },
+                label = { Text(stringResource(Res.string.route_setting)) },
+            )
         }
     }
 }
