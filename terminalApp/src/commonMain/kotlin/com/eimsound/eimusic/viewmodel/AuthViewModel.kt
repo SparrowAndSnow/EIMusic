@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.auth.AuthState
-import com.eimsound.eimusic.auth.AuthStore
+import com.eimsound.eimusic.auth.AuthRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
 class AuthViewModel(
-    private val authStore: AuthStore,
+    private val authStore: AuthRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

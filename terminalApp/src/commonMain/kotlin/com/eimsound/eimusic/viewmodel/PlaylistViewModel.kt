@@ -3,7 +3,7 @@ package com.eimsound.eimusic.viewmodel
 import com.eimsound.eimusic.Result
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.Track
-import com.eimsound.eimusic.playlist.PlaylistStore
+import com.eimsound.eimusic.playlist.PlaylistService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,9 +24,9 @@ data class PlaylistUiState(
     val isAddingPlaylist: Boolean = false,
 )
 
-/** terminalApp 的薄壳：歌单逻辑在 shared PlaylistStore。 */
+/** terminalApp 的薄壳：歌单逻辑在 shared PlaylistService。 */
 class PlaylistViewModel(
-    private val store: PlaylistStore,
+    private val service: PlaylistService,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow(PlaylistUiState())
@@ -36,7 +36,7 @@ class PlaylistViewModel(
 
     init {
         scope.launch {
-            store.state.collect { shared ->
+            service.state.collect { shared ->
                 _state.update {
                     it.copy(
                         playlists = shared.playlists,
@@ -48,11 +48,11 @@ class PlaylistViewModel(
         }
     }
 
-    fun load() = store.load()
-    fun addPlaylist(url: String) = store.addPlaylist(url)
-    fun createLocalPlaylist(name: String) = store.createLocalPlaylist(name)
+    fun load() = service.load()
+    fun addPlaylist(url: String) = service.addPlaylist(url)
+    fun createLocalPlaylist(name: String) = service.createLocalPlaylist(name)
     fun removePlaylist(mediaList: MediaList) {
-        store.removePlaylist(mediaList)
+        service.removePlaylist(mediaList)
         if (_state.value.selectedPlaylist?.id == mediaList.id) {
             selectionGeneration++
             _state.update { it.copy(selectedPlaylist = null, tracks = emptyList()) }
@@ -64,7 +64,7 @@ class PlaylistViewModel(
         val generation = ++selectionGeneration
         _state.update { it.copy(selectedPlaylist = mediaList, tracks = emptyList(), isLoading = true) }
         scope.launch {
-            val result = store.loadPlaylistTracks(mediaList)
+            val result = service.loadPlaylistTracks(mediaList)
             if (generation != selectionGeneration) return@launch
             when (result) {
                 is Result.Success -> _state.update { it.copy(tracks = result.data, isLoading = false) }
@@ -77,8 +77,8 @@ class PlaylistViewModel(
         val selection = _state.value.selectedPlaylist ?: return
         val generation = ++selectionGeneration
         scope.launch {
-            store.refreshPlaylist(selection)
-            val result = store.loadPlaylistTracks(selection)
+            service.refreshPlaylist(selection)
+            val result = service.loadPlaylistTracks(selection)
             if (generation != selectionGeneration) return@launch
             when (result) {
                 is Result.Success -> _state.update { it.copy(tracks = result.data, isLoading = false) }
@@ -88,20 +88,20 @@ class PlaylistViewModel(
     }
 
     fun addTrackToPlaylist(playlistId: String, track: Track) {
-        store.addTrackToPlaylist(playlistId, track)
+        service.addTrackToPlaylist(playlistId, track)
         refreshTracksIfSelected(playlistId)
     }
 
     fun removeTrackAt(index: Int) {
         val selection = _state.value.selectedPlaylist ?: return
         val track = _state.value.tracks.getOrNull(index) ?: return
-        store.removeTrack(selection.id.id, track.id.toString())
+        service.removeTrack(selection.id.id, track.id.toString())
         refreshTracksIfSelected(selection.id.id)
     }
 
     fun moveTrack(from: Int, to: Int) {
         val selection = _state.value.selectedPlaylist ?: return
-        store.moveTrack(selection.id.id, from, to)
+        service.moveTrack(selection.id.id, from, to)
         refreshTracksIfSelected(selection.id.id)
     }
 
@@ -110,7 +110,7 @@ class PlaylistViewModel(
         if (selection.id.id != playlistId) return
         val generation = selectionGeneration
         scope.launch {
-            when (val result = store.loadPlaylistTracks(selection)) {
+            when (val result = service.loadPlaylistTracks(selection)) {
                 is Result.Success -> if (generation == selectionGeneration) {
                     _state.update { it.copy(tracks = result.data) }
                 }
@@ -125,10 +125,10 @@ class PlaylistViewModel(
         _state.update { it.copy(addUrlInput = url) }
     }
 
-    fun clearError() = store.clearError()
+    fun clearError() = service.clearError()
 
     fun release() {
-        store.release()
+        service.release()
         scope.cancel()
     }
 }

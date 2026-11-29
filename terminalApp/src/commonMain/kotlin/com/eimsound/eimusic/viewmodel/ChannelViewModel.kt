@@ -4,7 +4,7 @@ import com.eimsound.eimusic.together.ChannelMessage
 import com.eimsound.eimusic.together.ChannelState
 import com.eimsound.eimusic.together.ConnectionState
 import com.eimsound.eimusic.together.DEFAULT_CHANNEL_ID
-import com.eimsound.eimusic.together.TogetherStore
+import com.eimsound.eimusic.together.TogetherService
 import com.eimsound.eimusic.together.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,9 +31,9 @@ data class TogetherUiState(
     val isChannelIdInput: Boolean = false,
 )
 
-/** terminalApp 的薄适配层：只保留输入框状态 + TogetherStore。 */
+/** terminalApp 的薄适配层：只保留输入框状态 + TogetherService。 */
 class ChannelViewModel(
-    private val store: TogetherStore,
+    private val service: TogetherService,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -42,7 +42,7 @@ class ChannelViewModel(
 
     init {
         scope.launch {
-            store.state.collect { state ->
+            service.state.collect { state ->
                 _uiState.update {
                     it.copy(
                         channelState = state.channelState,
@@ -56,17 +56,17 @@ class ChannelViewModel(
         }
     }
 
-    fun connect() = store.connect()
+    fun connect() = service.connect()
 
-    fun disconnect() = store.disconnect()
+    fun disconnect() = service.disconnect()
 
     fun joinChannel(channelId: String) {
-        store.joinChannel(channelId)
+        service.joinChannel(channelId)
         _uiState.update { it.copy(channelIdInput = "") }
     }
 
     fun leaveChannel() {
-        store.leaveChannel()
+        service.leaveChannel()
         _uiState.update {
             it.copy(
                 messages = emptyList(),
@@ -76,7 +76,7 @@ class ChannelViewModel(
         }
     }
 
-    fun sendChatMessage(content: String) = store.sendChatMessage(content)
+    fun sendChatMessage(content: String) = service.sendChatMessage(content)
 
     fun updateChatInput(input: String) {
         _uiState.update { it.copy(chatInput = input) }
@@ -103,15 +103,15 @@ class ChannelViewModel(
         _uiState.update { it.copy(isChannelIdInput = !it.isChannelIdInput) }
     }
 
-    fun notifyLocalUnsupported() = store.notifyLocalUnsupported()
+    fun notifyLocalUnsupported() = service.notifyLocalUnsupported()
 
     fun formatTimestamp(timestamp: Instant): String =
         timestamp.toLocalDateTime(TimeZone.of("Asia/Shanghai")).toString().substring(11, 16)
 
-    fun isMessageCurrentUser(message: ChannelMessage): Boolean = store.isMessageCurrentUser(message)
+    fun isMessageCurrentUser(message: ChannelMessage): Boolean = service.isMessageCurrentUser(message)
 
     fun release() {
-        store.release()
+        service.release()
         scope.cancel()
     }
 }

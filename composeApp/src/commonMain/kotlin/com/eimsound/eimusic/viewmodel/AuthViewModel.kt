@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.auth.AuthState
-import com.eimsound.eimusic.auth.AuthStore
+import com.eimsound.eimusic.auth.AuthRepository
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
  * 用户认证ViewModel
  */
 class AuthViewModel(
-    private val authStore: AuthStore,
+    private val authStore: AuthRepository,
 ) : AppViewModel() {
     val authState: StateFlow<AuthState> = authStore.state
 

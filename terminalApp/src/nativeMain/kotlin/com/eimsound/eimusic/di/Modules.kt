@@ -4,7 +4,7 @@ import com.eimsound.eimusic.audio.NativeAudioEngine
 import com.eimsound.eimusic.console.restoreConsoleMode
 import com.eimsound.eimusic.defaultCacheDir
 import com.eimsound.eimusic.audio.PlayerController
-import com.eimsound.eimusic.auth.AuthStore
+import com.eimsound.eimusic.auth.AuthRepository
 import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.db.DbLibraryRepository
 import com.eimsound.eimusic.db.DbPlaylistRepository
@@ -28,9 +28,9 @@ import com.eimsound.eimusic.network.NeteaseApiImpl
 import com.eimsound.eimusic.network.FallbackHttpClientFactory
 import com.eimsound.eimusic.network.RequestUrlProvider
 import com.eimsound.eimusic.playback.IMediaPlayerController
-import com.eimsound.eimusic.playback.PlaybackStore
-import com.eimsound.eimusic.playlist.PlaylistStore
-import com.eimsound.eimusic.local.LocalStore
+import com.eimsound.eimusic.playback.PlaybackService
+import com.eimsound.eimusic.playlist.PlaylistService
+import com.eimsound.eimusic.local.LocalService
 import com.eimsound.eimusic.util.loadTrackFiles
 import com.eimsound.eimusic.search.SearchService
 import com.eimsound.eimusic.repository.NeteaseTrackRepository
@@ -42,7 +42,7 @@ import com.eimsound.eimusic.storage.NativeStorage
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.network.TogetherWebSocketClient
 import com.eimsound.eimusic.resolver.share.NeteaseShareLinkResolver
-import com.eimsound.eimusic.together.TogetherStore
+import com.eimsound.eimusic.together.TogetherService
 import com.eimsound.eimusic.together.TogetherSyncManager
 import com.eimsound.eimusic.util.TuiLogger
 import com.eimsound.eimusic.viewmodel.AuthViewModel
@@ -77,7 +77,7 @@ fun systemModule() = module {
     single { HttpClientProvider("${get<AppConfig>().server.http}/auth/refresh", get()) }
     single<UpdateApi> { GitHubUpdateApi(get()) }
     single<AuthApi> { AuthApiImpl(get<AppConfig>().server.http, get()) }
-    single { AuthStore(lazy { get() }, get()) }
+    single { AuthRepository(lazy { get() }, get()) }
 }
 
 fun networkModule() = module {
@@ -98,7 +98,7 @@ val repositoryModule = module {
 }
 
 fun viewModelModule() = module {
-    single { PlaybackStore(get(), get(), get(), get(), get()) }
+    single { PlaybackService(get(), get(), get(), get(), get()) }
     single(createdAtStart = true) { com.eimsound.eimusic.playback.PlaybackEventBridge(get(), get()) }
     single { PlayerViewModel(get()) }
     single { SearchService(get(), get()) }
@@ -106,10 +106,10 @@ fun viewModelModule() = module {
     single { AuthViewModel(get()) }
     single { TogetherWebSocketClient(get<AppConfig>().server.ws, get(), get()) }
     single { TogetherSyncManager(get(), get()) }
-    single { TogetherStore(get(), get(), get(), TuiLogger::log) }
-    single { PlaylistStore(get(), get(), get(), get(), TuiLogger::log) }
+    single { TogetherService(get(), get(), get(), TuiLogger::log) }
+    single { PlaylistService(get(), get(), get(), get(), TuiLogger::log) }
     single { PlaylistViewModel(get()) }
-    single { LocalStore(get(), ::loadTrackFiles) }
+    single { LocalService(get(), ::loadTrackFiles) }
     single { LocalViewModel(get()) }
     single { ChannelViewModel(get()) }
 }

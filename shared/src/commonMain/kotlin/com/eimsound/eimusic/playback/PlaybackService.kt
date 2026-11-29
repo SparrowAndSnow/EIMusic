@@ -15,7 +15,7 @@ import com.eimsound.eimusic.music.name
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.together.ChannelState
 import com.eimsound.eimusic.together.PlayState
-import com.eimsound.eimusic.together.TogetherStore
+import com.eimsound.eimusic.together.TogetherService
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,12 +37,12 @@ import kotlin.time.Duration.Companion.milliseconds
  * 与壳无关的播放/队列/持久化逻辑。
  * UI 壳只负责输入、布局和平台事件桥接。
  */
-class PlaybackStore(
+class PlaybackService(
     private val controller: IMediaPlayerController,
     private val storage: IStorage,
     private val library: LibraryRepository,
     private val session: SessionRepository,
-    private val togetherStore: TogetherStore,
+    private val togetherStore: TogetherService,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)

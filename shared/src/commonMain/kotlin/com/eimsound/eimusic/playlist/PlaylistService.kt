@@ -41,7 +41,7 @@ data class PlaylistState(
 )
 
 /** 与壳无关的歌单/导入/选中逻辑；terminal 和 compose 共用。 */
-class PlaylistStore(
+class PlaylistService(
     private val trackRepositoryFactory: TrackRepositoryFactory,
     private val shareLinkResolverFactory: ShareLinkResolverFactory,
     private val storage: IStorage,

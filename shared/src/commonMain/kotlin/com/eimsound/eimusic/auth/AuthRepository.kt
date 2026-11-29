@@ -18,7 +18,7 @@ sealed interface AuthState {
     data class Error(val message: String) : AuthState
 }
 
-class AuthStore(
+class AuthRepository(
     private val authApi: Lazy<AuthApi>,
     private val storage: IStorage,
 ) {

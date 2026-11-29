@@ -9,7 +9,7 @@ data class NotificationState(
     val enabledNotificationSound: Boolean,
 )
 
-class NotificationSettingsStore(private val storage: IStorage) {
+class NotificationSettingsService(private val storage: IStorage) {
     private val currentState = MutableStateFlow(
         NotificationState(
             enabledNotification = storage.get(Settings::enabledNotification, Settings.DEFAULT.enabledNotification),

@@ -44,7 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.eimsound.eimusic.playback.PlaybackStore
+import com.eimsound.eimusic.playback.PlaybackService
 import com.eimsound.eimusic.search.SearchFilter
 import com.eimsound.eimusic.search.SearchService
 import com.eimsound.eimusic.views.components.home.RecentTracksRow
@@ -71,10 +71,10 @@ internal fun SearchLanding(
     val searchService = koinInject<SearchService>()
     val searchViewModel = koinViewModel<SearchLandingViewModel>()
     val suggestionState by searchViewModel.state.collectAsState()
-    val playbackStore = koinInject<PlaybackStore>()
+    val playbackService = koinInject<PlaybackService>()
     val recentSearches by searchService.recentSearches.collectAsState()
-    val recentTracks by playbackStore.recentTracks.collectAsState()
-    val playerState by playbackStore.state.collectAsState()
+    val recentTracks by playbackService.recentTracks.collectAsState()
+    val playerState by playbackService.state.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -118,7 +118,7 @@ internal fun SearchLanding(
             suggestions = suggestionState,
             onPlaySuggestion = { track ->
                 searchViewModel.confirmSearch(query)
-                playbackStore.playTrackFromList(suggestionState.results, track)
+                playbackService.playTrackFromList(suggestionState.results, track)
             },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -130,7 +130,7 @@ internal fun SearchLanding(
             RecentTracksRow(
                 tracks = recentTracks,
                 currentTrackId = playerState.current?.id,
-                onPlay = { track -> playbackStore.playTrackFromList(recentTracks, track) },
+                onPlay = { track -> playbackService.playTrackFromList(recentTracks, track) },
             )
         }
 

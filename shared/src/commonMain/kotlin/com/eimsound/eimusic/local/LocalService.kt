@@ -22,7 +22,7 @@ data class LocalLibraryState(
 )
 
 /** 本地路径持久化与曲目扫描状态；文件扫描由平台壳注入。 */
-class LocalStore(
+class LocalService(
     private val storage: IStorage,
     private val loadTracks: suspend (Set<String>) -> List<Track>,
 ) {

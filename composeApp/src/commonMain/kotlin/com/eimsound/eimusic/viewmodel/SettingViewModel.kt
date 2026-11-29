@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.NotificationSettingsStore
+import com.eimsound.eimusic.storage.NotificationSettingsService
 import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
@@ -34,7 +34,7 @@ data class ProxyState(
 
 class SettingViewModel(
     private val storage: IStorage,
-    private val notificationSettings: NotificationSettingsStore,
+    private val notificationSettings: NotificationSettingsService,
 ) : AppViewModel() {
     private val _themeState = MutableStateFlow(
         ThemeState(

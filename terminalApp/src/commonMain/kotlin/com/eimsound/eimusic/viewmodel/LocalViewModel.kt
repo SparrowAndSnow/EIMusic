@@ -1,6 +1,6 @@
 package com.eimsound.eimusic.viewmodel
 
-import com.eimsound.eimusic.local.LocalStore
+import com.eimsound.eimusic.local.LocalService
 import com.eimsound.eimusic.music.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +20,7 @@ data class LocalUiState(
 )
 
 class LocalViewModel(
-    private val store: LocalStore,
+    private val service: LocalService,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow(LocalUiState())
@@ -28,7 +28,7 @@ class LocalViewModel(
 
     init {
         scope.launch {
-            store.state.collect { shared ->
+            service.state.collect { shared ->
                 _state.update {
                     it.copy(
                         tracks = shared.tracks,
@@ -40,21 +40,21 @@ class LocalViewModel(
         }
     }
 
-    fun refreshTracks() = store.refresh()
+    fun refreshTracks() = service.refresh()
 
     fun addPath(path: String) {
-        store.addPath(path)
+        service.addPath(path)
         _state.update { it.copy(pathInput = "") }
     }
 
-    fun removePath(path: String) = store.removePath(path)
+    fun removePath(path: String) = service.removePath(path)
 
     fun updatePathInput(input: String) {
         _state.update { it.copy(pathInput = input) }
     }
 
     fun release() {
-        store.release()
+        service.release()
         scope.cancel()
     }
 }
