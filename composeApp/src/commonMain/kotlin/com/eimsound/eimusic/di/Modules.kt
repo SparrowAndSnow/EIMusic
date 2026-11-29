@@ -37,7 +37,7 @@ import com.eimsound.eimusic.resolver.share.ShareLinkResolver
 import com.eimsound.eimusic.resolver.track.LocalUriResolver
 import com.eimsound.eimusic.resolver.track.NeteaseUriResolver
 import com.eimsound.eimusic.resolver.track.TrackUriResolver
-import com.eimsound.eimusic.search.SearchStore
+import com.eimsound.eimusic.search.SearchService
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.NotificationSettingsStore
 import com.eimsound.eimusic.storage.get
@@ -139,7 +139,7 @@ val repositoryModule = module {
 val storeModule = module {
     single { PlaybackStore(get(), get(), get(), get(), get(), Dispatchers.Default) }
     single(createdAtStart = true) { PlaybackEventBridge(get(), get(), Dispatchers.Default) }
-    single { SearchStore(get(), get()) }
+    single { SearchService(get(), get()) }
     single { PlaylistStore(get(), get(), get(), get()) }
     single { LocalStore(get(), ::loadTrackFiles) }
 }

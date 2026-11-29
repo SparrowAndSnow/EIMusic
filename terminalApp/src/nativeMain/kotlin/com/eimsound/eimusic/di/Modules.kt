@@ -32,7 +32,7 @@ import com.eimsound.eimusic.playback.PlaybackStore
 import com.eimsound.eimusic.playlist.PlaylistStore
 import com.eimsound.eimusic.local.LocalStore
 import com.eimsound.eimusic.util.loadTrackFiles
-import com.eimsound.eimusic.search.SearchStore
+import com.eimsound.eimusic.search.SearchService
 import com.eimsound.eimusic.repository.NeteaseTrackRepository
 import com.eimsound.eimusic.repository.TrackRepository
 import com.eimsound.eimusic.resolver.track.LocalUriResolver
@@ -101,7 +101,7 @@ fun viewModelModule() = module {
     single { PlaybackStore(get(), get(), get(), get(), get()) }
     single(createdAtStart = true) { com.eimsound.eimusic.playback.PlaybackEventBridge(get(), get()) }
     single { PlayerViewModel(get()) }
-    single { SearchStore(get(), get()) }
+    single { SearchService(get(), get()) }
     single { SearchViewModel(get()) }
     single { AuthViewModel(get()) }
     single { TogetherWebSocketClient(get<AppConfig>().server.ws, get(), get()) }

@@ -39,7 +39,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.playback.PlaybackStore
 import com.eimsound.eimusic.search.SearchFilter
-import com.eimsound.eimusic.search.SearchStore
+import com.eimsound.eimusic.search.SearchService
 import com.eimsound.eimusic.views.components.home.RecentTracksRow
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.close_24px
@@ -60,9 +60,9 @@ import org.koin.compose.koinInject
 internal fun SearchLanding(
     onSearch: (String, SearchFilter) -> Unit,
 ) {
-    val searchStore = koinInject<SearchStore>()
+    val searchService = koinInject<SearchService>()
     val playbackStore = koinInject<PlaybackStore>()
-    val state by searchStore.state.collectAsState()
+    val recentSearches by searchService.recentSearches.collectAsState()
     val recentTracks by playbackStore.recentTracks.collectAsState()
     val playerState by playbackStore.state.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
@@ -79,15 +79,13 @@ internal fun SearchLanding(
         SearchBar(
             query = query,
             expanded = expanded,
-            recentSearches = state.recentSearches,
+            recentSearches = recentSearches,
             onQueryChange = {
                 query = it
-                searchStore.updateQuery(it)
             },
             onExpandedChange = { expanded = it },
             onClear = {
                 query = ""
-                searchStore.updateQuery("")
             },
             onSearch = {
                 if (query.isNotBlank()) {
@@ -98,7 +96,6 @@ internal fun SearchLanding(
             },
             onRecentSearch = { recent ->
                 query = recent
-                searchStore.updateQuery(recent)
                 focusManager.clearFocus()
                 expanded = false
                 onSearch(recent, SearchFilter.All)
@@ -121,7 +118,7 @@ internal fun SearchLanding(
             text = stringResource(Res.string.search_recent),
             style = MaterialTheme.typography.titleMedium,
         )
-        if (state.recentSearches.isEmpty()) {
+        if (recentSearches.isEmpty()) {
             Text(
                 text = stringResource(Res.string.search_no_recent),
                 style = MaterialTheme.typography.bodyMedium,
@@ -132,11 +129,10 @@ internal fun SearchLanding(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                state.recentSearches.forEach { recent ->
+                recentSearches.forEach { recent ->
                     AssistChip(
                         onClick = {
                             query = recent
-                            searchStore.updateQuery(recent)
                             onSearch(recent, SearchFilter.All)
                         },
                         label = { Text(recent) },
