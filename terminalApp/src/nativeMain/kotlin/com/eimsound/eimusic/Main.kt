@@ -6,11 +6,10 @@ import com.eimsound.eimusic.i18n.I18n
 import com.eimsound.eimusic.mpris.createMprisManager
 import com.eimsound.eimusic.util.initTuiLogging
 import com.eimsound.eimusic.playback.IMediaPlayerController
-import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.ConfigRepository
 import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.storage.NativeStorage
 import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.util.AnyAsciiProcessor
 import com.eimsound.eimusic.util.Renderer
 import com.eimsound.eimusic.viewmodel.AuthViewModel
@@ -30,9 +29,9 @@ fun main() {
     // 代理在创建 HTTP 客户端前设置，libcurl/Ktor 会读取这些环境变量。
     runCatching {
         val bootstrapSettings = SettingsRepository(NativeStorage()).current()
-        if (bootstrapSettings.proxyEnabled) {
-            val host = bootstrapSettings.proxyHost ?: "127.0.0.1"
-            val port = bootstrapSettings.proxyPort
+        if (bootstrapSettings.network.proxyEnabled) {
+            val host = bootstrapSettings.network.proxyHost ?: "127.0.0.1"
+            val port = bootstrapSettings.network.proxyPort
             val proxy = if (host.contains("://")) host else "http://$host:$port"
             setEnv("http_proxy", proxy)
             setEnv("https_proxy", proxy)
@@ -58,10 +57,10 @@ fun main() {
     val localViewModel = koin.get<LocalViewModel>()
     val channelViewModel = koin.get<ChannelViewModel>()
     val controller = try { koin.get<IMediaPlayerController>() } catch (_: Exception) { null }
-    val storage = koin.get<IStorage>()
+    val configRepository = koin.get<ConfigRepository>()
     val settingsRepository = koin.get<SettingsRepository>()
     val updateApi = koin.get<com.eimsound.eimusic.network.UpdateApi>()
-    I18n.setLanguage(settingsRepository.current().language)
+    I18n.setLanguage(settingsRepository.current().appearance.language)
     val sessionRepository = koin.get<DbSessionRepository>()
     val initialTab = sessionRepository.load().lastTab
     // Install CJK→ASCII transliteration for terminal display
@@ -90,7 +89,7 @@ fun main() {
             val job = launch {
                 runMosaic(mouse = true, alternateScreen = true) {
                     App(
-                        storage = storage,
+                        configRepository = configRepository,
                         settings = settingsRepository,
                         updateApi = updateApi,
                         initialTab = initialTab,

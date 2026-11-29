@@ -15,11 +15,9 @@ import com.eimsound.eimusic.keyboard.settingStatusBarHint
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.network.UpdateApi
 import com.eimsound.eimusic.network.models.NetworkResult
-import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.ConfigRepository
 import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.storage.save
 import com.eimsound.eimusic.ui.components.InputField
 import com.eimsound.eimusic.ui.components.ScreenFrame
 import com.eimsound.eimusic.ui.theme.LocalTuiColors
@@ -84,7 +82,7 @@ private fun sourceLabel(source: TrackSource): String = when (source) {
 @Composable
 fun SettingsScreen(
     settings: SettingsRepository,
-    storage: IStorage,
+    configRepository: ConfigRepository,
     updateApi: UpdateApi,
     isDark: Boolean,
     onToggleTheme: () -> Unit,
@@ -93,11 +91,11 @@ fun SettingsScreen(
     val palette = LocalTuiColors.current
     val terminal = LocalTerminalState.current
 
-    var config by remember { mutableStateOf(storage.get(AppConfig())) }
+    var config by remember { mutableStateOf(configRepository.current()) }
     val initialSettings = remember { settings.current() }
-    var proxyEnabled by remember { mutableStateOf(initialSettings.proxyEnabled) }
-    var proxyHost by remember { mutableStateOf(initialSettings.proxyHost ?: "127.0.0.1") }
-    var proxyPort by remember { mutableStateOf(initialSettings.proxyPort) }
+    var proxyEnabled by remember { mutableStateOf(initialSettings.network.proxyEnabled) }
+    var proxyHost by remember { mutableStateOf(initialSettings.network.proxyHost ?: "127.0.0.1") }
+    var proxyPort by remember { mutableStateOf(initialSettings.network.proxyPort) }
     var editing by remember { mutableStateOf<SettingEdit?>(null) }
     var editValue by remember { mutableStateOf("") }
     var editPlaceholder by remember { mutableStateOf("") }
@@ -134,7 +132,7 @@ fun SettingsScreen(
     fun persistConfig(update: (AppConfig) -> AppConfig) {
         val next = update(config)
         config = next
-        storage.save(next)
+        configRepository.save(next)
         notice = t("settings.saved")
     }
 
@@ -142,14 +140,14 @@ fun SettingsScreen(
         proxyEnabled = enabled
         proxyHost = host
         proxyPort = port
-        scope.launch { settings.update { it.copy(proxyEnabled = enabled, proxyHost = host, proxyPort = port) } }
+        scope.launch { settings.updateNetwork { it.copy(proxyEnabled = enabled, proxyHost = host, proxyPort = port) } }
         notice = t("settings.saved")
     }
 
     fun switchLanguage() {
         val next = if (I18n.language == Language.Chinese) Language.English else Language.Chinese
         I18n.setLanguage(next)
-        scope.launch { settings.update { it.copy(language = next.code) } }
+        scope.launch { settings.updateAppearance { it.copy(language = next.code) } }
         notice = t("settings.saved")
     }
 

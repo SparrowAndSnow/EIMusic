@@ -26,7 +26,7 @@ class LocalService(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _state = MutableStateFlow(
-        LocalLibraryState(paths = settings.current().localPath),
+        LocalLibraryState(paths = settings.current().library.localPath),
     )
     val state: StateFlow<LocalLibraryState> = _state.asStateFlow()
 
@@ -53,7 +53,7 @@ class LocalService(
     fun setPaths(paths: Set<String>) {
         _state.update { it.copy(paths = paths) }
         scope.launch {
-            settings.update { it.copy(localPath = paths) }
+            settings.updateLibrary { it.copy(localPath = paths) }
             _state.update { it.copy(tracks = loadTracks(paths)) }
         }
     }

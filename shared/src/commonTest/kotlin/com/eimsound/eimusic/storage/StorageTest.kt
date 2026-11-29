@@ -1,44 +1,44 @@
 package com.eimsound.eimusic.storage
 
 import com.eimsound.eimusic.config.AppConfig
-import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class InMemoryStorage : IStorage {
-    val map = mutableMapOf<String, ByteArray>()
-    override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? = map[storeKey(clazz)]
-    override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
-        map[storeKey(clazz)] = data
+    val map = mutableMapOf<StorageKey, String>()
+    override fun read(key: StorageKey): String? = map[key]
+    override fun write(key: StorageKey, value: String) {
+        map[key] = value
     }
 }
 
 class StorageTest {
     @Test
-    fun wholeObjectRoundTrip() {
-        val s = InMemoryStorage()
-        s.save(Settings.DEFAULT.copy(volume = 0.5f))
-        assertEquals(0.5f, s.get(Settings.DEFAULT).volume)
+    fun settingsRoundTripThroughRepository() {
+        val storage = InMemoryStorage()
+        val repository = SettingsRepository(storage)
+        assertEquals(Settings(), repository.current())
+
+        kotlinx.coroutines.runBlocking {
+            repository.updatePlayback { it.copy(volume = 0.5f) }
+        }
+
+        assertEquals(0.5f, SettingsRepository(storage).current().playback.volume)
     }
 
     @Test
-    fun missingReturnsDefault() {
-        val s = InMemoryStorage()
-        assertEquals(Settings.DEFAULT, s.get(Settings.DEFAULT))
+    fun corruptJsonFallsBackToDefaults() {
+        val storage = InMemoryStorage()
+        storage.map[StorageKey.Settings] = "not json"
+        assertEquals(Settings(), SettingsRepository(storage).current())
     }
 
     @Test
-    fun corruptJsonReturnsDefault() {
-        val s = InMemoryStorage()
-        s.map[storeKey(Settings::class)] = "not json".encodeToByteArray()
-        assertEquals(Settings.DEFAULT, s.get(Settings.DEFAULT))
-    }
-
-    @Test
-    fun appConfigUsesEimusicJsonKey() {
-        val s = InMemoryStorage()
-        s.save(AppConfig())
-        assertTrue(s.map.containsKey("eimusic.json"))
+    fun configRepositoryUsesEimusicJsonKey() {
+        val storage = InMemoryStorage()
+        ConfigRepository(storage).save(AppConfig())
+        assertTrue(storage.map.containsKey(StorageKey.AppConfig))
+        assertEquals("eimusic.json", StorageKey.AppConfig.fileName)
     }
 }

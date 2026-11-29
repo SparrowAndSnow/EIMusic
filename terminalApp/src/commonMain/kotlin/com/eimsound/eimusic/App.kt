@@ -5,13 +5,11 @@ import com.eimsound.eimusic.keyboard.GlobalKeyActions
 import com.eimsound.eimusic.keyboard.LocalGlobalActions
 import com.eimsound.eimusic.keyboard.dispatchGlobalKey
 import com.eimsound.eimusic.navigation.Route
-import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.ConfigRepository
 import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.db.DbSessionRepository
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.storage.save
 import com.eimsound.eimusic.ui.LocalUiInputEnabled
 import com.eimsound.eimusic.ui.components.HeaderBar
 import com.eimsound.eimusic.ui.components.LocalStatusBarHint
@@ -55,7 +53,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun App(
     settings: SettingsRepository,
-    storage: IStorage,
+    configRepository: ConfigRepository,
     updateApi: UpdateApi,
     initialTab: Int,
     sessionRepository: DbSessionRepository,
@@ -78,7 +76,7 @@ fun App(
             when (terminalTheme) {
                 Terminal.Theme.Dark -> true
                 Terminal.Theme.Light -> false
-                Terminal.Theme.Unknown -> settings.current().darkMode
+                Terminal.Theme.Unknown -> settings.current().appearance.darkMode
             }
         )
     }
@@ -153,7 +151,7 @@ fun App(
             onOpenLogs = { navigate(Route.LogViewer) },
             onToggleTheme = {
                 isDark = !isDark
-                appScope.launch { settings.update { it.copy(darkMode = isDark) } }
+                appScope.launch { settings.updateAppearance { it.copy(darkMode = isDark) } }
             },
             onQuit = onQuit,
         )
@@ -203,12 +201,12 @@ fun App(
 
             is Route.Settings -> SettingsScreen(
                 settings = settings,
-                storage = storage,
+                configRepository = configRepository,
                 updateApi = updateApi,
                 isDark = isDark,
                 onToggleTheme = {
                     isDark = !isDark
-                    appScope.launch { settings.update { it.copy(darkMode = isDark) } }
+                    appScope.launch { settings.updateAppearance { it.copy(darkMode = isDark) } }
                 },
                 onGoBack = goBack,
             )
@@ -263,7 +261,7 @@ fun App(
                     onOpenSettings = appGlobalActions.onOpenSettings,
                     onToggleTheme = {
                         isDark = !isDark
-                        appScope.launch { settings.update { it.copy(darkMode = isDark) } }
+                        appScope.launch { settings.updateAppearance { it.copy(darkMode = isDark) } }
                     },
                     channelLabel = channelLabel,
                 )

@@ -29,7 +29,7 @@ internal class PlaybackPersistence(
     val recentTracks: StateFlow<List<Track>> = _recentTracks.asStateFlow()
 
     fun restore() {
-        val saved = settings.current()
+        val saved = settings.current().playback
         val savedVolume = saved.volume
         val savedMuted = saved.isMuted
         val savedPlayMode = saved.playMode
@@ -68,7 +68,7 @@ internal class PlaybackPersistence(
                 .collect { (volume, isMute, playMode) ->
                     // 三条设置一次写入，避免 read-modify-write 丢失其它字段
                     scope.launch {
-                        settings.update {
+                        settings.updatePlayback {
                             it.copy(volume = volume, isMuted = isMute, playMode = playMode)
                         }
                     }

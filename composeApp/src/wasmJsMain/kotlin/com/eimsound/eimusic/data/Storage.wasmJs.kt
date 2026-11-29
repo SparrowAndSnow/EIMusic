@@ -1,16 +1,15 @@
 package com.eimsound.eimusic.data
 
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Persisted
-import com.eimsound.eimusic.storage.storeKey
-import kotlin.reflect.KClass
+import com.eimsound.eimusic.storage.StorageKey
 
+/** 浏览器会话内的内存存储：刷新页面即清空。 */
 class Storage : IStorage {
-    private val data = mutableMapOf<String, ByteArray>()
+    private val values = mutableMapOf<StorageKey, String>()
 
-    override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? = data[storeKey(clazz)]
+    override fun read(key: StorageKey): String? = values[key]
 
-    override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
-        this.data[storeKey(clazz)] = data
+    override fun write(key: StorageKey, value: String) {
+        values[key] = value
     }
 }

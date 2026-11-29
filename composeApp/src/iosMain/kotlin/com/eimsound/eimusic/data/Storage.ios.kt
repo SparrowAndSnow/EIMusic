@@ -1,16 +1,15 @@
 package com.eimsound.eimusic.data
 
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Persisted
-import com.eimsound.eimusic.storage.storeKey
-import kotlin.reflect.KClass
+import com.eimsound.eimusic.storage.StorageKey
+import platform.Foundation.NSUserDefaults
 
 class Storage : IStorage {
-    private val data = mutableMapOf<String, ByteArray>()
+    private val defaults = NSUserDefaults.standardUserDefaults
 
-    override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? = data[storeKey(clazz)]
+    override fun read(key: StorageKey): String? = defaults.stringForKey(key.fileName)
 
-    override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
-        this.data[storeKey(clazz)] = data
+    override fun write(key: StorageKey, value: String) {
+        defaults.setObject(value, forKey = key.fileName)
     }
 }

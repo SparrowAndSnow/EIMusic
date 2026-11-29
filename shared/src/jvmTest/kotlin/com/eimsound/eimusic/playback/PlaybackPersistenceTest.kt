@@ -11,9 +11,10 @@ import com.eimsound.eimusic.music.TrackId
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.name
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Persisted
+import com.eimsound.eimusic.storage.StorageKey
+import com.eimsound.eimusic.storage.PlaybackSettings
 import com.eimsound.eimusic.storage.Settings
-import com.eimsound.eimusic.storage.save
+import com.eimsound.eimusic.storage.storageJson
 import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.together.PlayState
 import com.eimsound.eimusic.together.SyncState
@@ -35,7 +36,19 @@ class PlaybackPersistenceTest {
     @Test
     fun restoresSettingsAndSessionSynchronously() {
         val storage = MemoryStorage().apply {
-            save(Settings.DEFAULT.copy(volume = 0.35f, isMuted = true, playMode = PlayMode.RepeatOne.name))
+            write(
+                StorageKey.Settings,
+                storageJson.encodeToString(
+                    Settings.serializer(),
+                    Settings(
+                        playback = PlaybackSettings(
+                            volume = 0.35f,
+                            isMuted = true,
+                            playMode = PlayMode.RepeatOne.name,
+                        ),
+                    ),
+                ),
+            )
         }
         val savedTrack = track("saved")
         val session = MemorySession(SessionSnapshot(0, savedTrack.id.toString(), listOf(savedTrack)))
@@ -78,9 +91,9 @@ class PlaybackPersistenceTest {
 
         assertEquals(listOf(first), session.savedQueue)
         assertEquals(first.id.toString(), session.savedCurrentTrackId)
-        assertEquals(0.6f, settingsRepository.current().volume)
-        assertTrue(settingsRepository.current().isMuted)
-        assertEquals("RepeatOne", settingsRepository.current().playMode)
+        assertEquals(0.6f, settingsRepository.current().playback.volume)
+        assertTrue(settingsRepository.current().playback.isMuted)
+        assertEquals("RepeatOne", settingsRepository.current().playback.playMode)
         assertEquals(listOf(first), persistence.recentTracks.value)
         assertEquals(listOf(first), library.recordedRecent)
 
@@ -116,10 +129,10 @@ class PlaybackPersistenceTest {
 
 
     private class MemoryStorage : IStorage {
-        private val values = mutableMapOf<KClass<out Persisted>, ByteArray>()
-        override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? = values[clazz]
-        override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
-            values[clazz] = data
+        private val values = mutableMapOf<StorageKey, String>()
+        override fun read(key: StorageKey): String? = values[key]
+        override fun write(key: StorageKey, value: String) {
+            values[key] = value
         }
     }
 

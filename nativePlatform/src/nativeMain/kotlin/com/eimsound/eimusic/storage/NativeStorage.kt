@@ -1,51 +1,31 @@
 package com.eimsound.eimusic.storage
 
-import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.defaultConfigDir
-import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Persisted
-import com.eimsound.eimusic.storage.storeKey
-import com.eimsound.eimusic.storage.storageJson
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
-import kotlin.reflect.KClass
+import kotlinx.io.readString
+import kotlinx.io.writeString
 
+/** 桌面原生端：每个键一个 JSON 文件，写在平台配置目录下。 */
 class NativeStorage(
-    private val basePath: String = defaultConfigDir()
+    private val basePath: String = defaultConfigDir(),
 ) : IStorage {
     init {
         SystemFileSystem.createDirectories(Path(basePath))
-        ensureConfigFile()
     }
 
-    private fun ensureConfigFile() {
-        val file = Path("$basePath/${storeKey(AppConfig::class)}")
-        if (!SystemFileSystem.exists(file)) {
-            write(AppConfig::class, storageJson.encodeToString(AppConfig.serializer(), AppConfig()).encodeToByteArray())
-        }
-    }
-
-    override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? {
-        val path = Path("$basePath/${storeKey(clazz)}")
+    override fun read(key: StorageKey): String? {
+        val path = Path("$basePath/${key.fileName}")
         if (!SystemFileSystem.exists(path)) return null
         return runCatching {
-            SystemFileSystem.source(path).buffered().use { src ->
-                val out = mutableListOf<Byte>()
-                while (!src.exhausted()) {
-                    out.add(src.readByte())
-                }
-                out.toByteArray()
-            }
+            SystemFileSystem.source(path).buffered().use { it.readString() }
         }.getOrNull()
     }
 
-    override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
+    override fun write(key: StorageKey, value: String) {
         runCatching {
-            SystemFileSystem.sink(Path("$basePath/${storeKey(clazz)}")).buffered().use { sink ->
-                sink.write(data)
-                sink.flush()
-            }
+            SystemFileSystem.sink(Path("$basePath/${key.fileName}")).buffered().use { it.writeString(value) }
         }
     }
 }

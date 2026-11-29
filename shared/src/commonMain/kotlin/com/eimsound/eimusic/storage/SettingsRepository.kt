@@ -7,26 +7,44 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * 设置数据的唯一入口：内存里保留一份快照，写操作串行化并整体落盘。
- *
- * 底层持久化仍然按平台各自实现（[IStorage]），这里只负责「读写一次解码、
- * 并发写不互相覆盖、上层能观察变化」。
+ * 设置数据的唯一入口：内存快照 + 串行化写入，底层是各平台自己的 [IStorage]。
+ * 分组更新走 [updateAppearance] 等方法，避免调用方自己 copy 整个 Settings。
  */
 class SettingsRepository(
     private val storage: IStorage,
 ) {
     private val writeLock = Mutex()
-    private val _settings = MutableStateFlow(storage.get(Settings.DEFAULT))
+    private val _settings = MutableStateFlow(readSettings())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
 
     fun current(): Settings = _settings.value
 
-    /** 读改写一次完成：transform 在锁内执行，结果整体落盘后再更新内存快照。 */
     suspend fun update(transform: (Settings) -> Settings) {
         writeLock.withLock {
             val next = transform(_settings.value)
-            storage.save(next)
+            storage.write(StorageKey.Settings, storageJson.encodeToString(Settings.serializer(), next))
             _settings.value = next
         }
+    }
+
+    suspend fun updateAppearance(transform: (AppearanceSettings) -> AppearanceSettings) =
+        update { it.copy(appearance = transform(it.appearance)) }
+
+    suspend fun updatePlayback(transform: (PlaybackSettings) -> PlaybackSettings) =
+        update { it.copy(playback = transform(it.playback)) }
+
+    suspend fun updateNotification(transform: (NotificationSettings) -> NotificationSettings) =
+        update { it.copy(notification = transform(it.notification)) }
+
+    suspend fun updateNetwork(transform: (NetworkSettings) -> NetworkSettings) =
+        update { it.copy(network = transform(it.network)) }
+
+    suspend fun updateLibrary(transform: (LibrarySettings) -> LibrarySettings) =
+        update { it.copy(library = transform(it.library)) }
+
+    private fun readSettings(): Settings {
+        val raw = storage.read(StorageKey.Settings) ?: return Settings()
+        return runCatching { storageJson.decodeFromString(Settings.serializer(), raw) }
+            .getOrDefault(Settings())
     }
 }

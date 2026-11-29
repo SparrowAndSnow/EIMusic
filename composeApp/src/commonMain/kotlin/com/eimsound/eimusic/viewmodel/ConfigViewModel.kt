@@ -2,9 +2,7 @@ package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.music.TrackSource
-import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.storage.save
+import com.eimsound.eimusic.storage.ConfigRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,9 +13,9 @@ data class ConfigState(
     val sources: Map<TrackSource, List<String>> = emptyMap()
 )
 
-class ConfigViewModel(private val storage: IStorage) : AppViewModel() {
+class ConfigViewModel(private val configRepository: ConfigRepository) : AppViewModel() {
     private val _configState = MutableStateFlow(
-        storage.get(AppConfig()).let {
+        configRepository.current().let {
             ConfigState(
                 serverHttp = it.server.http,
                 serverWs = it.server.ws,
@@ -44,7 +42,7 @@ class ConfigViewModel(private val storage: IStorage) : AppViewModel() {
             server = AppConfig.ServerConfig(http = trimmedHttp, ws = trimmedWs),
             sources = trimmedSources
         )
-        storage.save(config)
+        configRepository.save(config)
         _configState.value = ConfigState(trimmedHttp, trimmedWs, trimmedSources)
         return true
     }

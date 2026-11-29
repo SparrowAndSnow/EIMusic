@@ -52,7 +52,6 @@ class PlaylistService(
 
     init {
         scope.launch {
-            migrateLegacyPlaylists()
             reloadFromDb()
         }
     }
@@ -168,19 +167,6 @@ class PlaylistService(
         _state.update { it.copy(playlists = playlists, isLoading = false) }
     }
 
-    private suspend fun migrateLegacyPlaylists() {
-        val saved = settings.current().playlists
-        if (saved.isEmpty()) return
-        var migrated = true
-        saved.forEach { (key, name) ->
-            runCatching {
-                val id = MediaListId.parse(key)
-                val mediaList = fetchMediaList(id) ?: return@forEach
-                importMediaList(mediaList, name)
-            }.onFailure { migrated = false }
-        }
-        if (migrated) settings.update { it.copy(playlists = emptyMap()) }
-    }
 
     private fun importMediaList(mediaList: MediaList, name: String) {
         val id = mediaList.id

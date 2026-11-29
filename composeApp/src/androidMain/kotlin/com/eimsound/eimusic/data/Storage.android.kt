@@ -4,9 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import com.eimsound.eimusic.AndroidAppContext
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.Persisted
-import com.eimsound.eimusic.storage.storeKey
-import kotlin.reflect.KClass
+import com.eimsound.eimusic.storage.StorageKey
 
 class Storage : IStorage {
     private val prefs by lazy {
@@ -14,11 +12,9 @@ class Storage : IStorage {
             .getSharedPreferences("eimusic_prefs", Context.MODE_PRIVATE)
     }
 
-    override fun <T : Persisted> read(clazz: KClass<T>): ByteArray? {
-        return prefs.getString(storeKey(clazz), null)?.encodeToByteArray()
-    }
+    override fun read(key: StorageKey): String? = prefs.getString(key.fileName, null)
 
-    override fun <T : Persisted> write(clazz: KClass<T>, data: ByteArray) {
-        prefs.edit { putString(storeKey(clazz), data.decodeToString()) }
+    override fun write(key: StorageKey, value: String) {
+        prefs.edit { putString(key.fileName, value) }
     }
 }

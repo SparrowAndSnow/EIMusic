@@ -37,16 +37,16 @@ class SettingViewModel(
     private val initial = settings.current()
     private val _themeState = MutableStateFlow(
         ThemeState(
-            darkMode = initial.darkMode,
-            themeFollowSystem = initial.themeFollowSystem,
-            dynamicColor = initial.dynamicColor,
+            darkMode = initial.appearance.darkMode,
+            themeFollowSystem = initial.appearance.themeFollowSystem,
+            dynamicColor = initial.appearance.dynamicColor,
         )
     )
     val themeState: StateFlow<ThemeState> = _themeState.asStateFlow()
 
     private val _languageState = MutableStateFlow(
         LanguageState(
-            language = initial.language
+            language = initial.appearance.language
         )
     )
     val languageState: StateFlow<LanguageState> = _languageState.asStateFlow()
@@ -54,7 +54,7 @@ class SettingViewModel(
     // 添加本地路径状态
     private val _localPathsState = MutableStateFlow(
         LocalPathsState(
-            paths = initial.localPath
+            paths = initial.library.localPath
         )
     )
     val localPathsState: StateFlow<LocalPathsState> = _localPathsState.asStateFlow()
@@ -62,9 +62,9 @@ class SettingViewModel(
     // 添加代理设置状态
     private val _proxyState = MutableStateFlow(
         ProxyState(
-            proxyHost = initial.proxyHost ?: "127.0.0.1",
-            proxyPort = initial.proxyPort,
-            proxyEnabled = initial.proxyEnabled
+            proxyHost = initial.network.proxyHost ?: "127.0.0.1",
+            proxyPort = initial.network.proxyPort,
+            proxyEnabled = initial.network.proxyEnabled
         )
     )
     val proxyState: StateFlow<ProxyState> = _proxyState.asStateFlow()
@@ -84,7 +84,7 @@ class SettingViewModel(
         viewModelScope.launch {
             // 读取最新的界面状态后再落盘，快速连点不会把旧的选择写回
             val latestTheme = _themeState.value
-            settings.update {
+            settings.updateAppearance {
                 it.copy(
                     darkMode = latestTheme.darkMode,
                     themeFollowSystem = latestTheme.themeFollowSystem,
@@ -98,7 +98,7 @@ class SettingViewModel(
         _themeState.value = _themeState.value.copy(dynamicColor = enabled)
         viewModelScope.launch {
             val latestTheme = _themeState.value
-            settings.update {
+            settings.updateAppearance {
                 it.copy(
                     darkMode = latestTheme.darkMode,
                     themeFollowSystem = latestTheme.themeFollowSystem,
@@ -110,21 +110,21 @@ class SettingViewModel(
 
     fun updateLanguage(language: String) {
         viewModelScope.launch {
-            settings.update { it.copy(language = language) }
+            settings.updateAppearance { it.copy(language = language) }
             _languageState.value = LanguageState(language)
         }
     }
 
     fun updateLocalPaths(paths: Set<String>) {
         viewModelScope.launch {
-            settings.update { it.copy(localPath = paths) }
+            settings.updateLibrary { it.copy(localPath = paths) }
             _localPathsState.value = LocalPathsState(paths)
         }
     }
 
     fun updateProxy(proxyHost: String, proxyPort: Int, proxyEnabled: Boolean) {
         viewModelScope.launch {
-            settings.update {
+            settings.updateNetwork {
                 it.copy(proxyHost = proxyHost, proxyPort = proxyPort, proxyEnabled = proxyEnabled)
             }
             _proxyState.value = ProxyState(proxyHost, proxyPort, proxyEnabled)

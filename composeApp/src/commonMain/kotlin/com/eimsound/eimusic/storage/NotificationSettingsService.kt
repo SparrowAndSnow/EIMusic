@@ -16,8 +16,8 @@ data class NotificationState(
 class NotificationSettingsService(private val settings: SettingsRepository) {
     private val currentState = MutableStateFlow(
         NotificationState(
-            enabledNotification = settings.current().enabledNotification,
-            enabledNotificationSound = settings.current().enabledNotificationSound,
+            enabledNotification = settings.current().notification.enabledNotification,
+            enabledNotificationSound = settings.current().notification.enabledNotificationSound,
         )
     )
     val state = currentState.asStateFlow()
@@ -25,15 +25,12 @@ class NotificationSettingsService(private val settings: SettingsRepository) {
 
     fun setEnabled(enabled: Boolean) {
         currentState.update { it.copy(enabledNotification = enabled) }
-        write { it.copy(enabledNotification = enabled) }
+        scope.launch { settings.updateNotification { it.copy(enabledNotification = enabled) } }
     }
 
     fun setSoundEnabled(enabled: Boolean) {
         currentState.update { it.copy(enabledNotificationSound = enabled) }
-        write { it.copy(enabledNotificationSound = enabled) }
+        scope.launch { settings.updateNotification { it.copy(enabledNotificationSound = enabled) } }
     }
 
-    private fun write(transform: (Settings) -> Settings) {
-        scope.launch { settings.update(transform) }
-    }
 }

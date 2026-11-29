@@ -2,8 +2,8 @@ package com.eimsound.eimusic.auth
 
 import com.eimsound.eimusic.storage.Auth
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.storage.save
+import com.eimsound.eimusic.storage.storageJson
+import com.eimsound.eimusic.storage.StorageKey
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,21 +23,21 @@ class AuthRepository(
     private val _state = MutableStateFlow<AuthState>(AuthState.Unauthenticated)
     val state: StateFlow<AuthState> = _state.asStateFlow()
 
-    fun current() = storage.get(Auth.EMPTY)
+    fun current(): Auth = readAuth()
 
     fun store(auth: Auth) {
-        storage.save(auth)
+        writeAuth(auth)
         _state.value = AuthState.Authenticated(auth.user)
     }
 
     fun clear() {
-        storage.save(Auth.EMPTY)
+        writeAuth(Auth.EMPTY)
         _state.value = AuthState.Unauthenticated
     }
 
     fun setToken(token: BearerTokens) {
         // 整对象写一次，避免按字段 read-modify-write
-        storage.save(
+        writeAuth(
             current().copy(
                 accessToken = token.accessToken,
                 refreshToken = token.refreshToken ?: current().refreshToken,
@@ -71,5 +71,14 @@ class AuthRepository(
     fun markUnauthenticated(): AuthState {
         _state.value = AuthState.Unauthenticated
         return _state.value
+    }
+
+    private fun readAuth(): Auth {
+        val raw = storage.read(StorageKey.Auth) ?: return Auth.EMPTY
+        return runCatching { storageJson.decodeFromString(Auth.serializer(), raw) }.getOrDefault(Auth.EMPTY)
+    }
+
+    private fun writeAuth(auth: Auth) {
+        storage.write(StorageKey.Auth, storageJson.encodeToString(Auth.serializer(), auth))
     }
 }

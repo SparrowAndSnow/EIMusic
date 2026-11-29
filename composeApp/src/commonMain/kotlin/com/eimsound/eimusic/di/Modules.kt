@@ -42,7 +42,7 @@ import com.eimsound.eimusic.search.SearchService
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.storage.NotificationSettingsService
-import com.eimsound.eimusic.storage.get
+import com.eimsound.eimusic.storage.ConfigRepository
 import com.eimsound.eimusic.together.TogetherService
 import com.eimsound.eimusic.together.TogetherSyncManager
 import com.eimsound.eimusic.util.UpdateService
@@ -75,7 +75,8 @@ import org.koin.dsl.module
 /** 服务端地址、数据源和通知设置的持久化。 */
 val configModule = module {
     single { SettingsRepository(get()) }
-    single<AppConfig> { get<IStorage>().get(AppConfig()) }
+    single { ConfigRepository(get()) }
+    single<AppConfig> { get<ConfigRepository>().current() }
     single { NotificationSettingsService(get()) }
 }
 
