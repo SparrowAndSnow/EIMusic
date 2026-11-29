@@ -14,9 +14,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.DockedSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,11 +46,6 @@ import eimusic.composeapp.generated.resources.arrow_back_24px
 import eimusic.composeapp.generated.resources.action_back
 import eimusic.composeapp.generated.resources.search_24px
 import eimusic.composeapp.generated.resources.search_clear
-import eimusic.composeapp.generated.resources.search_filter_albums
-import eimusic.composeapp.generated.resources.search_filter_all
-import eimusic.composeapp.generated.resources.search_filter_artists
-import eimusic.composeapp.generated.resources.search_filter_playlists
-import eimusic.composeapp.generated.resources.search_filter_tracks
 import eimusic.composeapp.generated.resources.search_no_recent
 import eimusic.composeapp.generated.resources.search_placeholder
 import eimusic.composeapp.generated.resources.search_recent
@@ -73,7 +65,6 @@ internal fun SearchLanding(
     val recentTracks by playbackStore.recentTracks.collectAsState()
     val playerState by playbackStore.state.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
-    var filter by rememberSaveable { mutableStateOf(SearchFilter.All) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
 
@@ -98,7 +89,7 @@ internal fun SearchLanding(
                 if (query.isNotBlank()) {
                     focusManager.clearFocus()
                     expanded = false
-                    onSearch(query, filter)
+                    onSearch(query, SearchFilter.All)
                 }
             },
             onRecentSearch = { recent ->
@@ -106,25 +97,10 @@ internal fun SearchLanding(
                 searchStore.updateQuery(recent)
                 focusManager.clearFocus()
                 expanded = false
-                onSearch(recent, filter)
+                onSearch(recent, SearchFilter.All)
             },
             modifier = Modifier.fillMaxWidth(),
         )
-        // md3ex 的连体分段按钮：单选筛选
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SearchFilter.entries.forEachIndexed { index, entry ->
-                SegmentedButton(
-                    selected = filter == entry,
-                    onClick = { filter = entry },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = SearchFilter.entries.size,
-                    ),
-                    label = { Text(searchFilterLabel(entry), maxLines = 1) },
-                )
-            }
-        }
-
         if (recentTracks.isNotEmpty()) {
             Text(
                 text = stringResource(Res.string.search_recommended),
@@ -157,7 +133,7 @@ internal fun SearchLanding(
                         onClick = {
                             query = recent
                             searchStore.updateQuery(recent)
-                            onSearch(recent, filter)
+                            onSearch(recent, SearchFilter.All)
                         },
                         label = { Text(recent) },
                         leadingIcon = {
@@ -272,14 +248,3 @@ private fun SearchBar(
         },
     )
 }
-
-@Composable
-private fun searchFilterLabel(filter: SearchFilter): String = stringResource(
-    when (filter) {
-        SearchFilter.All -> Res.string.search_filter_all
-        SearchFilter.Tracks -> Res.string.search_filter_tracks
-        SearchFilter.Albums -> Res.string.search_filter_albums
-        SearchFilter.Artists -> Res.string.search_filter_artists
-        SearchFilter.Playlists -> Res.string.search_filter_playlists
-    }
-)

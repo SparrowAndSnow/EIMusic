@@ -114,6 +114,9 @@
   - 色板已经是完整的 M3 `ColorScheme`，`EIMusicPalette` 只是 7 个字段的别名。129 处 `palette.xxx` 全部换成 `MaterialTheme.colorScheme.*`（`textPrimary→onSurface`、`textSecondary→onSurfaceVariant`、`accent→primary`、`accentMuted→primaryContainer`、`surfaceRaised→surfaceContainer`、`surfaceGlass→surfaceContainerHigh`、`borderSoft→outlineVariant`），涉及 20 个文件。
   - 删除 `EIMusicPalette`、`DarkPalette`、`LightPalette`、`LocalPalette`，`EIMusicTheme` 不再 provide `LocalPalette`；背景渐变从 `EIMusicGradients` 的写死色改为在 `Theme.kt` 内用 `surface` / `surfaceContainerLow` 组合；`Tokens.kt` 只剩 `EIMusicSpacing`。
   - 验证：2026-11-29 JVM 截图与删除前一致（暖沙底、琥珀主色、绿色音符按钮、播放器栏胶囊均正常）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **搜索页暂时去掉筛选分段按钮**（2026-11-29）
+  - 搜索页里「全部 / 歌曲 / 专辑 / 艺术 / 歌单」那排 `SegmentedButton` 按需求先删掉，`filter` 状态一并移除，搜索统一用 `SearchFilter.All`；`searchFilterLabel` 与相关字符串 import 也清掉（`SearchFilter` 类型仍被搜索结果页使用）。
+  - 验证：`androidApp:assembleDebug`、composeApp desktop / linuxX64 / iOS 编译与 Desktop Native 链接通过。手机截图验证没做成——设备当时锁屏/休眠，唤醒后停在锁屏页，没有解锁。
 - [x] **搜索框改用 `DockedSearchBar`，并移除 IME 特判**（2026-11-29）
   - 搜索页输入框从 `TextField`（圆角描边）换成 M3 `DockedSearchBar` + `SearchBarDefaults.InputField`，照参考实现的做法：收起是页面里一条悬浮搜索条；展开时左侧变成返回箭头（点击清空并收起）、面板里以 `ListItem` 列出最近搜索，点最近搜索直接发起搜索；回车仍走 `SearchResultRoute`（保留我们的跳页流程，不改成内联结果）。
   - 删掉之前的 IME 特判：`util/ImeState.kt` 与 5 个平台 actual、底栏的 `AnimatedVisibility(isImeVisible)`、内容区的 `imePadding()`。现在不依赖 IME inset（参考实现是 `windowSoftInputMode="adjustResize"` + 不写 IME 代码）。
