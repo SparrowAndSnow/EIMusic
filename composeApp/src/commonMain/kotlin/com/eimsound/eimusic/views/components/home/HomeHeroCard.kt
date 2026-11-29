@@ -51,116 +51,60 @@ fun HomeHeroCard(
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val compact = maxWidth < 560.dp
-        val cardHeight = if (compact) 300.dp else 208.dp
+        val cardHeight = if (compact) 220.dp else 208.dp
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(cardHeight)
-                .clip(RoundedCornerShape(if (compact) 24.dp else 24.dp))
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            // 封面铺满整块，左侧用同色渐变做遮罩，文字直接压在图上
+            HeroImage(image = image, title = title, modifier = Modifier.fillMaxSize())
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            0f to MaterialTheme.colorScheme.surfaceContainerHigh,
+                            0.55f to MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                            1f to MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
                         )
                     )
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+            ) {
+                Text(
+                    text = "EIMUSIC MIX",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
                 )
-        ) {
-            if (compact) {
-                Column(Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(0.42f)
-                            .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        HeroImage(image = image, title = title, modifier = Modifier.fillMaxSize())
-                    }
-                    Column(
-                        modifier = Modifier
-                            .weight(0.58f)
-                            .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Text(
-                            text = "EIMUSIC MIX",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        HeroActions(
-                            onPlay = onPlay,
-                            onRefresh = onRefresh,
-                            isLoading = isLoading,
-                            modifier = Modifier.padding(top = 3.dp),
-                        )
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxSize().padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = "EIMUSIC MIX",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        HeroActions(
-                            onPlay = onPlay,
-                            onRefresh = onRefresh,
-                            isLoading = isLoading,
-                            modifier = Modifier.padding(top = 6.dp),
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(152.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        HeroImage(image = image, title = title, modifier = Modifier.fillMaxSize())
-                    }
-                }
+                Text(
+                    text = title,
+                    style = if (compact) MaterialTheme.typography.headlineSmall
+                    else MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                HeroActions(
+                    onPlay = onPlay,
+                    onRefresh = onRefresh,
+                    isLoading = isLoading,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
         }
     }
@@ -173,8 +117,8 @@ private fun HeroImage(image: String?, title: String, modifier: Modifier = Modifi
             Icon(
                 painter = painterResource(Res.drawable.music_note_24px),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(48.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                modifier = Modifier.size(56.dp),
             )
         }
     } else {

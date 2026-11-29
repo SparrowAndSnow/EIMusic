@@ -114,6 +114,11 @@
   - 色板已经是完整的 M3 `ColorScheme`，`EIMusicPalette` 只是 7 个字段的别名。129 处 `palette.xxx` 全部换成 `MaterialTheme.colorScheme.*`（`textPrimary→onSurface`、`textSecondary→onSurfaceVariant`、`accent→primary`、`accentMuted→primaryContainer`、`surfaceRaised→surfaceContainer`、`surfaceGlass→surfaceContainerHigh`、`borderSoft→outlineVariant`），涉及 20 个文件。
   - 删除 `EIMusicPalette`、`DarkPalette`、`LightPalette`、`LocalPalette`，`EIMusicTheme` 不再 provide `LocalPalette`；背景渐变从 `EIMusicGradients` 的写死色改为在 `Theme.kt` 内用 `surface` / `surfaceContainerLow` 组合；`Tokens.kt` 只剩 `EIMusicSpacing`。
   - 验证：2026-11-29 JVM 截图与删除前一致（暖沙底、琥珀主色、绿色音符按钮、播放器栏胶囊均正常）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **首页 Hero 优化**（2026-11-29）
+  - Hero 从「图片块 + 文字块」两段式改成**封面铺满整卡 + 左侧同色渐变遮罩**，文字与按钮直接压在图上：`EIMUSIC MIX` 用 `primary` 做重点色，标题单卡内最多两行，按钮仍是连体按钮组。
+  - 卡片圆角统一走 `MaterialTheme.shapes.large`；高度从「手机 300dp / 宽屏 208dp」收敛为「手机 220dp / 宽屏 208dp」，手机端不再占掉一屏的三分之一。
+  - 首页整体加 24dp 水平内边距（Hero 不再通栏），与「最近播放」「时下流行」两个区块的左右边缘对齐。
+  - 验证：JVM 截图确认封面铺底、遮罩可读、与区块左右对齐；composeApp desktop / linuxX64 / wasmJs / iOS 编译、androidApp Debug 打包与 desktopNativeApp 链接通过。
 - [x] **搜索页暂时去掉筛选分段按钮**（2026-11-29）
   - 搜索页里「全部 / 歌曲 / 专辑 / 艺术 / 歌单」那排 `SegmentedButton` 按需求先删掉，`filter` 状态一并移除，搜索统一用 `SearchFilter.All`；`searchFilterLabel` 与相关字符串 import 也清掉（`SearchFilter` 类型仍被搜索结果页使用）。
   - 验证：`androidApp:assembleDebug`、composeApp desktop / linuxX64 / iOS 编译与 Desktop Native 链接通过。手机截图验证没做成——设备当时锁屏/休眠，唤醒后停在锁屏页，没有解锁。

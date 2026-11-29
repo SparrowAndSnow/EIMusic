@@ -59,6 +59,7 @@ fun WelcomeView() {
         ) {
             Column {
                 HomeHeroCard(
+                    modifier = Modifier.padding(horizontal = 24.dp),
                     title = heroTrack?.name ?: stringResource(Res.string.welcome_daily_spotlight),
                     subtitle = heroTrack?.artists?.joinToString(", ") { it.name.orEmpty() }
                         ?: stringResource(Res.string.welcome_daily_spotlight_desc),
