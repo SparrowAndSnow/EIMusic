@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -90,7 +91,6 @@ import eimusic.composeapp.generated.resources.route_together
 import eimusic.composeapp.generated.resources.search
 import eimusic.composeapp.generated.resources.search_24px
 import eimusic.composeapp.generated.resources.search_results_title
-import eimusic.composeapp.generated.resources.settings_fill_24px
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -182,6 +182,8 @@ private fun ExpressiveShell() {
             modifier = if (isFullScreen) Modifier.clearAndSetSemantics {} else Modifier,
             routes = primaryRoutes,
             selectedRoute = selectedRoot,
+            settingsSelected = backStack.lastOrNull() is SettingRoute,
+            onSettings = ::openSettings,
             onSelect = ::openRoot,
             icon = { route ->
                 Icon(
@@ -205,7 +207,6 @@ private fun ExpressiveShell() {
                             showBack = backStack.size > 1 &&
                                 (currentRoute is SearchResultRoute || currentRoute is SettingRoute),
                             onBack = ::goBack,
-                            onSettings = ::openSettings,
                         )
                     },
                 ) { padding ->
@@ -295,10 +296,9 @@ private fun DefaultAppTopBar(
     route: Route,
     showBack: Boolean,
     onBack: () -> Unit,
-    onSettings: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showBack) {
@@ -331,12 +331,6 @@ private fun DefaultAppTopBar(
             style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
         )
-        IconButton(onClick = onSettings) {
-            Icon(
-                painter = painterResource(Res.drawable.settings_fill_24px),
-                contentDescription = stringResource(Res.string.route_setting),
-            )
-        }
     }
 }
 

@@ -15,6 +15,8 @@
     <string name="route_local">Local</string>
     <string name="route_together">Together</string>
     <string name="route_setting">Settings</string>
+    <string name="navigation_open">Open navigation</string>
+    <string name="navigation_close">Close navigation</string>
 
     <!-- Setting View -->
     <string name="setting_title">Settings</string>
