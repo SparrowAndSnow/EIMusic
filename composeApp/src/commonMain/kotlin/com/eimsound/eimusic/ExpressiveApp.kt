@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -198,7 +197,7 @@ private fun ExpressiveShell() {
         ) {
             // 内容区内的 Box：播放器栏与导航栏右侧对齐，而不是横跨整个窗口；
             // IME 弹起时连同浮动播放器栏一起抬到键盘上方
-            Box(Modifier.fillMaxSize().imePadding()) {
+            Box(Modifier.fillMaxSize()) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize().statusBarsPadding(),
                     topBar = {

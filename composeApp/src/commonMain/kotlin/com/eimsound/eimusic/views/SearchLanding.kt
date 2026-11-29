@@ -17,11 +17,15 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.DockedSearchBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,6 +44,8 @@ import com.eimsound.eimusic.search.SearchStore
 import com.eimsound.eimusic.views.components.home.RecentTracksRow
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.close_24px
+import eimusic.composeapp.generated.resources.arrow_back_24px
+import eimusic.composeapp.generated.resources.action_back
 import eimusic.composeapp.generated.resources.search_24px
 import eimusic.composeapp.generated.resources.search_clear
 import eimusic.composeapp.generated.resources.search_filter_albums
@@ -67,25 +73,39 @@ internal fun SearchLanding(
     val playerState by playbackStore.state.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(SearchFilter.All) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SearchHeader(
-            value = query,
-            onValueChange = { query = it; searchStore.updateQuery(it) },
+        SearchBar(
+            query = query,
+            expanded = expanded,
+            recentSearches = state.recentSearches,
+            onQueryChange = {
+                query = it
+                searchStore.updateQuery(it)
+            },
+            onExpandedChange = { expanded = it },
             onClear = {
                 query = ""
                 searchStore.updateQuery("")
-                focusManager.clearFocus()
             },
             onSearch = {
                 if (query.isNotBlank()) {
                     focusManager.clearFocus()
+                    expanded = false
                     onSearch(query, filter)
                 }
+            },
+            onRecentSearch = { recent ->
+                query = recent
+                searchStore.updateQuery(recent)
+                focusManager.clearFocus()
+                expanded = false
+                onSearch(recent, filter)
             },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -153,45 +173,91 @@ internal fun SearchLanding(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SearchHeader(
-    value: String,
-    onValueChange: (String) -> Unit,
+private fun SearchBar(
+    query: String,
+    expanded: Boolean,
+    recentSearches: List<String>,
+    onQueryChange: (String) -> Unit,
+    onExpandedChange: (Boolean) -> Unit,
     onClear: () -> Unit,
     onSearch: () -> Unit,
+    onRecentSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TextField(
-        value = value,
-        onValueChange = onValueChange,
+    DockedSearchBar(
         modifier = modifier,
-        singleLine = true,
-        shape = CircleShape,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
-        leadingIcon = {
-            Icon(
-                painter = painterResource(Res.drawable.search_24px),
-                contentDescription = null,
+        inputField = {
+            SearchBarDefaults.InputField(
+                query = query,
+                onQueryChange = onQueryChange,
+                onSearch = { onSearch() },
+                expanded = expanded,
+                onExpandedChange = onExpandedChange,
+                placeholder = { Text(stringResource(Res.string.search_placeholder)) },
+                leadingIcon = {
+                    if (expanded) {
+                        Icon(
+                            painter = painterResource(Res.drawable.arrow_back_24px),
+                            contentDescription = stringResource(Res.string.action_back),
+                            modifier = Modifier.clickable {
+                                onExpandedChange(false)
+                                onClear()
+                            },
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(Res.drawable.search_24px),
+                            contentDescription = null,
+                        )
+                    }
+                },
+                trailingIcon = {
+                    if (query.isNotBlank()) {
+                        IconButton(onClick = onClear) {
+                            Icon(
+                                painter = painterResource(Res.drawable.close_24px),
+                                contentDescription = stringResource(Res.string.search_clear),
+                            )
+                        }
+                    }
+                },
             )
         },
-        trailingIcon = if (value.isNotBlank()) {
-            {
-                IconButton(onClick = onClear) {
-                    Icon(
-                        painter = painterResource(Res.drawable.close_24px),
-                        contentDescription = stringResource(Res.string.search_clear),
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        content = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                Text(
+                    text = stringResource(Res.string.search_recent),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+                )
+                if (recentSearches.isEmpty()) {
+                    Text(
+                        text = stringResource(Res.string.search_no_recent),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
                     )
+                } else {
+                    recentSearches.forEach { recent ->
+                        ListItem(
+                            headlineContent = { Text(recent) },
+                            leadingContent = {
+                                Icon(
+                                    painter = painterResource(Res.drawable.search_24px),
+                                    contentDescription = null,
+                                )
+                            },
+                            modifier = Modifier.clickable { onRecentSearch(recent) },
+                        )
+                    }
                 }
             }
-        } else null,
-        placeholder = { Text(stringResource(Res.string.search_placeholder)) },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        },
     )
 }
 

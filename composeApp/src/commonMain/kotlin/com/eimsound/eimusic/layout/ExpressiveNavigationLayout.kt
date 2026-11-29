@@ -1,10 +1,5 @@
 package com.eimsound.eimusic.layout
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +49,6 @@ import eimusic.composeapp.generated.resources.settings_fill_24px
 import eimusic.composeapp.generated.resources.menu_24px
 import eimusic.composeapp.generated.resources.navigation_open
 import eimusic.composeapp.generated.resources.navigation_close
-import com.eimsound.eimusic.util.isImeVisible
 import com.eimsound.eimusic.util.onBackHandler
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -180,12 +174,7 @@ internal fun ExpressiveNavigationBar(
     icon: @Composable (Route) -> Unit,
     label: @Composable (Route) -> Unit,
 ) {
-    AnimatedVisibility(
-        visible = !isImeVisible(),
-        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-    ) {
-        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
             routes.forEach { route ->
                 NavigationBarItem(
                     selected = !settingsSelected && route == selectedRoute,
@@ -200,7 +189,6 @@ internal fun ExpressiveNavigationBar(
                 icon = { Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = null) },
                 label = { Text(stringResource(Res.string.route_setting)) },
             )
-        }
     }
 }
 
