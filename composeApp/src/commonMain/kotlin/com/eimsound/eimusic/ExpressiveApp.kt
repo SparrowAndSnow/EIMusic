@@ -196,8 +196,9 @@ private fun ExpressiveShell() {
             },
             label = { Text(routeLabel(it)) },
         ) {
-            // 内容区内的 Box：播放器栏与导航栏右侧对齐，而不是横跨整个窗口
-            Box(Modifier.fillMaxSize()) {
+            // 内容区内的 Box：播放器栏与导航栏右侧对齐，而不是横跨整个窗口；
+            // IME 弹起时连同浮动播放器栏一起抬到键盘上方
+            Box(Modifier.fillMaxSize().imePadding()) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize().statusBarsPadding(),
                     topBar = {
@@ -211,7 +212,7 @@ private fun ExpressiveShell() {
                     },
                 ) { padding ->
                     NavDisplay(
-                        modifier = Modifier.fillMaxSize().padding(padding).padding(bottom = playerBarHeight).imePadding(),
+                        modifier = Modifier.fillMaxSize().padding(padding).padding(bottom = playerBarHeight),
                         backStack = backStack,
                         onBack = { goBack() },
                         entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),

@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.route.Route
 import eimusic.composeapp.generated.resources.Res
@@ -48,6 +49,7 @@ import eimusic.composeapp.generated.resources.settings_fill_24px
 import eimusic.composeapp.generated.resources.menu_24px
 import eimusic.composeapp.generated.resources.navigation_open
 import eimusic.composeapp.generated.resources.navigation_close
+import com.eimsound.eimusic.util.isImeVisible
 import com.eimsound.eimusic.util.onBackHandler
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -122,21 +124,24 @@ internal fun ExpressiveNavigationLayout(
     } else {
         Column(modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) { movableContent() }
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                routes.forEach { route ->
+            // 键盘弹起时收起底栏，把空间全部让给输入区域
+            if (!isImeVisible()) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    routes.forEach { route ->
+                        NavigationBarItem(
+                            selected = !settingsSelected && route == selectedRoute,
+                            onClick = { onSelect(route) },
+                            icon = { icon(route) },
+                            label = { label(route) },
+                        )
+                    }
                     NavigationBarItem(
-                        selected = !settingsSelected && route == selectedRoute,
-                        onClick = { onSelect(route) },
-                        icon = { icon(route) },
-                        label = { label(route) },
+                        selected = settingsSelected,
+                        onClick = onSettings,
+                        icon = { Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = null) },
+                        label = { Text(stringResource(Res.string.route_setting)) },
                     )
                 }
-                NavigationBarItem(
-                    selected = settingsSelected,
-                    onClick = onSettings,
-                    icon = { Icon(painterResource(Res.drawable.settings_fill_24px), contentDescription = null) },
-                    label = { Text(stringResource(Res.string.route_setting)) },
-                )
             }
         }
     }

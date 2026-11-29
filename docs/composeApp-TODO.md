@@ -114,6 +114,11 @@
   - 色板已经是完整的 M3 `ColorScheme`，`EIMusicPalette` 只是 7 个字段的别名。129 处 `palette.xxx` 全部换成 `MaterialTheme.colorScheme.*`（`textPrimary→onSurface`、`textSecondary→onSurfaceVariant`、`accent→primary`、`accentMuted→primaryContainer`、`surfaceRaised→surfaceContainer`、`surfaceGlass→surfaceContainerHigh`、`borderSoft→outlineVariant`），涉及 20 个文件。
   - 删除 `EIMusicPalette`、`DarkPalette`、`LightPalette`、`LocalPalette`，`EIMusicTheme` 不再 provide `LocalPalette`；背景渐变从 `EIMusicGradients` 的写死色改为在 `Theme.kt` 内用 `surface` / `surfaceContainerLow` 组合；`Tokens.kt` 只剩 `EIMusicSpacing`。
   - 验证：2026-11-29 JVM 截图与删除前一致（暖沙底、琥珀主色、绿色音符按钮、播放器栏胶囊均正常）；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **键盘弹起时的空白块**（2026-11-29）
+  - 现象：手机搜索页聚焦输入框后，内容与键盘之间空出一大块背景色，浮动播放器栏消失。
+  - 原因：`imePadding()` 挂在 `NavDisplay` 上，而 `NavDisplay` 下方还有「底部导航栏 + 浮动播放器栏」这两块 chrome。IME inset 是从窗口底部量的整个键盘高度，`NavDisplay` 让出完整键盘高度后，这两块所占的空间又被重复让了一次，于是空出一条 ≈ 底栏高度的背景。
+  - 修法：IME inset 交给同时包含 `Scaffold` 与播放器栏的 `Box`（`Modifier.imePadding()`），内容与浮动播放器栏一起抬到键盘正上方；键盘可见时隐藏底部导航栏。跨平台用新增的 `util/ImeState.kt`：Android actual 读 `WindowInsets.isImeVisible`，desktop / iOS / wasm / Desktop Native 恒为 `false`（commonMain 里不能直接引用 IME inset，桌面和 Native 没有该扩展）。
+  - 验证：手机上键盘弹起时内容紧贴播放器栏、播放器栏贴在键盘上沿、底栏隐藏；收起键盘后底栏与播放器栏恢复原位；桌面 / linuxX64 编译与 desktopNativeApp 链接通过。
 - [x] **手机（RMX8899）实机核对与修复**（2026-11-29）
   - 用 `adb` 装 Debug 包并在 RMX8899（Android 17 / 1080×2354 / 474dpi）逐页截图：首页、搜索、搜索结果、我的、设置、一起听均能打开，无 FATAL 崩溃；暖沙色板、底部 5 项导航、内容宽度浮动播放器栏（音量按平台隐藏）都符合预期。
   - **明文流量被拦**：`network_security_config.xml` 只允许 `10.0.2.2`、`music.126.net`、`localhost`、`127.0.0.1` 明文，而服务端地址、网易云接口与数据源都是运行时配置，实测搜索报 `CLEARTEXT communication to 101.35.119.167 not permitted`。改为 `base-config cleartextTrafficPermitted="true"`（HTTPS 仍走系统校验），搜索、推荐、封面恢复正常。
