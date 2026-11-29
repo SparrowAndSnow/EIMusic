@@ -1,6 +1,6 @@
 package com.eimsound.eimusic.media
 
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.eimsound.eimusic.playback.IMediaPlayerController
 
 /**

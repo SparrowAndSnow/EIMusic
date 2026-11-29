@@ -1,4 +1,4 @@
-package com.eimsound.eimusic.factory
+package com.eimsound.eimusic.resolver.track
 
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.resolver.track.TrackUriResolver

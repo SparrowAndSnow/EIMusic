@@ -2,7 +2,7 @@ package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.Result
-import com.eimsound.eimusic.factory.TrackRepositoryFactory
+import com.eimsound.eimusic.repository.TrackRepositoryFactory
 import com.eimsound.eimusic.music.TrackSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -9,7 +9,7 @@ data class Auth(
     var refreshToken: String = "",
     var expiresIn: Long = 0,
     var user: AuthUser
-): Store{
+){
     companion object{
         val EMPTY = Auth("", "", 0,
             AuthUser("", "", "", ""))

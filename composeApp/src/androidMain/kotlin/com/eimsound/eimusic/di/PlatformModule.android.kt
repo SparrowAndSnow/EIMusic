@@ -10,7 +10,7 @@ import com.eimsound.eimusic.playback.IMediaPlayerController
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.util.UpdateService
 import com.eimsound.eimusic.util.AndroidUpdateService
-import com.eimsound.eimusic.storage.NotificationSettingsStore
+import com.eimsound.eimusic.storage.NotificationSettingsService
 import org.koin.dsl.module
 
 fun platformModule() = module {
@@ -22,7 +22,7 @@ fun platformModule() = module {
     }
     single<IMediaPlayerController>(createdAtStart = true) { AndroidMediaPlayerController(get()) }
     single<NotificationService> {
-        AndroidNotificationService(get<NotificationSettingsStore>().state)
+        AndroidNotificationService(get<NotificationSettingsService>().state)
     }
     single<UpdateService> { AndroidUpdateService(get()) }
 }

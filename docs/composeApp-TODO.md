@@ -2,7 +2,7 @@
 
 > 位置：`docs/composeApp-TODO.md` · 维护规矩见 [`PROJECT_RULES.md`](PROJECT_RULES.md)
 > 持久化改造跟踪。terminalApp 已先迁移到 SQLDelight；composeApp 已完成歌单、最近播放/搜索历史的数据接入和会话恢复，`Settings` / `Auth` / `AppConfig` 仍使用 JSON。
-> 更新：2026-11-28
+> 更新：2026-12-03
 
 ## 背景
 
@@ -21,11 +21,18 @@
 
 ## 已完成
 
+- [x] **持久化接缝收窄，Settings 按用途分组**（2026-12-03）
+  - `IStorage` 只剩 `read(StorageKey) / write(StorageKey, String)`，键的文件名收敛到 `StorageKey` 枚举（`settings.json` / `auth.json` / `eimusic.json`）。JSON 编解码回到各自仓库：`SettingsRepository`、`AuthRepository`、新的 `ConfigRepository`。删除 `Persisted`、`storeKey`、`defaultStore` 和 `StorageExt.kt`，平台实现不再需要反射和泛型。
+  - `Settings` 拆成 `AppearanceSettings` / `PlaybackSettings` / `NotificationSettings` / `NetworkSettings` / `LibrarySettings` 五组，`SettingsRepository` 提供 `updateAppearance` / `updatePlayback` 等分组写入，串行化保持一次读改写。界面只读自己那一组，例如 `settings.current().playback.volume`。
+  - 不再兼容旧版扁平的 `settings.json`，也删掉 `PlaylistService` 的旧歌单迁移；读到不可解析内容时回落到默认值。
+  - 附带修好 `MediaPlayerController.android.kt` 里 `cycle` 的错误包名（`util` 包迁移后遗留）。
+  - 验证：`:shared:jvmTest`、`compileKotlinJvm`、`:composeApp` 的 desktop / linuxX64 / wasmJs / iosSimulatorArm64 / android、`:terminalApp` linuxX64、`:desktopApp`、`:desktopNativeApp` 全部通过。
+
 - [x] **导航侧栏支持展开和收起**
-  - 侧栏顶部依照 Reply 的位置安排菜单和圆角预留按钮，展开后显示带文字的导航抽屉。设置移到侧栏、抽屉和窄窗底栏。
+  - 侧栏顶部依次是菜单按钮和圆角占位按钮，展开后显示带文字的导航抽屉。设置移到侧栏、抽屉和窄窗底栏。
   - Linux Native Debug 链接、JVM Desktop 与 Android Debug 编译通过。Xvfb 验证了菜单展开、Esc 收起、窄窗从底栏进入设置和返回。
 
-- [x] **侧栏采用 Reply 风格的图标导航**
+- [x] **侧栏采用图标式导航**
   - 侧栏以图标呈现四个入口，选中项使用主题色容器。图标继续提供无障碍名称，底栏继续显示文字。
   - Linux Native Debug 链接、JVM Desktop 和 Android Debug 编译通过。Xvfb 验证了侧栏选中态、底栏文字及切换布局时保留搜索输入。
 

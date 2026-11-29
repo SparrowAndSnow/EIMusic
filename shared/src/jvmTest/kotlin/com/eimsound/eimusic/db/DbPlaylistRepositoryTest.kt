@@ -1,11 +1,12 @@
 package com.eimsound.eimusic.db
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.eimsound.eimusic.music.Track
+import com.eimsound.eimusic.music.TrackId
 import com.eimsound.eimusic.music.TrackSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class DbPlaylistRepositoryTest {
     private fun repository(): DbPlaylistRepository {
@@ -14,34 +15,42 @@ class DbPlaylistRepositoryTest {
         return DbPlaylistRepository(EIMusicDatabase(driver))
     }
 
-    private fun track(id: String, source: TrackSource = TrackSource.NETEASE) = DbTrack(
-        id = id,
-        source = source,
-        externalId = id.substringAfter(':'),
-        title = "title-$id",
-        artist = "artist",
-        album = "album",
-        duration = 1000,
+    private fun track(id: String, source: TrackSource = TrackSource.NETEASE) = Track(
+        album = null,
+        artists = emptyList(),
+        duration = null,
+        id = TrackId(source, id.substringAfter(':')),
+        name = "title-$id",
         uri = null,
-        artUrl = null,
+        source = source,
     )
 
     @Test
     fun localPlaylistCrudKeepsOrder() {
         val repo = repository()
         val playlist = repo.createLocal("Mix")
-        assertTrue(playlist.editable)
+        val playlistId = playlist.id.id
 
-        repo.addTrack(playlist.id, track("netease:1"))
-        repo.addTrack(playlist.id, track("netease:2"))
-        repo.addTrack(playlist.id, track("netease:3"))
-        assertEquals(listOf("netease:1", "netease:2", "netease:3"), repo.tracks(playlist.id).map { it.id })
+        repo.addTrack(playlistId, track("netease:1"))
+        repo.addTrack(playlistId, track("netease:2"))
+        repo.addTrack(playlistId, track("netease:3"))
+        assertEquals(
+            listOf("title-netease:1", "title-netease:2", "title-netease:3"),
+            repo.tracks(playlistId).map { it.name },
+        )
 
-        repo.moveTrack(playlist.id, 2, 0)
-        assertEquals(listOf("netease:3", "netease:1", "netease:2"), repo.tracks(playlist.id).map { it.id })
+        repo.moveTrack(playlistId, 2, 0)
+        assertEquals(
+            listOf("title-netease:3", "title-netease:1", "title-netease:2"),
+            repo.tracks(playlistId).map { it.name },
+        )
 
-        repo.removeTrack(playlist.id, "netease:1")
-        assertEquals(listOf("netease:3", "netease:2"), repo.tracks(playlist.id).map { it.id })
+        val second = repo.tracks(playlistId).first { it.name == "title-netease:1" }
+        repo.removeTrack(playlistId, second.id.toString())
+        assertEquals(
+            listOf("title-netease:3", "title-netease:2"),
+            repo.tracks(playlistId).map { it.name },
+        )
     }
 
     @Test
@@ -53,22 +62,23 @@ class DbPlaylistRepositoryTest {
             name = "Imported",
             importedTracks = listOf(track("netease:1"), track("netease:2")),
         )
-        assertTrue(!imported.editable)
-        assertFailsWith<IllegalStateException> { repo.addTrack(imported.id, track("netease:3")) }
+        val importedId = imported.id.id
+        assertFailsWith<IllegalStateException> { repo.addTrack(importedId, track("netease:3")) }
 
         repo.importPlaylist(TrackSource.NETEASE, "42", "Imported v2", listOf(track("netease:3")))
-        assertEquals(listOf("netease:3"), repo.tracks(imported.id).map { it.id })
-        assertEquals("Imported v2", repo.playlist(imported.id)?.name)
+        assertEquals(listOf("title-netease:3"), repo.tracks(importedId).map { it.name })
+        assertEquals("Imported v2", repo.playlist(importedId)?.playlist?.name)
     }
 
     @Test
     fun localPlaylistCanMixSources() {
         val repo = repository()
         val playlist = repo.createLocal("Mixed")
-        repo.addTrack(playlist.id, track("netease:1", TrackSource.NETEASE))
-        repo.addTrack(playlist.id, track("spotify:abc", TrackSource.SPOTIFY))
-        repo.addTrack(playlist.id, track("local:x", TrackSource.LOCAL))
-        assertEquals(3, repo.tracks(playlist.id).size)
-        assertEquals(TrackSource.SPOTIFY, repo.tracks(playlist.id)[1].source)
+        val playlistId = playlist.id.id
+        repo.addTrack(playlistId, track("netease:1", TrackSource.NETEASE))
+        repo.addTrack(playlistId, track("spotify:abc", TrackSource.SPOTIFY))
+        repo.addTrack(playlistId, track("local:x", TrackSource.LOCAL))
+        assertEquals(3, repo.tracks(playlistId).size)
+        assertEquals(TrackSource.SPOTIFY, repo.tracks(playlistId)[1].source)
     }
 }

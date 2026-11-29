@@ -2,7 +2,8 @@ package com.eimsound.eimusic.di
 
 import com.eimsound.eimusic.AppVersion
 import com.eimsound.eimusic.config.AppConfig
-import com.eimsound.eimusic.auth.AuthStore
+import com.eimsound.eimusic.auth.AuthRepository
+import com.eimsound.eimusic.auth.AuthService
 import com.eimsound.eimusic.data.InMemoryRepositories
 import com.eimsound.eimusic.db.DbLibraryRepository
 import com.eimsound.eimusic.db.DbPlaylistRepository
@@ -11,11 +12,11 @@ import com.eimsound.eimusic.db.EIMusicDatabase
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
 import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.factory.ShareLinkResolverFactory
-import com.eimsound.eimusic.factory.TrackRepositoryFactory
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.share.ShareLinkResolverFactory
+import com.eimsound.eimusic.repository.TrackRepositoryFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.eimsound.eimusic.getPlatform
-import com.eimsound.eimusic.local.LocalStore
+import com.eimsound.eimusic.local.LocalService
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.network.AuthApi
 import com.eimsound.eimusic.network.AuthApiImpl
@@ -28,8 +29,8 @@ import com.eimsound.eimusic.network.RequestUrlProvider
 import com.eimsound.eimusic.network.TogetherWebSocketClient
 import com.eimsound.eimusic.network.UpdateApi
 import com.eimsound.eimusic.playback.PlaybackEventBridge
-import com.eimsound.eimusic.playback.PlaybackStore
-import com.eimsound.eimusic.playlist.PlaylistStore
+import com.eimsound.eimusic.playback.PlaybackService
+import com.eimsound.eimusic.playlist.PlaylistService
 import com.eimsound.eimusic.repository.NeteaseTrackRepository
 import com.eimsound.eimusic.repository.TrackRepository
 import com.eimsound.eimusic.resolver.share.NeteaseShareLinkResolver
@@ -37,11 +38,12 @@ import com.eimsound.eimusic.resolver.share.ShareLinkResolver
 import com.eimsound.eimusic.resolver.track.LocalUriResolver
 import com.eimsound.eimusic.resolver.track.NeteaseUriResolver
 import com.eimsound.eimusic.resolver.track.TrackUriResolver
-import com.eimsound.eimusic.search.SearchStore
+import com.eimsound.eimusic.search.SearchService
 import com.eimsound.eimusic.storage.IStorage
-import com.eimsound.eimusic.storage.NotificationSettingsStore
-import com.eimsound.eimusic.storage.get
-import com.eimsound.eimusic.together.TogetherStore
+import com.eimsound.eimusic.storage.SettingsRepository
+import com.eimsound.eimusic.storage.NotificationSettingsService
+import com.eimsound.eimusic.storage.ConfigRepository
+import com.eimsound.eimusic.together.TogetherService
 import com.eimsound.eimusic.together.TogetherSyncManager
 import com.eimsound.eimusic.util.UpdateService
 import com.eimsound.eimusic.util.loadTrackFiles
@@ -52,6 +54,7 @@ import com.eimsound.eimusic.viewmodel.LocalViewModel
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.PlayerViewModel
 import com.eimsound.eimusic.viewmodel.PlayingListViewModel
+import com.eimsound.eimusic.viewmodel.SearchLandingViewModel
 import com.eimsound.eimusic.viewmodel.SearchResultViewModel
 import com.eimsound.eimusic.viewmodel.SettingViewModel
 import com.eimsound.eimusic.viewmodel.TrackListViewModel
@@ -71,19 +74,22 @@ import org.koin.dsl.module
 
 /** 服务端地址、数据源和通知设置的持久化。 */
 val configModule = module {
-    single<AppConfig> { get<IStorage>().get(AppConfig()) }
-    single { NotificationSettingsStore(get()) }
+    single { SettingsRepository(get()) }
+    single { ConfigRepository(get()) }
+    single<AppConfig> { get<ConfigRepository>().current() }
+    single { NotificationSettingsService(get()) }
 }
 
 /** 登录态。 */
 val authModule = module {
-    single<AuthStore> { AuthStore(lazy { get() }, get()) }
+    single<AuthRepository> { AuthRepository(get()) }
+    single<AuthService> { AuthService(get(), lazy { get() }) }
 }
 
 /** 一起听的同步与状态。 */
 val togetherModule = module {
     single<TogetherSyncManager> { TogetherSyncManager(get(), get()) }
-    single { TogetherStore(get(), get(), get()) }
+    single { TogetherService(get(), get(), get()) }
 }
 
 /** SQLDelight 数据库与仓储；Wasm 改用 [inMemoryModule]。 */
@@ -137,11 +143,11 @@ val repositoryModule = module {
 
 /** 应用状态容器（播放、搜索、歌单、本地曲库）。 */
 val storeModule = module {
-    single { PlaybackStore(get(), get(), get(), get(), get(), Dispatchers.Default) }
+    single { PlaybackService(get(), get(), get(), get(), get(), Dispatchers.Default) }
     single(createdAtStart = true) { PlaybackEventBridge(get(), get(), Dispatchers.Default) }
-    single { SearchStore(get(), get()) }
-    single { PlaylistStore(get(), get(), get(), get()) }
-    single { LocalStore(get(), ::loadTrackFiles) }
+    single { SearchService(get(), get()) }
+    single { PlaylistService(get(), get(), get(), get()) }
+    single { LocalService(get(), ::loadTrackFiles) }
 }
 
 /**
@@ -161,6 +167,7 @@ val viewModelModule = module {
     viewModel { LocalViewModel(get()) }
     viewModel { UpdateViewModel(get(), AppVersion.VERSION_NAME, getPlatform().type) }
     viewModel { SearchResultViewModel(get()) }
+    viewModel { SearchLandingViewModel(get()) }
 }
 
 fun featureModules(): List<Module> = listOf(

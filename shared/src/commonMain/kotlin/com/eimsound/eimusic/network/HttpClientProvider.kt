@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.network
 
 import com.eimsound.eimusic.auth.AuthResponse
-import com.eimsound.eimusic.auth.AuthStore
+import com.eimsound.eimusic.auth.AuthService
 import com.eimsound.eimusic.auth.RefreshRequest
 import com.eimsound.eimusic.network.models.NetworkResult
 import com.eimsound.eimusic.serialization.Json
@@ -28,7 +28,7 @@ import io.ktor.serialization.kotlinx.json.json
  */
 class HttpClientProvider(
     private val refreshTokenUrl: String,
-    private val authSore: AuthStore
+    private val authSore: AuthService
 ) {
     /** 不带 EIMusic Bearer Token 的客户端，用于 GitHub 等第三方公开 API。 */
     val anonymousClient: HttpClient by lazy {

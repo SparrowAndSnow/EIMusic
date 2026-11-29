@@ -251,4 +251,5 @@
     <string name="together_offline">Offline</string>
     <string name="setting_dynamic_color">System colors</string>
     <string name="setting_dynamic_color_desc">Use wallpaper-based colors instead of the built-in palette</string>
+    <string name="search_no_results">No matching tracks</string>
 </resources>

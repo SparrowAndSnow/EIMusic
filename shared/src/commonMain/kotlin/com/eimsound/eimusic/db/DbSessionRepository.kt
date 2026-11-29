@@ -1,5 +1,6 @@
 package com.eimsound.eimusic.db
 
+import com.eimsound.eimusic.music.Track as DomainTrack
 import com.eimsound.eimusic.music.TrackSource
 
 data class DbSession(
@@ -14,12 +15,12 @@ class DbSessionRepository(
     private val session get() = db.sessionQueries
     private val tracks get() = db.trackQueries
 
-    override fun load(): DbSession {
+    override fun load(): SessionSnapshot {
         val row = session.selectSession().executeAsOneOrNull()
-        return DbSession(
+        return SessionSnapshot(
             lastTab = row?.last_tab?.toInt() ?: 0,
             currentTrackId = row?.current_track_id,
-            queue = session.selectQueue().executeAsList().map(::toTrack),
+            queue = session.selectQueue().executeAsList().map { toTrack(it).toDomain() },
         )
     }
 
@@ -28,10 +29,11 @@ class DbSessionRepository(
         session.upsertSession(lastTab.toLong(), currentTrackId)
     }
 
-    override fun savePlayback(queue: List<DbTrack>, currentTrackId: String?) {
+    override fun savePlayback(queue: List<DomainTrack>, currentTrackId: String?) {
+        val dbQueue = queue.map { it.toDbTrack() }
         val existingTab = session.selectSession().executeAsOneOrNull()?.last_tab?.toInt() ?: 0
         db.transaction {
-            queue.forEach { track ->
+            dbQueue.forEach { track ->
                 tracks.upsertTrack(
                     id = track.id,
                     source = track.source.name,
@@ -46,7 +48,7 @@ class DbSessionRepository(
             }
             session.upsertSession(existingTab.toLong(), currentTrackId)
             session.deleteQueueItems()
-            queue.forEachIndexed { index, track ->
+            dbQueue.forEachIndexed { index, track ->
                 session.insertQueueItem(index.toLong(), track.id)
             }
         }

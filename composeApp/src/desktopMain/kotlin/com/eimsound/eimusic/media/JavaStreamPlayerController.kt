@@ -2,7 +2,7 @@ package com.eimsound.eimusic.media
 
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlaybackEvent
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.eimsound.eimusic.music.PlayMode
 import com.eimsound.eimusic.music.PlayerState
 import com.eimsound.eimusic.music.Track

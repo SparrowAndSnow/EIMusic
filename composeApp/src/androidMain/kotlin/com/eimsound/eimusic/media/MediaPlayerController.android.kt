@@ -11,7 +11,7 @@ import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.session.SessionCommand
 import com.eimsound.eimusic.EIMusicMediaController
-import com.eimsound.eimusic.cycle
+import com.eimsound.eimusic.util.cycle
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.PlaybackEvent
@@ -21,7 +21,7 @@ import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackId
 import com.eimsound.eimusic.together.PlayState
 import com.eimsound.eimusic.together.SyncState
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.eimsound.eimusic.playback.IMediaPlayerController
 import com.eimsound.eimusic.playback.PlaybackOrigin
 import com.eimsound.eimusic.playback.toEventSource

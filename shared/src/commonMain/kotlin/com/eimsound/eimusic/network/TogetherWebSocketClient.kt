@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.network
 
 import com.eimsound.eimusic.auth.AuthState
-import com.eimsound.eimusic.auth.AuthStore
+import com.eimsound.eimusic.auth.AuthRepository
 import com.eimsound.eimusic.together.Channel
 import com.eimsound.eimusic.together.ChannelEvent
 import com.eimsound.eimusic.together.ChannelMessage
@@ -46,7 +46,7 @@ import kotlin.time.Duration.Companion.seconds
 class TogetherWebSocketClient(
     private val baseUrl: String = "ws://localhost:8080",
     private val client: HttpClientProvider,
-    private val authStore: AuthStore
+    private val authStore: AuthRepository
 ) {
     private var session: DefaultClientWebSocketSession? = null
     private val eventChannel = MutableSharedFlow<ChannelEvent>()

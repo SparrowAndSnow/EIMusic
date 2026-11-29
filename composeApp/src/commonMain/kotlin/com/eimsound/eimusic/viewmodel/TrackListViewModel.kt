@@ -7,14 +7,14 @@ import com.eimsound.eimusic.music.AddTrackStrategy
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.playback.IMediaPlayerController
-import com.eimsound.eimusic.playback.PlaybackStore
+import com.eimsound.eimusic.playback.PlaybackService
 import com.eimsound.eimusic.util.clipEntryOf
 import kotlinx.coroutines.launch
 
-/** 列表 UI 适配：播放/入队直接走共享 PlaybackStore，避免依赖 EventBus 时序。 */
+/** 列表 UI 适配：播放/入队直接走共享 PlaybackService，避免依赖 EventBus 时序。 */
 class TrackListViewModel(
     val controller: IMediaPlayerController,
-    private val playbackStore: PlaybackStore,
+    private val playbackStore: PlaybackService,
 ) : AppViewModel() {
     val state = controller.state
 

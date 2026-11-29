@@ -2,7 +2,7 @@ package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.Result
-import com.eimsound.eimusic.search.SearchStore
+import com.eimsound.eimusic.search.SearchService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -20,7 +20,7 @@ data class SearchResultState(
 )
 
 class SearchResultViewModel(
-    private val store: SearchStore,
+    private val service: SearchService,
 ) : AppViewModel() {
     private val _state = MutableStateFlow(SearchResultState())
     val state: StateFlow<SearchResultState> = _state.asStateFlow()
@@ -33,10 +33,11 @@ class SearchResultViewModel(
 
         _state.value = SearchResultState(query = keyword, loading = keyword.isNotBlank())
         if (keyword.isBlank()) return
+        service.recordSearch(keyword)
 
         searchJob = viewModelScope.launch {
             val completed = try {
-                when (val result = store.searchTracks(keyword)) {
+                when (val result = service.searchTracks(keyword)) {
                     is Result.Success -> SearchResultState(query = keyword, tracks = result.data)
                     is Result.Error -> SearchResultState(query = keyword, error = result.message)
                 }

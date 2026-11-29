@@ -1,5 +1,6 @@
 package com.eimsound.eimusic.db
 
+import com.eimsound.eimusic.music.Track as DomainTrack
 import com.eimsound.eimusic.music.TrackSource
 import kotlin.time.Clock
 
@@ -9,23 +10,24 @@ class DbLibraryRepository(
     private val recent get() = db.recentQueries
     private val tracks get() = db.trackQueries
 
-    override fun recentTracks(limit: Int): List<DbTrack> =
-        recent.selectRecent(limit.toLong()).executeAsList().map(::toTrack)
+    override fun recentTracks(limit: Int): List<DomainTrack> =
+        recent.selectRecent(limit.toLong()).executeAsList().map { toTrack(it).toDomain() }
 
-    override fun recordRecent(track: DbTrack) {
+    override fun recordRecent(track: DomainTrack) {
+        val row = track.toDbTrack()
         db.transaction {
             tracks.upsertTrack(
-                id = track.id,
-                source = track.source.name,
-                external_id = track.externalId,
-                title = track.title,
-                artist = track.artist,
-                album = track.album,
-                duration = track.duration,
-                uri = track.uri,
-                art_url = track.artUrl,
+                id = row.id,
+                source = row.source.name,
+                external_id = row.externalId,
+                title = row.title,
+                artist = row.artist,
+                album = row.album,
+                duration = row.duration,
+                uri = row.uri,
+                art_url = row.artUrl,
             )
-            recent.upsertRecent(track.id, Clock.System.now().toEpochMilliseconds())
+            recent.upsertRecent(row.id, Clock.System.now().toEpochMilliseconds())
         }
     }
 

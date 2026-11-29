@@ -24,7 +24,7 @@ import com.eimsound.eimusic.events.PlaybackEvent
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackId
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope

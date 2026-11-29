@@ -4,7 +4,7 @@ import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlaybackEvent
 import com.eimsound.eimusic.events.PlayingListEvent
-import com.eimsound.eimusic.factory.TrackUriResolverFactory
+import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
 import com.eimsound.eimusic.music.AddTrackStrategy
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.PlayMode

@@ -228,7 +228,7 @@ private fun RailEntry(
     }
 }
 
-/** Reply 右上角的标志性音符按钮，用途待定。 */
+/** 侧栏顶部的标志性音符按钮，用途待定。 */
 @Composable
 private fun MusicButton() {
     OutlinedButton(

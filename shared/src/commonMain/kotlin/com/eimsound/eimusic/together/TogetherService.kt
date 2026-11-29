@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.together
 
 import com.eimsound.eimusic.auth.AuthState
-import com.eimsound.eimusic.auth.AuthStore
+import com.eimsound.eimusic.auth.AuthRepository
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlaybackEvent
@@ -38,10 +38,10 @@ data class TogetherState(
  * 与壳无关的一起听逻辑：连接、频道、聊天、播放/队列事件转发。
  * terminalApp 和 composeApp 都只保留薄适配层。
  */
-class TogetherStore(
+class TogetherService(
     private val webSocketClient: TogetherWebSocketClient,
     private val syncManager: TogetherSyncManager,
-    private val authStore: AuthStore,
+    private val authStore: AuthRepository,
     private val log: (String) -> Unit = {},
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {

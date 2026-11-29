@@ -1,4 +1,4 @@
-package com.eimsound.eimusic
+package com.eimsound.eimusic.util
 
 fun Int.cycle(min: Int, max: Int): Int {
     return when {

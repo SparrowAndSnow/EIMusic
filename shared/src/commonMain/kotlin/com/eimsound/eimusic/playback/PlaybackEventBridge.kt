@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 /**
  * 共享的播放事件桥。
  *
- * 本地 UI 直接调用 [PlaybackStore]；这里只处理：
+ * 本地 UI 直接调用 [PlaybackService]；这里只处理：
  * - Remote：来自 Together/远端的播放与队列事件；
  * - System：Android 媒体通知等系统入口；
  * - 平台播放器产生的事件：转发到 EventBus，供 Together 同步使用。
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
  */
 class PlaybackEventBridge(
     private val controller: IMediaPlayerController,
-    private val store: PlaybackStore,
+    private val store: PlaybackService,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
