@@ -16,7 +16,8 @@ import androidx.compose.ui.Modifier
 @Composable
 fun EIMusicTheme(content: @Composable () -> Unit) {
     val isDark = Theme.current
-    val color = if (isDark) DarkColorScheme else LightColorScheme
+    // 系统配色可用时优先用它（Android 12+ 的 Material You），否则用内置暖沙色板
+    val color = systemColorScheme(isDark) ?: if (isDark) DarkColorScheme else LightColorScheme
     CompositionLocalProvider(
         LocalMotion provides EIMusicMotion(),
         LocalRadii provides EIMusicRadii(),
