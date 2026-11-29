@@ -1,5 +1,6 @@
 package com.eimsound.eimusic.views.components
 
+import com.eimsound.eimusic.layout.PageHorizontalPadding
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -41,7 +42,7 @@ fun LibraryPane(
 ) {
     val autoHideHeaderState = rememberAutoHideHeaderState()
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize().padding(horizontal = PageHorizontalPadding)
     ) {
         AnimatedVisibility(
             visible = autoHideHeaderState.isVisible,

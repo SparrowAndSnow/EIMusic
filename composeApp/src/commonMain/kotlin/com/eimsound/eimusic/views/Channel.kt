@@ -1,5 +1,6 @@
 package com.eimsound.eimusic.views
 
+import com.eimsound.eimusic.layout.PageHorizontalPadding
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.background
@@ -166,7 +167,7 @@ private fun ChannelSelectionScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(horizontal = PageHorizontalPadding, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(

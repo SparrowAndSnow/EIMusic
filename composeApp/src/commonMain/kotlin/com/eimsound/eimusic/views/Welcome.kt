@@ -1,5 +1,6 @@
 package com.eimsound.eimusic.views
 
+import com.eimsound.eimusic.layout.PageHorizontalPadding
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -59,7 +60,7 @@ fun WelcomeView() {
         ) {
             Column {
                 HomeHeroCard(
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = PageHorizontalPadding),
                     title = heroTrack?.name ?: stringResource(Res.string.welcome_daily_spotlight),
                     subtitle = heroTrack?.artists?.joinToString(", ") { it.name.orEmpty() }
                         ?: stringResource(Res.string.welcome_daily_spotlight_desc),
@@ -71,7 +72,7 @@ fun WelcomeView() {
                     isLoading = uiState.isLoading,
                 )
 
-                Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                Column(modifier = Modifier.padding(horizontal = PageHorizontalPadding)) {
                     if (recentTracks.isNotEmpty()) {
                         HomeSection(
                             title = stringResource(Res.string.welcome_recently_played),
@@ -114,7 +115,7 @@ fun WelcomeView() {
 
             else -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = PageHorizontalPadding),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     TrackList(

@@ -1,5 +1,6 @@
 package com.eimsound.eimusic.views
 
+import com.eimsound.eimusic.layout.PageHorizontalPadding
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
@@ -9,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -124,6 +126,7 @@ fun SettingContent(content: LazyListScope.() -> Unit) {
             .nestedScroll(nestedScrollConnection),
         userScrollEnabled = true,
         flingBehavior = ScrollableDefaults.flingBehavior(),
+        contentPadding = PaddingValues(horizontal = PageHorizontalPadding, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         content()

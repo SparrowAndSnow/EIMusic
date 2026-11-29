@@ -1,5 +1,6 @@
 package com.eimsound.eimusic.views
 
+import com.eimsound.eimusic.layout.PageHorizontalPadding
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
@@ -181,7 +182,7 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
         )
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(horizontal = PageHorizontalPadding)) {
         val compact = maxWidth < 600.dp
         Column(
             modifier = Modifier.fillMaxSize(),
