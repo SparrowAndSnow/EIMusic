@@ -1,5 +1,8 @@
 package com.eimsound.eimusic.views
 
+import com.eimsound.eimusic.layout.PageHorizontalPadding
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -7,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import com.eimsound.eimusic.util.platformShowsAdvancedSettings
 import com.eimsound.eimusic.util.rememberAutoHideHeaderConnection
 import com.eimsound.eimusic.util.rememberAutoHideHeaderState
 import com.eimsound.eimusic.viewmodel.AuthViewModel
@@ -42,26 +47,10 @@ import com.eimsound.eimusic.views.components.setting.SettingNotification
 import com.eimsound.eimusic.views.components.setting.SettingProxy
 import com.eimsound.eimusic.views.components.setting.SettingTheme
 import com.eimsound.eimusic.views.components.setting.SettingUpdate
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SettingView(showLoginDialog: Boolean) {
-    DisplaySettingView(showLoginDialog)
-}
-
-@Composable
-expect fun DisplaySettingView(
-    showLoginDialog: Boolean,
-)
-
-@Composable
-fun CommonSettingView(
-    showLoginDialog: Boolean,
-    displayTheme: Boolean = true,
-    displayLanguage: Boolean = true,
-    displayProxy: Boolean = true,
-    displayLocalPath: Boolean = true
-) {
+    val advanced = platformShowsAdvancedSettings
     val settingViewModel = koinViewModel<SettingViewModel>()
     val authViewModel = koinViewModel<AuthViewModel>()
     val updateViewModel = koinViewModel<UpdateViewModel>()
@@ -78,9 +67,11 @@ fun CommonSettingView(
             item(1) {
                 SettingAccount(authState, authViewModel::login, authViewModel::logout, showLoginDialog)
             }
-            if (displayTheme) item(2) {
+            item(2) {
                 SettingTheme(
-                    themeState, settingViewModel::setThemeFollowSystem, settingViewModel::setDarkMode
+                    themeState = themeState,
+                    onThemeSelected = settingViewModel::updateTheme,
+                    onDynamicColorChanged = settingViewModel::setDynamicColor,
                 )
             }
             item(3){
@@ -89,19 +80,18 @@ fun CommonSettingView(
                     settingViewModel::setNotificationSoundEnabled
                 )
             }
-            if (displayLanguage) item(4) {
+            if (advanced) item(4) {
                 SettingLanguage(languageState, settingViewModel::setLanguage)
             }
-            if (displayProxy) item(5) {
+            if (advanced) item(5) {
                 SettingProxy(proxyState, settingViewModel::updateProxy)
             }
             item(6) {
                 SettingConfig(configState, configViewModel::save)
             }
-            if (displayLocalPath) item(7) {
+            if (advanced) item(7) {
                 SettingLocalPath(
                     localPathsState,
-                    settingViewModel::onOpenDirectoryPicker,
                     settingViewModel::addLocalPath,
                     settingViewModel::removeLocalPath,
                 )
@@ -140,6 +130,7 @@ fun SettingContent(content: LazyListScope.() -> Unit) {
             .nestedScroll(nestedScrollConnection),
         userScrollEnabled = true,
         flingBehavior = ScrollableDefaults.flingBehavior(),
+        contentPadding = PaddingValues(horizontal = PageHorizontalPadding, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         content()
@@ -152,15 +143,15 @@ fun SettingSection(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
     ) {
         Column(Modifier.padding(vertical = 4.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
             )
             content()
         }

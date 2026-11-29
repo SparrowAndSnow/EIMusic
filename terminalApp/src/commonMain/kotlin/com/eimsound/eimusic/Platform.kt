@@ -7,3 +7,6 @@ package com.eimsound.eimusic
  * "linux" / "windows" / "osx"。
  */
 expect fun currentOsName(): String
+
+/** Platform-specific temporary cache directory for playback. */
+expect fun defaultCacheDir(): String

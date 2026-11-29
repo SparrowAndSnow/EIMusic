@@ -1,6 +1,8 @@
 package com.eimsound.eimusic.components
 
 import androidx.compose.foundation.layout.Column
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -17,13 +19,11 @@ import com.eimsound.eimusic.music.AddTrackStrategy
 import com.eimsound.eimusic.music.Artist
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.util.AutoHideHeaderState
 import com.eimsound.eimusic.util.rememberAutoHideHeaderState
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.TrackListViewModel
 import com.eimsound.eimusic.views.components.my.LocalPlaylistPickerDialog
-import org.koin.compose.viewmodel.koinViewModel
 import kotlin.reflect.KProperty1
 
 @Composable
@@ -47,7 +47,6 @@ fun TrackList(
     onDownload: ((Track) -> Unit)? = null,
     onShare: ((Track) -> Unit)? = null
 ) {
-    val palette = LocalPalette.current
     val lazyListState = rememberLazyListState()
     val trackListViewModel = koinViewModel<TrackListViewModel>()
     val state by trackListViewModel.state.collectAsState()
@@ -65,7 +64,7 @@ fun TrackList(
             onRefresh = onRefresh,
             list = tracks,
             key = key,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp)
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp)
         ) { track ->
             TrackItem(
                 track = track,

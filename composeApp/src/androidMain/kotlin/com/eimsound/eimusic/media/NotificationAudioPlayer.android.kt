@@ -10,24 +10,24 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.eimsound.eimusic.AppStateProvider
-import com.eimsound.eimusic.EIMusicApplication
+import com.eimsound.eimusic.AndroidAppContext
 import com.eimsound.eimusic.composeapp.R
-import com.eimsound.eimusic.viewmodel.NotificationState
+import com.eimsound.eimusic.storage.NotificationState
 import kotlinx.coroutines.flow.StateFlow
 
-actual class NotificationService actual constructor(
+class AndroidNotificationService(
     private val state: StateFlow<NotificationState>,
-) {
+) : NotificationService {
     private fun playNotificationSound() {
         !AppStateProvider.isAppInForeground || return
 
         val notification = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        val r = RingtoneManager.getRingtone(EIMusicApplication.instance, notification)
+        val r = RingtoneManager.getRingtone(AndroidAppContext.application, notification)
         r.play()
     }
 
     private fun backgroundNotify(title: String, content: String, sound: Boolean) {
-        val context = EIMusicApplication.instance
+        val context = AndroidAppContext.application
         // 关键：如果 Activity 已经在运行，则直接唤醒它，而不是新建
         val intent = (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return).apply {
             action = Intent.ACTION_MAIN
@@ -38,7 +38,7 @@ actual class NotificationService actual constructor(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val builder = NotificationCompat.Builder(context, EIMusicApplication.NEW_MESSAGE_CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, AndroidAppContext.NEW_MESSAGE_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(content)
@@ -67,13 +67,13 @@ actual class NotificationService actual constructor(
         }
     }
 
-    actual suspend fun notify(title: String, content: String) {
+    override suspend fun notify(title: String, content: String) {
         state.value.enabledNotification || return
         !AppStateProvider.isAppInForeground || return
         backgroundNotify(title, content, state.value.enabledNotificationSound)
     }
 
-    actual suspend fun playSound() {
+    override suspend fun playSound() {
         playNotificationSound()
     }
 }

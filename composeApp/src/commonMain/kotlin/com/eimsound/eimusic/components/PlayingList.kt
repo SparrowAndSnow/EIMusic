@@ -1,5 +1,7 @@
 package com.eimsound.eimusic.components
 
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,16 +17,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.viewmodel.MyViewModel
 import com.eimsound.eimusic.viewmodel.PlayingListViewModel
 import com.eimsound.eimusic.views.components.my.LocalPlaylistPickerDialog
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.delete_24px
 import eimusic.composeapp.generated.resources.my_location_fill_24px
+import eimusic.composeapp.generated.resources.queue_clear
+import eimusic.composeapp.generated.resources.queue_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.viewmodel.koinViewModel
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PlayingList() {
@@ -34,7 +37,6 @@ fun PlayingList() {
     val myState by myViewModel.state.collectAsState()
     var pickerTrack by remember { mutableStateOf<Track?>(null) }
     val lazyListState = rememberLazyListState()
-    val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize()) {
@@ -44,16 +46,16 @@ fun PlayingList() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Queue",
+                text = stringResource(Res.string.queue_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = palette.textPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Row {
                 IconButton(onClick = { playingListViewModel.sendClearQueue() }) {
                     Icon(
                         painter = painterResource(Res.drawable.delete_24px),
-                        contentDescription = "Clear queue",
-                        tint = palette.textSecondary
+                        contentDescription = stringResource(Res.string.queue_clear),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = {
@@ -66,7 +68,7 @@ fun PlayingList() {
                     Icon(
                         painter = painterResource(Res.drawable.my_location_fill_24px),
                         contentDescription = null,
-                        tint = palette.textSecondary
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

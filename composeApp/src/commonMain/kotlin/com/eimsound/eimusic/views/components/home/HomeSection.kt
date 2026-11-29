@@ -10,14 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.eimsound.eimusic.theme.LocalPalette
 
 @Composable
 fun HomeSection(
     title: String,
     caption: String,
 ) {
-    val palette = LocalPalette.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -25,7 +23,7 @@ fun HomeSection(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom
     ) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge, color = palette.textPrimary)
-        Text(text = caption, style = MaterialTheme.typography.labelMedium, color = palette.textSecondary)
+        Text(text = title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text(text = caption, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

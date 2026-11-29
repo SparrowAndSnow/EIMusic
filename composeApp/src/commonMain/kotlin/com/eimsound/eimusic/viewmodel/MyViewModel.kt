@@ -1,7 +1,6 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import com.eimsound.eimusic.Result
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.playlist.PlaylistStore
@@ -23,7 +22,7 @@ data class MyState(
 /** composeApp 的薄壳：歌单逻辑在 shared PlaylistStore。 */
 class MyViewModel(
     private val store: PlaylistStore,
-) : ViewModel() {
+) : AppViewModel() {
     private val _state = MutableStateFlow(MyState())
     val state: StateFlow<MyState> = _state.asStateFlow()
 
@@ -45,12 +44,14 @@ class MyViewModel(
 
     fun load() = store.load()
     fun add(url: String) = store.addPlaylist(url)
-    fun createLocalPlaylist(name: String) = store.createLocalPlaylist(name)
+    suspend fun createLocalPlaylistResult(name: String) = store.createLocalPlaylistResult(name)
     fun addTrackToPlaylist(playlistId: String, track: Track) = store.addTrackToPlaylist(playlistId, track)
     fun removeTrackAt(index: Int) = store.removeTrackAt(index)
     fun moveTrack(from: Int, to: Int) = store.moveTrack(from, to)
     fun remove(mediaList: MediaList) = store.removePlaylist(mediaList)
     fun refreshMediaList(mediaList: MediaList) = store.refreshPlaylist(mediaList)
-    fun selectMediaList(mediaList: MediaList) = store.selectPlaylist(mediaList)
+    suspend fun selectMediaListResult(mediaList: MediaList): Result<List<Track>> =
+        store.selectPlaylistResult(mediaList)
+    fun clearSelectedMediaList() = store.clearSelectedPlaylist()
     fun clearError() = store.clearError()
 }

@@ -22,10 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.PlayMode
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.util.pulsatingEffect
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.pause_circle_fill_24px
@@ -48,7 +48,6 @@ fun TimeDisplay(
     isDragging: Boolean,
     draggingPosition: Duration
 ) {
-    val palette = LocalPalette.current
 
     Row(modifier = modifier) {
         Text(
@@ -58,13 +57,13 @@ fun TimeDisplay(
                 position.toString()
             },
             style = MaterialTheme.typography.labelSmall,
-            color = palette.textSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text(text = " / ", style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
+        Text(text = " / ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             text = duration.toString(),
             style = MaterialTheme.typography.labelSmall,
-            color = palette.textSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -77,7 +76,6 @@ fun PlayerSlider(
     onValueChangeFinished: (Float) -> Unit,
     onValueChange: (Float) -> Unit = {},
 ) {
-    val palette = LocalPalette.current
     var progress by remember { mutableStateOf(value) }
     var isDragging by remember { mutableStateOf(false) }
 
@@ -89,7 +87,7 @@ fun PlayerSlider(
         if (!isDragging) progress = value
     }
 
-    Column(modifier = Modifier.fillMaxWidth().height(34.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Slider(
             modifier = Modifier.pulsatingEffect(
                 animatedProgress,
@@ -109,8 +107,8 @@ fun PlayerSlider(
                 isDragging = false
             },
             colors = SliderDefaults.colors(
-                thumbColor = palette.accent,
-                activeTrackColor = palette.accent,
+                thumbColor = MaterialTheme.colorScheme.primary,
+                activeTrackColor = MaterialTheme.colorScheme.primary,
                 inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
         )
@@ -133,7 +131,7 @@ fun PlayerSlider(
 //                        .fillMaxHeight()
 //                        .fillMaxWidth(animatedBuffer)
 //                        .clip(RoundedCornerShape(2.dp))
-//                        .background(palette.textSecondary)
+//                        .background(MaterialTheme.colorScheme.onSurfaceVariant)
 //                )
 //            }
 //        }
@@ -146,7 +144,6 @@ fun PlayModeButton(
     playMode: PlayMode,
     onPlayModeChanged: () -> Unit
 ) {
-    val palette = LocalPalette.current
     IconButton(modifier = modifier, onClick = {
         onPlayModeChanged()
     }) {
@@ -156,7 +153,7 @@ fun PlayModeButton(
                 is PlayMode.RepeatOne -> painterResource(Res.drawable.repeat_one_24px)
                 is PlayMode.Shuffle -> painterResource(Res.drawable.shuffle_24px)
             },
-            tint = if (playMode == PlayMode.Loop) palette.textSecondary else palette.accent,
+            tint = if (playMode == PlayMode.Loop) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
             contentDescription = when (playMode) {
                 is PlayMode.Loop -> "列表循环"
                 is PlayMode.RepeatOne -> "单曲循环"
@@ -172,19 +169,18 @@ fun PlayPauseButton(
     onIsPlayingChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalPalette.current
     if (isPlaying) IconButton(onClick = { onIsPlayingChanged(false) }) {
         Icon(
             modifier = modifier,
             painter = painterResource(Res.drawable.pause_circle_fill_24px),
-            tint = palette.accent,
+            tint = MaterialTheme.colorScheme.primary,
             contentDescription = null
         )
     } else IconButton(onClick = { onIsPlayingChanged(true) }) {
         Icon(
             modifier = modifier,
             painter = painterResource(Res.drawable.play_circle_fill_24px),
-            tint = palette.accent,
+            tint = MaterialTheme.colorScheme.primary,
             contentDescription = null
         )
     }
@@ -197,16 +193,16 @@ fun Volume(
     isMute: Boolean,
     onVolumeChanged: (Float) -> Unit = {},
     onIsMuteChanged: (Boolean) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sliderWidth: Dp = 92.dp,
 ) {
-    val palette = LocalPalette.current
 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         if (isMute) IconButton(onClick = { onIsMuteChanged(false) }) {
             Icon(
                 painterResource(Res.drawable.volume_off_fill_24px),
                 contentDescription = null,
-                tint = palette.textSecondary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else IconButton(onClick = { onIsMuteChanged(true) }) {
             Icon(
@@ -218,7 +214,7 @@ fun Volume(
                     painterResource(Res.drawable.volume_mute_fill_24px)
                 },
                 contentDescription = null,
-                tint = palette.textSecondary
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Slider(
@@ -229,18 +225,12 @@ fun Volume(
             },
             modifier = Modifier
                 .height(16.dp)
-                .width(92.dp),
+                .width(sliderWidth),
             colors = SliderDefaults.colors(
-                thumbColor = palette.accent,
-                activeTrackColor = palette.accent,
-                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                thumbColor = MaterialTheme.colorScheme.primary,
+                activeTrackColor = MaterialTheme.colorScheme.primary,
+                inactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f),
             ),
-            track = { sliderState ->
-                SliderDefaults.Track(
-                    sliderState = sliderState,
-                    modifier = Modifier.height(4.dp)
-                )
-            }
         )
     }
 }

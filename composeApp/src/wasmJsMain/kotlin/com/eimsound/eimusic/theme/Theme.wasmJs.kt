@@ -3,25 +3,17 @@ package com.eimsound.eimusic.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidedValue
-import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.LocalSystemTheme
-import androidx.compose.ui.SystemTheme
+import androidx.compose.runtime.staticCompositionLocalOf
 
+private val localThemeOverride = staticCompositionLocalOf<Boolean?> { null }
 
-@OptIn(InternalComposeUiApi::class)
 actual object Theme {
     actual val current: Boolean
-        @Composable get() = LocalSystemTheme.current == SystemTheme.Dark
+        @Composable get() = localThemeOverride.current ?: isSystemInDarkTheme()
 
     @Composable
-    actual infix fun provides(value: Boolean?): ProvidedValue<*> {
-        val new = when(value) {
-            true -> SystemTheme.Dark
-            false -> SystemTheme.Light
-            null -> LocalSystemTheme.current
-        }
-        return LocalSystemTheme.provides(new)
-    }
+    actual infix fun provides(value: Boolean?): ProvidedValue<*> =
+        localThemeOverride.provides(value)
 
     actual val isSystemInDarkTheme: Boolean
         @Composable get() = isSystemInDarkTheme()

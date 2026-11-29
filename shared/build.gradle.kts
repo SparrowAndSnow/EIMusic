@@ -51,6 +51,7 @@ kotlin {
             implementation(libs.bundles.ktor)
             implementation(libs.kotlinx.datetime)
             implementation(libs.sqldelight.runtime)
+            implementation(libs.atomicfu)
         }
 
         commonTest.dependencies {

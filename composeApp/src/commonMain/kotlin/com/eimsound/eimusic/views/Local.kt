@@ -1,5 +1,7 @@
 package com.eimsound.eimusic.views
 
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,7 +11,6 @@ import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.library_local_subtitle
 import eimusic.composeapp.generated.resources.route_local
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LocalView() {

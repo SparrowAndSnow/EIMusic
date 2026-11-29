@@ -1,8 +1,12 @@
 package com.eimsound.eimusic.views
 
+import com.eimsound.eimusic.layout.PageHorizontalPadding
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.eimsound.eimusic.components.ColumnList
 import com.eimsound.eimusic.components.ConnectionStatusIndicator
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.together.Channel
 import com.eimsound.eimusic.together.ChannelMessage
 import com.eimsound.eimusic.together.ChannelState
@@ -65,16 +69,25 @@ import eimusic.composeapp.generated.resources.group_24px
 import eimusic.composeapp.generated.resources.join
 import eimusic.composeapp.generated.resources.send_24px
 import eimusic.composeapp.generated.resources.together_channel_id
+import eimusic.composeapp.generated.resources.together_create_card_desc
+import eimusic.composeapp.generated.resources.together_create_card_title
 import eimusic.composeapp.generated.resources.together_create_channel
+import eimusic.composeapp.generated.resources.together_create_room
 import eimusic.composeapp.generated.resources.together_description
 import eimusic.composeapp.generated.resources.together_join_channel
+import eimusic.composeapp.generated.resources.together_join_card_desc
+import eimusic.composeapp.generated.resources.together_join_card_title
 import eimusic.composeapp.generated.resources.together_join_default_channel
 import eimusic.composeapp.generated.resources.together_members
+import eimusic.composeapp.generated.resources.together_back
+import eimusic.composeapp.generated.resources.together_members_label
 import eimusic.composeapp.generated.resources.together_message_hint
+import eimusic.composeapp.generated.resources.together_offline
+import eimusic.composeapp.generated.resources.together_online
+import eimusic.composeapp.generated.resources.together_send
 import eimusic.composeapp.generated.resources.together_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Instant
 
 @Composable
@@ -148,63 +161,140 @@ private fun ChannelSelectionScreen(
     connectionState: ConnectionState,
     onReconnect: () -> Unit
 ) {
-    val palette = LocalPalette.current
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.26f)
-    ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val wide = maxWidth >= 720.dp
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = PageHorizontalPadding, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Icon(
-                painter = painterResource(Res.drawable.group_24px),
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = palette.accent
-            )
-
             Text(
                 text = stringResource(Res.string.together_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = palette.textPrimary,
-                modifier = Modifier.padding(top = 14.dp)
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(Res.string.together_description),
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.textSecondary,
-                modifier = Modifier.padding(top = 8.dp)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            if (wide) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    TogetherActionCard(
+                        modifier = Modifier.weight(1f),
+                        iconPainter = painterResource(Res.drawable.group_24px),
+                        title = stringResource(Res.string.together_join_card_title),
+                        description = stringResource(Res.string.together_join_card_desc),
+                        buttonLabel = stringResource(Res.string.together_join_default_channel),
+                        filled = false,
+                        enabled = !isLoading,
+                        onAction = { onJoinChannel(DEFAULT_CHANNEL_ID) }
+                    )
+                    TogetherActionCard(
+                        modifier = Modifier.weight(1f),
+                        iconPainter = painterResource(Res.drawable.group_24px),
+                        title = stringResource(Res.string.together_create_card_title),
+                        description = stringResource(Res.string.together_create_card_desc),
+                        buttonLabel = stringResource(Res.string.together_create_room),
+                        filled = true,
+                        enabled = !isLoading,
+                        onAction = onCreateChannel
+                    )
+                }
+            } else {
+                TogetherActionCard(
+                    iconPainter = painterResource(Res.drawable.group_24px),
+                    title = stringResource(Res.string.together_join_card_title),
+                    description = stringResource(Res.string.together_join_card_desc),
+                    buttonLabel = stringResource(Res.string.together_join_default_channel),
+                    filled = false,
+                    enabled = !isLoading,
+                    onAction = { onJoinChannel(DEFAULT_CHANNEL_ID) }
+                )
+                TogetherActionCard(
+                    iconPainter = painterResource(Res.drawable.group_24px),
+                    title = stringResource(Res.string.together_create_card_title),
+                    description = stringResource(Res.string.together_create_card_desc),
+                    buttonLabel = stringResource(Res.string.together_create_room),
+                    filled = true,
+                    enabled = !isLoading,
+                    onAction = onCreateChannel
+                )
+            }
 
             ConnectionStatusIndicator(
                 connectionState = connectionState,
                 onReconnect = onReconnect,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 16.dp)
+                    .padding(top = 4.dp)
             )
+        }
+    }
+}
 
-            Button(
-                onClick = { onJoinChannel(DEFAULT_CHANNEL_ID) },
-                enabled = !isLoading,
-                modifier = Modifier
-                    .padding(top = 16.dp)
-                    .fillMaxWidth()
-            ) {
-                Text(stringResource(Res.string.together_join_default_channel))
-            }
-
-            TextButton(
-                onClick = onCreateChannel,
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                Text(stringResource(Res.string.together_create_channel))
+@Composable
+private fun TogetherActionCard(
+    iconPainter: androidx.compose.ui.graphics.painter.Painter,
+    title: String,
+    description: String,
+    buttonLabel: String,
+    filled: Boolean,
+    enabled: Boolean,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f)
+    ) {
+        Column(
+            modifier = Modifier.padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                painter = iconPainter,
+                contentDescription = null,
+                modifier = Modifier.size(36.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (filled) {
+                Button(
+                    onClick = onAction,
+                    enabled = enabled,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                ) {
+                    Text(buttonLabel)
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onAction,
+                    enabled = enabled,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                ) {
+                    Text(buttonLabel)
+                }
             }
         }
     }
@@ -221,7 +311,6 @@ private fun ChannelChatScreen(
     formatTimestamp: (Instant) -> String,
     isMessageCurrentUser: (ChannelMessage) -> Boolean
 ) {
-    val palette = LocalPalette.current
     var messageInput by remember { mutableStateOf(TextFieldValue("")) }
     var showMemberList by remember { mutableStateOf(false) }
 
@@ -239,28 +328,28 @@ private fun ChannelChatScreen(
                 IconButton(onClick = onLeaveChannel) {
                     Icon(
                         painter = painterResource(Res.drawable.arrow_back_24px),
-                        contentDescription = "Back",
-                        tint = palette.textPrimary
+                        contentDescription = stringResource(Res.string.together_back),
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = channel.name,
                         style = MaterialTheme.typography.titleLarge,
-                        color = palette.textPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = "${channel.members.size} members online",
                         style = MaterialTheme.typography.bodySmall,
-                        color = palette.textSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = { showMemberList = true }) {
                     Icon(
                         painter = painterResource(Res.drawable.group_24px),
-                        contentDescription = "Members",
-                        tint = palette.textSecondary
+                        contentDescription = stringResource(Res.string.together_members_label),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -355,8 +444,8 @@ private fun ChannelChatScreen(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.send_24px),
-                            contentDescription = "Send",
-                            tint = palette.accent
+                            contentDescription = stringResource(Res.string.together_send),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -375,7 +464,6 @@ private fun MessageItem(
     formatTimestamp: (Instant) -> String,
     isMessageCurrentUser: (ChannelMessage) -> Boolean
 ) {
-    val palette = LocalPalette.current
     when (message) {
         is ChannelMessage.Text -> {
             if (isMessageCurrentUser(message)) {
@@ -388,23 +476,23 @@ private fun MessageItem(
                             Text(
                                 formatTimestamp(message.timestamp),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = palette.textSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 message.sender.username,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = palette.textPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Surface(
                             modifier = Modifier.padding(top = 4.dp),
                             shape = RoundedCornerShape(10.dp),
-                            color = palette.accent.copy(alpha = 0.25f)
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
                         ) {
                             Text(
                                 text = message.content,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = palette.textPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
@@ -419,12 +507,12 @@ private fun MessageItem(
                             Text(
                                 message.sender.username,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = palette.textPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 formatTimestamp(message.timestamp),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = palette.textSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Surface(
@@ -435,7 +523,7 @@ private fun MessageItem(
                             Text(
                                 text = message.content,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = palette.textPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
@@ -458,7 +546,7 @@ private fun MessageItem(
                     Text(
                         text = content,
                         style = MaterialTheme.typography.labelSmall,
-                        color = palette.textSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -513,18 +601,17 @@ private fun JoinChannelDialog(
 
 @Composable
 private fun MemberAvatar(word: String?) {
-    val palette = LocalPalette.current
     Box(
         modifier = Modifier
             .size(30.dp)
             .clip(CircleShape)
-            .background(palette.accent.copy(alpha = 0.35f)),
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = word ?: "U",
             style = MaterialTheme.typography.labelMedium,
-            color = palette.textPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -571,7 +658,7 @@ private fun MemberListDialog(
                         Column(Modifier.padding(start = 10.dp)) {
                             Text(member.username, style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                text = if (member.isOnline) "Online" else "Offline",
+                                text = stringResource(if (member.isOnline) Res.string.together_online else Res.string.together_offline),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (member.isOnline) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )

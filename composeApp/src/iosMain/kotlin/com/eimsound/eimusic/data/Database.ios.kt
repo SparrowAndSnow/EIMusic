@@ -7,7 +7,7 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
 
 @OptIn(ExperimentalForeignApi::class)
-actual fun createEIMusicDatabase(): EIMusicDatabase {
+fun createEIMusicDatabase(): EIMusicDatabase {
     val dir = "${NSHomeDirectory()}/.config/eimusic"
     NSFileManager.defaultManager.createDirectoryAtPath(dir, true, null, null)
     val driver = NativeSqliteDriver(

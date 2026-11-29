@@ -3,7 +3,7 @@ package com.eimsound.eimusic
 import android.content.ComponentName
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import com.eimsound.eimusic.EIMusicApplication.Companion.instance
+import com.eimsound.eimusic.AndroidAppContext
 import com.eimsound.eimusic.viewmodel.PlayerViewModel
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,10 +22,10 @@ class EIMusicMediaController : KoinComponent {
 
     fun connect() {
         val sessionToken = SessionToken(
-            instance,
-            ComponentName(instance, EIMusicMediaSessionService::class.java)
+            AndroidAppContext.application,
+            ComponentName(AndroidAppContext.application, EIMusicMediaSessionService::class.java)
         )
-        val controllerFuture = MediaController.Builder(instance, sessionToken).buildAsync()
+        val controllerFuture = MediaController.Builder(AndroidAppContext.application, sessionToken).buildAsync()
         controllerFuture.addListener({
             try {
                 _controller = controllerFuture.get()

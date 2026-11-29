@@ -12,6 +12,7 @@ import eimusic.composeapp.generated.resources.route_welcome
 import eimusic.composeapp.generated.resources.route_together
 import eimusic.composeapp.generated.resources.settings_fill_24px
 import eimusic.composeapp.generated.resources.storage_24px
+import com.eimsound.eimusic.search.SearchFilter
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -64,9 +65,13 @@ object WelcomeRoute : TopLevelRoute {
 }
 
 @Serializable
-data class SearchResultRoute(val query: String) : Route
+data class SearchResultRoute(
+    val query: String,
+    val filter: String = SearchFilter.All.key,
+) : Route
 
-val routes: List<TopLevelRoute> = listOf(WelcomeRoute, MyRoute, LocalRoute, TogetherRoute, SettingRoute())
+@Serializable
+object SearchLandingRoute : Route
 
 @Composable
 fun TopLevelRoute.localizedRouteName(): String {

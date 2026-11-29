@@ -22,8 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil3.compose.rememberAsyncImagePainter
-import com.eimsound.eimusic.theme.LocalPalette
+import coil3.compose.AsyncImage
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.graphic_eq_24px
 import eimusic.composeapp.generated.resources.play_arrow_fill_24px
@@ -36,7 +35,6 @@ fun TrackImage(
     isPlaying: Boolean = false,
     onPlayClick: () -> Unit = {}
 ) {
-    val palette = LocalPalette.current
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
 
@@ -48,18 +46,18 @@ fun TrackImage(
     ) {
         if(image == null){
             Box(
-                modifier = Modifier.fillMaxSize().background(palette.surfaceRaised),
+                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.graphic_eq_24px),
                     contentDescription = null,
-                    tint = palette.textPrimary.copy(alpha = 0.5f),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 )
             }
         }else{
-            Image(
-                painter = rememberAsyncImagePainter(image),
+            AsyncImage(
+                model = image,
                 contentDescription = image,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
@@ -82,7 +80,7 @@ fun TrackImage(
                 Icon(
                     painter = if (isPlaying) painterResource(Res.drawable.graphic_eq_24px) else painterResource(Res.drawable.play_arrow_fill_24px),
                     contentDescription = null,
-                    tint = palette.accent,
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
         }

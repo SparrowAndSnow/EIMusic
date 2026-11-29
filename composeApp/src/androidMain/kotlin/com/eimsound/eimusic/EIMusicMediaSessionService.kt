@@ -62,7 +62,7 @@ class EIMusicMediaSessionService : MediaSessionService(), KoinComponent {
             .setAudioAttributes(audioAttributes, true)
             .apply {
                 val dataSourceFactory: ResolvingDataSource.Factory = ResolvingDataSource.Factory(
-                    DefaultDataSource.Factory(EIMusicApplication.instance),
+                    DefaultDataSource.Factory(AndroidAppContext.application),
                 ) {
                     val trackId = TrackId.parse(it.uri.toString())
                     val trackUriResolver = trackUriResolverFactory.get(trackId.source)

@@ -1,13 +1,10 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.storage.IStorage
+import com.eimsound.eimusic.storage.NotificationSettingsStore
 import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
-import com.eimsound.eimusic.util.openDirectoryPicker
-import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +12,8 @@ import kotlinx.coroutines.launch
 
 data class ThemeState(
     val darkMode: Boolean = false,
-    val themeFollowSystem: Boolean = false
+    val themeFollowSystem: Boolean = false,
+    val dynamicColor: Boolean = true,
 )
 
 data class LanguageState(
@@ -34,16 +32,15 @@ data class ProxyState(
     val proxyEnabled: Boolean = false
 )
 
-data class NotificationState(
-    val enabledNotification: Boolean = true,
-    val enabledNotificationSound: Boolean = true
-)
-
-class SettingViewModel(private val storage: IStorage) : ViewModel() {
+class SettingViewModel(
+    private val storage: IStorage,
+    private val notificationSettings: NotificationSettingsStore,
+) : AppViewModel() {
     private val _themeState = MutableStateFlow(
         ThemeState(
-            darkMode = storage.get(Settings::darkMode, false),
-            themeFollowSystem = storage.get(Settings::themeFollowSystem, false)
+            darkMode = storage.get(Settings::darkMode, Settings.DEFAULT.darkMode),
+            themeFollowSystem = storage.get(Settings::themeFollowSystem, Settings.DEFAULT.themeFollowSystem),
+            dynamicColor = storage.get(Settings::dynamicColor, Settings.DEFAULT.dynamicColor),
         )
     )
     val themeState: StateFlow<ThemeState> = _themeState.asStateFlow()
@@ -73,20 +70,41 @@ class SettingViewModel(private val storage: IStorage) : ViewModel() {
     )
     val proxyState: StateFlow<ProxyState> = _proxyState.asStateFlow()
 
-    private val _notificationState = MutableStateFlow(
-        NotificationState(
-            enabledNotification = storage.get(Settings::enabledNotification, true),
-            enabledNotificationSound = storage.get(Settings::enabledNotificationSound, true),
-        )
-    )
+    val notificationState = notificationSettings.state
 
-    val notificationState = _notificationState.asStateFlow()
-
-    fun updateTheme(darkMode: Boolean, themeFollowSystem: Boolean) {
+    fun updateTheme(darkModeOverride: Boolean?) {
+        val currentTheme = _themeState.value
+        val theme = if (darkModeOverride == null) {
+            currentTheme.copy(themeFollowSystem = true)
+        } else {
+            ThemeState(darkMode = darkModeOverride, themeFollowSystem = false)
+        }
+        // Publish immediately so the app theme responds to the selection without
+        // waiting for disk I/O or a coroutine dispatch.
+        _themeState.value = theme
         viewModelScope.launch {
-            storage.save(Settings::darkMode, darkMode)
-            storage.save(Settings::themeFollowSystem, themeFollowSystem)
-            _themeState.value = ThemeState(darkMode, themeFollowSystem)
+            // Read the current state when this main-dispatcher task runs so rapid
+            // selections cannot leave an older choice as the final persisted state.
+            val latestTheme = _themeState.value
+            val settings = storage.get(Settings.DEFAULT).copy(
+                darkMode = latestTheme.darkMode,
+                themeFollowSystem = latestTheme.themeFollowSystem,
+                dynamicColor = latestTheme.dynamicColor,
+            )
+            storage.save(settings)
+        }
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        _themeState.value = _themeState.value.copy(dynamicColor = enabled)
+        viewModelScope.launch {
+            val latestTheme = _themeState.value
+            val settings = storage.get(Settings.DEFAULT).copy(
+                darkMode = latestTheme.darkMode,
+                themeFollowSystem = latestTheme.themeFollowSystem,
+                dynamicColor = latestTheme.dynamicColor,
+            )
+            storage.save(settings)
         }
     }
 
@@ -113,29 +131,12 @@ class SettingViewModel(private val storage: IStorage) : ViewModel() {
         }
     }
 
-    fun updateNotification(enabledNotification: Boolean, enabledNotificationSound: Boolean) {
-        viewModelScope.launch {
-            storage.save(Settings::enabledNotification, enabledNotification)
-            storage.save(Settings::enabledNotificationSound, enabledNotificationSound)
-            _notificationState.value = NotificationState(enabledNotification, enabledNotificationSound)
-        }
-    }
-
     fun setNotificationEnabled(enabledNotification: Boolean) {
-        updateNotification(enabledNotification, _notificationState.value.enabledNotificationSound)
+        viewModelScope.launch { notificationSettings.setEnabled(enabledNotification) }
     }
 
     fun setNotificationSoundEnabled(enabledNotificationSound: Boolean) {
-        updateNotification(_notificationState.value.enabledNotification, enabledNotificationSound)
-    }
-
-    // 恢复被删除的方法
-    fun setThemeFollowSystem(followSystem: Boolean) {
-        updateTheme(_themeState.value.darkMode, followSystem)
-    }
-
-    fun setDarkMode(darkMode: Boolean) {
-        updateTheme(darkMode, _themeState.value.themeFollowSystem)
+        viewModelScope.launch { notificationSettings.setSoundEnabled(enabledNotificationSound) }
     }
 
     fun setLanguage(language: String) {
@@ -156,9 +157,4 @@ class SettingViewModel(private val storage: IStorage) : ViewModel() {
         updateLocalPaths(currentPaths)
     }
 
-    fun onOpenDirectoryPicker(result: (PlatformFile?) -> Unit) {
-        viewModelScope.launch {
-            result(openDirectoryPicker())
-        }
-    }
 }

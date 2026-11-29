@@ -1,18 +1,13 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.config.AppConfig
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.get
 import com.eimsound.eimusic.storage.save
-import com.eimsound.eimusic.util.Toast
-import com.eimsound.eimusic.util.ToastMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
 data class ConfigState(
     val serverHttp: String = "",
@@ -20,7 +15,7 @@ data class ConfigState(
     val sources: Map<TrackSource, List<String>> = emptyMap()
 )
 
-class ConfigViewModel(private val storage: IStorage) : ViewModel() {
+class ConfigViewModel(private val storage: IStorage) : AppViewModel() {
     private val _configState = MutableStateFlow(
         storage.get(AppConfig()).let {
             ConfigState(
@@ -51,9 +46,6 @@ class ConfigViewModel(private val storage: IStorage) : ViewModel() {
         )
         storage.save(config)
         _configState.value = ConfigState(trimmedHttp, trimmedWs, trimmedSources)
-        viewModelScope.launch {
-            Toast.show(ToastMessage("配置已保存，重启后生效"))
-        }
         return true
     }
 }

@@ -1,16 +1,19 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.music.Track
+import com.eimsound.eimusic.Result
 import com.eimsound.eimusic.search.SearchStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SearchResultState(
+    val query: String? = null,
     val tracks: List<Track> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
@@ -18,22 +21,38 @@ data class SearchResultState(
 
 class SearchResultViewModel(
     private val store: SearchStore,
-) : ViewModel() {
+) : AppViewModel() {
     private val _state = MutableStateFlow(SearchResultState())
     val state: StateFlow<SearchResultState> = _state.asStateFlow()
+    private var searchJob: Job? = null
 
-    init {
-        viewModelScope.launch {
-            store.state.collect { shared ->
-                _state.update {
-                    it.copy(tracks = shared.results, loading = shared.isLoading, error = shared.error)
+    fun search(keyword: String) {
+        val current = _state.value
+        if (current.query == keyword && current.error == null) return
+        searchJob?.cancel()
+
+        _state.value = SearchResultState(query = keyword, loading = keyword.isNotBlank())
+        if (keyword.isBlank()) return
+
+        searchJob = viewModelScope.launch {
+            val completed = try {
+                when (val result = store.searchTracks(keyword)) {
+                    is Result.Success -> SearchResultState(query = keyword, tracks = result.data)
+                    is Result.Error -> SearchResultState(query = keyword, error = result.message)
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                SearchResultState(query = keyword, error = "Exception: ${error.message}")
             }
+            currentCoroutineContext().ensureActive()
+            _state.value = completed
         }
     }
 
-    fun search(keyword: String) {
-        store.updateQuery(keyword)
-        store.submitSearch()
+    override fun onCleared() {
+        searchJob?.cancel()
+        searchJob = null
+        super.onCleared()
     }
 }

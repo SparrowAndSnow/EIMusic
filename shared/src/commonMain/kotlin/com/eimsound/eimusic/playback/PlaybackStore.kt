@@ -235,6 +235,10 @@ class PlaybackStore(
         )
     }
 
+    fun setPlayState(isPlaying: Boolean) {
+        controller.playState(if (isPlaying) PlayState.PLAYING else PlayState.PAUSED)
+    }
+
     fun next() = controller.next()
     fun previous() = controller.previous()
     fun seek(millis: Long) = controller.seek(millis)

@@ -1,8 +1,6 @@
 package com.eimsound.eimusic.viewmodel
 
 import androidx.compose.ui.platform.Clipboard
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.PlayingListEvent
 import com.eimsound.eimusic.music.AddTrackStrategy
@@ -10,8 +8,6 @@ import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.playback.IMediaPlayerController
 import com.eimsound.eimusic.playback.PlaybackStore
-import com.eimsound.eimusic.util.Toast
-import com.eimsound.eimusic.util.ToastMessage
 import com.eimsound.eimusic.util.clipEntryOf
 import kotlinx.coroutines.launch
 
@@ -19,7 +15,7 @@ import kotlinx.coroutines.launch
 class TrackListViewModel(
     val controller: IMediaPlayerController,
     private val playbackStore: PlaybackStore,
-) : ViewModel() {
+) : AppViewModel() {
     val state = controller.state
 
     fun play(tracks: List<Track>, track: Track) {
@@ -35,7 +31,6 @@ class TrackListViewModel(
             if (track.source == TrackSource.LOCAL) return@launch
             val clipEntry = clipEntryOf(track.id.toString())
             clipboard.setClipEntry(clipEntry)
-            Toast.show(ToastMessage("已复制歌曲ID到剪贴板"))
         }
     }
 }

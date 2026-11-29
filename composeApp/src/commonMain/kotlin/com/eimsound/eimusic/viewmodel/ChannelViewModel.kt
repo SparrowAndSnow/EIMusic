@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.media.NotificationService
 import com.eimsound.eimusic.together.ChannelMessage
 import com.eimsound.eimusic.together.ChannelState
@@ -21,7 +19,7 @@ import kotlin.time.Instant
 class ChannelViewModel(
     private val store: TogetherStore,
     private val notificationService: NotificationService,
-) : ViewModel() {
+) : AppViewModel() {
 
     val channelState: StateFlow<ChannelState> = store.state
         .map { it.channelState }

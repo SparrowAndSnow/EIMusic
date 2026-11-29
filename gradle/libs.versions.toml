@@ -31,6 +31,7 @@ androidx-media3-session = "1.11.1"
 androidx-activityCompose = "1.13.0"
 androidx-lifecycle = "2.11.0"
 androidx-core-ktx = "1.19.1"
+androidx-appcompat = "1.7.1"
 androidx-test-junit = "1.3.0"
 junit = "4.13.2"
 logback = "1.6.5"
@@ -59,7 +60,11 @@ androidx-media3-common = { module = "androidx.media3:media3-common", version.ref
 androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "androidx-media3" }
 androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "androidx-media3-session" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core-ktx" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidx-lifecycle"}
+androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle"}
+androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle" }
+jetbrains-lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version = "2.11.0-beta01" }
 
 # --- Networking (Ktor) ---
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
@@ -91,6 +96,7 @@ androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref
 
 # --- Kotlin ---
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core" , version.ref = "kotlinx-io"}
 
@@ -146,20 +152,15 @@ ktor = [
 ]
 
 koin = [
-    "koin-compose",
-    "koin-compose-viewmodel",
+    "koin-core",
 ]
 
 navigation = [
     "compose-navigation3-ui",
     "compose-navigation3-runtime",
-    "compose-material3-adaptive",
-    "compose-material3-adaptive-layout",
-    "compose-material3-adaptive-navigation",
-    "compose-material3-adaptive-navigation-suite"
+    # NavigationSuiteType is represented by the app's own NavigationLayoutType.
 ]
 
 filekit = [
-    "filekit-dialogs",
-    "filekit-dialogs-compose"
+    "filekit-dialogs"
 ]

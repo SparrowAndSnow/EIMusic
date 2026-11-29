@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,14 +34,13 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.AsyncImage
 import com.eimsound.eimusic.components.ColumnList
 import com.eimsound.eimusic.components.LoadingStateView
 import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.MediaListId
 import com.eimsound.eimusic.theme.LocalMotion
-import com.eimsound.eimusic.theme.LocalPalette
 import com.eimsound.eimusic.theme.LocalRadii
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.library_music_24px
@@ -59,8 +60,8 @@ fun PlaylistCollectionPane(
     isLoading: Boolean,
     onSelectMediaList: (MediaList) -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
-    val palette = LocalPalette.current
 
     if (isLoading && mediaLists.isEmpty()) {
         LoadingStateView(text = stringResource(Res.string.loading_text))
@@ -83,7 +84,7 @@ fun PlaylistCollectionPane(
             onRefresh = onRefresh,
             list = mediaLists,
             key = MediaList::id,
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 110.dp),
+            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) { playlist ->
             PlaylistCollectionItem(
@@ -101,7 +102,6 @@ private fun PlaylistCollectionItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val palette = LocalPalette.current
     val radii = LocalRadii.current
     val motion = LocalMotion.current
 
@@ -120,8 +120,8 @@ private fun PlaylistCollectionItem(
     )
 
     val idleColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.18f)
-    val hoverColor = palette.surfaceRaised.copy(alpha = 0.75f)
-    val selectedColor = palette.accent.copy(alpha = 0.2f)
+    val hoverColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.75f)
+    val selectedColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
 
     val itemBackground = if (selected) {
         lerp(idleColor, selectedColor, selectedProgress)
@@ -129,9 +129,9 @@ private fun PlaylistCollectionItem(
         lerp(idleColor, hoverColor, hoverProgress)
     }
 
-    val idleBorder = palette.borderSoft.copy(alpha = 0.24f)
-    val hoverBorder = palette.borderSoft.copy(alpha = 0.6f)
-    val selectedBorder = palette.accent.copy(alpha = 0.56f)
+    val idleBorder = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f)
+    val hoverBorder = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+    val selectedBorder = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f)
     val itemBorder = if (selected) {
         lerp(idleBorder, selectedBorder, selectedProgress)
     } else {
@@ -167,12 +167,12 @@ private fun PlaylistCollectionItem(
                 Icon(
                     painter = painterResource(Res.drawable.library_music_24px),
                     contentDescription = null,
-                    tint = palette.textSecondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
                 )
             } else {
-                Image(
-                    painter = rememberAsyncImagePainter(model = image),
+                AsyncImage(
+                    model = image,
                     contentDescription = name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -184,7 +184,7 @@ private fun PlaylistCollectionItem(
             Text(
                 text = name.ifBlank { stringResource(Res.string.my_unknown_playlist) },
                 style = MaterialTheme.typography.titleSmall,
-                color = palette.textPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -192,7 +192,7 @@ private fun PlaylistCollectionItem(
             Text(
                 text = stringResource(Res.string.my_track_count, totalTracks),
                 style = MaterialTheme.typography.bodySmall,
-                color = palette.textSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp)
@@ -203,7 +203,7 @@ private fun PlaylistCollectionItem(
                 Text(
                     text = creator,
                     style = MaterialTheme.typography.labelSmall,
-                    color = palette.textSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp)

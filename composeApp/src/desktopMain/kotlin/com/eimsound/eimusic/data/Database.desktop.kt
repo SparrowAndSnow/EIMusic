@@ -5,7 +5,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.eimsound.eimusic.db.EIMusicDatabase
 import java.io.File
 
-actual fun createEIMusicDatabase(): EIMusicDatabase {
+fun createEIMusicDatabase(): EIMusicDatabase {
     val dir = File(System.getProperty("user.home"), ".config/eimusic").apply { mkdirs() }
     val file = File(dir, "eimusic.db")
     val driver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}")

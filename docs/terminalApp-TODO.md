@@ -96,7 +96,7 @@
 
 ## 工程
 
-- [x] 按需下载 SQLite 3.54.1 和 miniaudio 0.11.25，并校验 SHA-256。2026-11-20 在 Linux 验证两项下载任务和离线 Debug 构建，cinterop 和 C 编译重新执行，链接复用现有产物。Windows 链接待验证。
+- [x] 按需下载 SQLite 3.54.1 和 miniaudio 0.11.25，并校验 SHA-256。miniaudio 已提取到共享 `nativePlatform` 模块，terminalApp 与 desktopNativeApp 共用；2026-11-20 在 Linux 验证下载、cinterop、C 编译和 Debug 链接。Windows 链接待验证。
 - [x] AnyAscii C 源码和头文件按需从固定提交下载，逐文件校验 SHA-256。2026-11-20 在 Linux 验证 `:terminalApp:prepareAnyasciiSources` 联网下载，以及 `:terminalApp:cinteropAnyasciiLinuxX64 :terminalApp:compileAnyasciiLinux` 离线构建。
 - [~] **CI**
   - [x] push workflow 曾配置 `:terminalApp:compileKotlinLinuxX64`；现由独立 Linux `linkDebugExecutableLinuxX64` job 覆盖编译/链接，故移除重复步骤。历史配置记录保留。

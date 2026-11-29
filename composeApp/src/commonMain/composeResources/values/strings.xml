@@ -15,11 +15,13 @@
     <string name="route_local">Local</string>
     <string name="route_together">Together</string>
     <string name="route_setting">Settings</string>
+    <string name="navigation_open">Open navigation</string>
+    <string name="navigation_close">Close navigation</string>
 
     <!-- Setting View -->
     <string name="setting_title">Settings</string>
     <string name="setting_account">Account</string>
-    <string name="setting_dark_mode">Dark Mode</string>
+    <string name="setting_dark_mode">Dark</string>
     <string name="setting_dark_mode_desc">Use dark theme</string>
     <string name="setting_follow_system">Follow System</string>
     <string name="setting_follow_system_desc">Automatically switch dark mode based on system settings</string>
@@ -103,6 +105,7 @@
     <string name="setting_local_paths">Local Music Paths</string>
     <string name="setting_local_paths_desc">Manage local music library paths</string>
     <string name="setting_add_local_path">Add Path</string>
+    <string name="setting_directory_picker_error">Unable to open the directory picker. Please enter the path manually.</string>
     <string name="setting_remove_local_path">Remove</string>
 
     <!-- Proxy Settings -->
@@ -194,4 +197,44 @@
     <string name="update_dialog_new_version_found">New Version Available</string>
     <string name="update_dialog_description">View Details</string>
     <string name="update_dialog_dismiss">Dismiss</string>
+    <string name="action_play">Play</string>
+    <string name="welcome_recently_played">Recently played</string>
+    <string name="library_tab_playlists">Playlists</string>
+    <string name="library_tab_favorites">Favorites</string>
+    <string name="library_tab_local">Local music</string>
+    <string name="library_favorites_title">No favorites yet</string>
+    <string name="library_favorites_description">Tracks you favorite will appear here.</string>
+    <string name="player_now_playing">Now Playing</string>
+    <string name="setting_notification_desc">Show playback controls in the system notification.</string>
+    <string name="setting_notification_sound_desc">Play a sound when the track changes.</string>
+    <string name="search_results_title">Search results</string>
+    <string name="search_results_for">Results for “%1$s”</string>
+    <string name="player_queue">Queue</string>
+    <string name="setting_light_mode">Light</string>
+    <string name="together_join_card_title">Join friends' music</string>
+    <string name="together_join_card_desc">Enter a room code; playback and tracks stay in sync for everyone.</string>
+    <string name="together_create_card_title">Create a listening room</string>
+    <string name="together_create_card_desc">Invite friends and decide what to play together.</string>
+    <string name="together_create_room">Create room</string>
+    <string name="search_landing_subtitle">Find the next track you want to hear.</string>
+    <string name="search_placeholder">Tracks, artists, albums</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_no_recent">No recent searches yet.</string>
+    <string name="search_recommended">Recommended now</string>
+    <string name="search_filter_all">All</string>
+    <string name="search_filter_tracks">Tracks</string>
+    <string name="search_filter_albums">Albums</string>
+    <string name="search_filter_artists">Artists</string>
+    <string name="search_filter_playlists">Playlists</string>
+    <string name="action_back">Back</string>
+    <string name="queue_title">Queue</string>
+    <string name="queue_clear">Clear queue</string>
+    <string name="together_back">Back</string>
+    <string name="together_members_label">Members</string>
+    <string name="together_send">Send</string>
+    <string name="together_online">Online</string>
+    <string name="together_offline">Offline</string>
+    <string name="setting_dynamic_color">System colors</string>
+    <string name="setting_dynamic_color_desc">Use wallpaper-based colors instead of the built-in palette</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.eimsound.eimusic.di
 
 import com.eimsound.eimusic.audio.NativeAudioEngine
+import com.eimsound.eimusic.console.restoreConsoleMode
+import com.eimsound.eimusic.defaultCacheDir
 import com.eimsound.eimusic.audio.PlayerController
 import com.eimsound.eimusic.auth.AuthStore
 import com.eimsound.eimusic.config.AppConfig
@@ -10,7 +12,8 @@ import com.eimsound.eimusic.db.DbSessionRepository
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
 import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.db.createEIMusicDatabase
+import com.eimsound.eimusic.db.createNativeEIMusicDatabase
+import com.eimsound.eimusic.nativeConfigDir
 import com.eimsound.eimusic.factory.ShareLinkResolverFactory
 import com.eimsound.eimusic.factory.TrackRepositoryFactory
 import com.eimsound.eimusic.factory.TrackUriResolverFactory
@@ -53,10 +56,17 @@ import org.koin.core.KoinApplication
 import org.koin.dsl.module
 
 fun systemModule() = module {
-    single { NativeAudioEngine() }
-    single<IMediaPlayerController> { PlayerController(get(), get<HttpClientProvider>().client) }
+    single { NativeAudioEngine(TuiLogger::log, ::restoreConsoleMode) }
+    single<IMediaPlayerController> {
+        PlayerController(
+            engine = get(),
+            httpClient = get<HttpClientProvider>().client,
+            cacheDir = defaultCacheDir(),
+            log = TuiLogger::log,
+        )
+    }
     single<IStorage> { NativeStorage() }
-    single(createdAtStart = true) { createEIMusicDatabase() }
+    single(createdAtStart = true) { createNativeEIMusicDatabase(nativeConfigDir(), TuiLogger::log) }
     single { DbPlaylistRepository(get()) }
     single { DbLibraryRepository(get()) }
     single { DbSessionRepository(get()) }
@@ -89,6 +99,7 @@ val repositoryModule = module {
 
 fun viewModelModule() = module {
     single { PlaybackStore(get(), get(), get(), get(), get()) }
+    single(createdAtStart = true) { com.eimsound.eimusic.playback.PlaybackEventBridge(get(), get()) }
     single { PlayerViewModel(get()) }
     single { SearchStore(get(), get()) }
     single { SearchViewModel(get()) }

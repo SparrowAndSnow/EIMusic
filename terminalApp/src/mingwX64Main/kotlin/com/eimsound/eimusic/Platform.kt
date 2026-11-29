@@ -8,12 +8,6 @@ import kotlinx.cinterop.toKString
 import platform.windows.GetEnvironmentVariableA
 
 @OptIn(ExperimentalForeignApi::class)
-actual fun defaultConfigDir(): String {
-    val appdata = getEnvVar("APPDATA") ?: "C:\\Users\\Default\\AppData\\Roaming"
-    return "$appdata\\eimusic"
-}
-
-@OptIn(ExperimentalForeignApi::class)
 actual fun defaultCacheDir(): String {
     val temp = getEnvVar("TEMP") ?: "C:\\Windows\\Temp"
     return "$temp\\eimusic_play"

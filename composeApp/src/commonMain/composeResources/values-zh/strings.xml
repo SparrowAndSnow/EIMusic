@@ -1,4 +1,6 @@
 <resources>
+    <string name="navigation_open">打开导航</string>
+    <string name="navigation_close">关闭导航</string>
     <string name="app_name">EIMusic</string>
     <string name="app_description">音乐播放器</string>
     <string name="app_version">1.0.0</string>
@@ -19,7 +21,7 @@
     <!-- Setting View -->
     <string name="setting_title">设置</string>
     <string name="setting_account">账户</string>
-    <string name="setting_dark_mode">深色模式</string>
+    <string name="setting_dark_mode">深色</string>
     <string name="setting_dark_mode_desc">使用深色主题</string>
     <string name="setting_follow_system">跟随系统</string>
     <string name="setting_follow_system_desc">根据系统设置自动切换深色模式</string>
@@ -103,6 +105,7 @@
     <string name="setting_local_paths">本地音乐路径</string>
     <string name="setting_local_paths_desc">管理本地音乐库路径</string>
     <string name="setting_add_local_path">添加路径</string>
+    <string name="setting_directory_picker_error">无法打开目录选择器，请手动输入路径</string>
     <string name="setting_remove_local_path">移除</string>
     
     <!-- Proxy Settings -->
@@ -216,4 +219,44 @@
 
     <string name="config_sources_empty">暂无源地址，请在下方添加</string>
     <string name="config_sources_url_hint">https://</string>
+    <string name="action_play">播放</string>
+    <string name="welcome_recently_played">最近播放</string>
+    <string name="library_tab_playlists">歌单</string>
+    <string name="library_tab_favorites">收藏</string>
+    <string name="library_tab_local">本地音乐</string>
+    <string name="library_favorites_title">暂无收藏</string>
+    <string name="library_favorites_description">收藏的歌曲会显示在这里。</string>
+    <string name="player_now_playing">正在播放</string>
+    <string name="setting_notification_desc">在系统通知中显示播放控制。</string>
+    <string name="setting_notification_sound_desc">切换歌曲时播放提示音。</string>
+    <string name="search_results_title">搜索结果</string>
+    <string name="search_results_for">“%1$s”的结果</string>
+    <string name="player_queue">播放队列</string>
+    <string name="setting_light_mode">浅色</string>
+    <string name="together_join_card_title">加入朋友的音乐</string>
+    <string name="together_join_card_desc">输入房间码，房间中的播放与曲目会为所有人同步。</string>
+    <string name="together_create_card_title">创建一个听歌房间</string>
+    <string name="together_create_card_desc">邀请朋友加入，一起决定接下来播放什么。</string>
+    <string name="together_create_room">创建听歌房间</string>
+    <string name="search_landing_subtitle">找到下一首想听的歌。</string>
+    <string name="search_placeholder">歌曲、艺人或专辑</string>
+    <string name="search_clear">清空搜索</string>
+    <string name="search_recent">最近搜索</string>
+    <string name="search_no_recent">还没有搜索记录。</string>
+    <string name="search_recommended">此刻推荐</string>
+    <string name="search_filter_all">全部</string>
+    <string name="search_filter_tracks">歌曲</string>
+    <string name="search_filter_albums">专辑</string>
+    <string name="search_filter_artists">艺术家</string>
+    <string name="search_filter_playlists">歌单</string>
+    <string name="action_back">返回</string>
+    <string name="queue_title">播放队列</string>
+    <string name="queue_clear">清空队列</string>
+    <string name="together_back">返回</string>
+    <string name="together_members_label">成员</string>
+    <string name="together_send">发送</string>
+    <string name="together_online">在线</string>
+    <string name="together_offline">离线</string>
+    <string name="setting_dynamic_color">跟随系统配色</string>
+    <string name="setting_dynamic_color_desc">用系统壁纸取色，覆盖内置配色</string>
 </resources>

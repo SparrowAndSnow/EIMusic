@@ -1,7 +1,5 @@
 package com.eimsound.eimusic.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eimsound.eimusic.BuildConfig
 import com.eimsound.eimusic.PlatformType
 import com.eimsound.eimusic.version.UpdateInfo
@@ -20,7 +18,7 @@ class UpdateViewModel(
     private val updateService: UpdateService,
     private val currentVersion: String,
     private val platformType: PlatformType
-) : ViewModel() {
+) : AppViewModel() {
     private val _uiState = MutableStateFlow(UpdateUiState(currentVersion))
     val uiState: StateFlow<UpdateUiState> = _uiState.asStateFlow()
 

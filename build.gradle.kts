@@ -10,11 +10,15 @@ plugins {
 }
 buildscript {
     repositories {
+        maven("https://maven.bitsycore.com/releases") {
+            content { includeGroup("com.bitsycore.compose.sdl") }
+        }
         google()
         mavenCentral()
         gradlePluginPortal()
     }
     dependencies {
         classpath("org.tomlj:tomlj:2.2.0")
+        classpath("com.bitsycore.compose.sdl:compose-desktop-native-bridge:1.12.2-6")
     }
 }
