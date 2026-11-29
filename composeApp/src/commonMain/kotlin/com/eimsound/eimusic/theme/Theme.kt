@@ -19,7 +19,6 @@ fun EIMusicTheme(content: @Composable () -> Unit) {
     val color = if (isDark) DarkColorScheme else LightColorScheme
     CompositionLocalProvider(
         LocalMotion provides EIMusicMotion(),
-        LocalSpacing provides EIMusicSpacing(),
         LocalRadii provides EIMusicRadii(),
     ) {
         MaterialExpressiveTheme(

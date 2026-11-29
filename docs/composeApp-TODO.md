@@ -105,6 +105,11 @@
   - `HorizontalFloatingToolbar` 的 `contentPadding` 统一为水平 16dp / 垂直 8dp（原 12/10）。
   - 进度条原本被压在一个 18dp 高的 `Box` 里、而 `PlayerSlider` 自身是 20dp 高，滑块被纵向裁掉；同时 `PlayerSlider` 外层 Column 还留着 34dp 旧高度（当年给已注释掉的缓冲条预留）。现在 Column 去掉固定高度、`Box` 改 20dp，并给进度条左右各 8dp 内缩，不再贴住胶囊两端。
   - 验证：JVM（真实曲库）截图确认播放器栏内部元素不再被裁剪、进度条两端留白；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
+- [x] **删除 `EIMusicSpacing` 与 `LocalSpacing`**（2026-11-29）
+  - `LocalSpacing` 只在 `EIMusicTheme` 里 provide，全项目没有一处读取（`spacing.` 用法 0 次），组件间距都是直接写 dp。删除 `Tokens.kt`（`EIMusicSpacing` + `LocalSpacing`）与主题里的 provide。
+  - `LocalMotion` 保留：`PlaylistDetailPane` 与 `PlaylistCollectionPane` 仍用 `motion.fast` / `motion.medium`；后续若要彻底对齐 M3，可换成 `MaterialTheme.motionScheme`。
+  - 现在 `theme/` 只剩 `Color.kt`（色板）、`Type.kt`（字号字重）、`Shapes.kt`（形状 + 语义半径）、`Motion.kt`（动效）、`Theme.kt`（组合）。
+  - 验证：JVM 截图与删除前逐字节一致；composeApp 五个目标、androidApp Debug、desktopApp、wasmApp、iosAppShared 编译与 desktopNativeApp 链接通过。
 - [x] **删除 `EIMusicPalette` 与 `LocalPalette`**（2026-11-29）
   - 色板已经是完整的 M3 `ColorScheme`，`EIMusicPalette` 只是 7 个字段的别名。129 处 `palette.xxx` 全部换成 `MaterialTheme.colorScheme.*`（`textPrimary→onSurface`、`textSecondary→onSurfaceVariant`、`accent→primary`、`accentMuted→primaryContainer`、`surfaceRaised→surfaceContainer`、`surfaceGlass→surfaceContainerHigh`、`borderSoft→outlineVariant`），涉及 20 个文件。
   - 删除 `EIMusicPalette`、`DarkPalette`、`LightPalette`、`LocalPalette`，`EIMusicTheme` 不再 provide `LocalPalette`；背景渐变从 `EIMusicGradients` 的写死色改为在 `Theme.kt` 内用 `surface` / `surfaceContainerLow` 组合；`Tokens.kt` 只剩 `EIMusicSpacing`。
