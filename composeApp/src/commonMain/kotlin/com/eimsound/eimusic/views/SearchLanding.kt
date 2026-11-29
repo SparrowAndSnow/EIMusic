@@ -21,6 +21,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.DockedSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Icon
@@ -188,6 +189,14 @@ private fun SearchBar(
 ) {
     DockedSearchBar(
         modifier = modifier,
+        colors = SearchBarDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            dividerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            inputFieldColors = SearchBarDefaults.inputFieldColors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+            ),
+        ),
         inputField = {
             SearchBarDefaults.InputField(
                 query = query,
@@ -245,6 +254,9 @@ private fun SearchBar(
                 } else {
                     recentSearches.forEach { recent ->
                         ListItem(
+                            colors = ListItemDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            ),
                             headlineContent = { Text(recent) },
                             leadingContent = {
                                 Icon(

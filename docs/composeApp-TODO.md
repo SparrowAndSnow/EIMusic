@@ -117,7 +117,7 @@
 - [x] **搜索框改用 `DockedSearchBar`，并移除 IME 特判**（2026-11-29）
   - 搜索页输入框从 `TextField`（圆角描边）换成 M3 `DockedSearchBar` + `SearchBarDefaults.InputField`，照参考实现的做法：收起是页面里一条悬浮搜索条；展开时左侧变成返回箭头（点击清空并收起）、面板里以 `ListItem` 列出最近搜索，点最近搜索直接发起搜索；回车仍走 `SearchResultRoute`（保留我们的跳页流程，不改成内联结果）。
   - 删掉之前的 IME 特判：`util/ImeState.kt` 与 5 个平台 actual、底栏的 `AnimatedVisibility(isImeVisible)`、内容区的 `imePadding()`。现在不依赖 IME inset（参考实现是 `windowSoftInputMode="adjustResize"` + 不写 IME 代码）。
-  - 已知小问题：展开面板下方会多出一块空白（面板高度按可用空间给，列表短时留白），后续可以按内容高度收紧。
+  - 配色：`DockedSearchBar` 的 `colors` 显式设成 `surfaceContainerHigh`（容器 + divider + 透明输入框底色），列表项也用同一个 `ListItemDefaults` 容器色，展开面板与搜索条现在是同一种底色，不再出现输入框白、面板米色的割裂。
   - 验证：手机上「搜索页 → 点击输入框展开（最近搜索列表）→ 输入 jay 回车 → 搜索结果页」全流程截图确认；composeApp desktop / linuxX64 / wasmJs / iOS 编译、androidApp Debug 打包、desktopNativeApp 链接通过。
 - [x] **导航改用 `NavigationSuiteScaffoldLayout`**（2026-11-29）
   - 之前所有平台都手写 Row/Column 摆放侧栏与内容；现在 Android / JVM / iOS / Wasm 的 `standardMain` actual 改用 Suite 的底层布局组件 `NavigationSuiteScaffoldLayout(layoutType, navigationSuite = {…}) { content() }`，由 Suite 决定摆位与 insets，导航内容自己画（与参考实现一致）。
