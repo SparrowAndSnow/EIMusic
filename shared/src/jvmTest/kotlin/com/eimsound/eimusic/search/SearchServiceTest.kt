@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.search
 
 import com.eimsound.eimusic.Result
-import com.eimsound.eimusic.db.DbTrack
+import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.factory.TrackRepositoryFactory
 import com.eimsound.eimusic.music.*
@@ -48,8 +48,8 @@ class SearchServiceTest {
 
     private class TestLibrary : LibraryRepository {
         val recorded = mutableListOf<String>()
-        override fun recentTracks(limit: Int): List<DbTrack> = emptyList()
-        override fun recordRecent(track: DbTrack) = Unit
+        override fun recentTracks(limit: Int): List<Track> = emptyList()
+        override fun recordRecent(track: Track) = Unit
         override fun recentSearches(limit: Int): List<String> = emptyList()
         override fun recordSearch(query: String) { recorded += query }
     }

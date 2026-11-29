@@ -1,6 +1,8 @@
 package com.eimsound.eimusic.db
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.eimsound.eimusic.music.Track
+import com.eimsound.eimusic.music.TrackId
 import com.eimsound.eimusic.music.TrackSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,16 +14,14 @@ class DbLibraryRepositoryTest {
         return DbLibraryRepository(EIMusicDatabase(driver))
     }
 
-    private fun track(id: String, title: String) = DbTrack(
-        id = id,
-        source = TrackSource.NETEASE,
-        externalId = id.substringAfter(':'),
-        title = title,
-        artist = null,
+    private fun track(id: String, title: String) = Track(
         album = null,
+        artists = emptyList(),
         duration = null,
+        id = TrackId(TrackSource.NETEASE, id.substringAfter(':')),
+        name = title,
         uri = null,
-        artUrl = null,
+        source = TrackSource.NETEASE,
     )
 
     @Test
@@ -31,7 +31,7 @@ class DbLibraryRepositoryTest {
         repo.recordRecent(track("netease:2", "two"))
         repo.recordRecent(track("netease:1", "one"))
 
-        assertEquals(listOf("one", "two"), repo.recentTracks().map { it.title })
+        assertEquals(listOf("one", "two"), repo.recentTracks().map { it.name })
     }
 
     @Test

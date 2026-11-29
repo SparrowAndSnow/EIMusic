@@ -107,7 +107,7 @@ class PlaylistService(
             } catch (error: Throwable) {
                 reportError(error)
             }
-            Result.Success(created.toMediaList())
+            Result.Success(created)
         }
 
     /** Loads tracks for the requested id without changing the store's selected playlist. */
@@ -123,7 +123,7 @@ class PlaylistService(
                     db.playlist(mediaList.id.id)
                         ?: return@withContext Result.Error("Playlist could not be loaded after import")
                 }
-                Result.Success(stored.tracks.map(DbTrack::toTrack))
+                Result.Success(stored.playlist.tracks)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -148,7 +148,7 @@ class PlaylistService(
 
     fun addTrackToPlaylist(playlistId: String, track: Track) {
         scope.launch {
-            runCatching { db.addTrack(playlistId, track.toDbTrack()) }
+            runCatching { db.addTrack(playlistId, track) }
                 .onFailure(::reportError)
         }
     }
@@ -167,7 +167,7 @@ class PlaylistService(
 
     private suspend fun reloadFromDb() {
         _state.update { it.copy(isLoading = true) }
-        val playlists = (db.localPlaylists() + db.importedPlaylists()).map(DbPlaylist::toMediaList)
+        val playlists = db.localPlaylists() + db.importedPlaylists()
         _state.update { it.copy(playlists = playlists, isLoading = false) }
     }
 
@@ -192,7 +192,7 @@ class PlaylistService(
             source = id.source,
             externalId = id.id,
             name = name,
-            importedTracks = mediaList.allTracks().map(Track::toDbTrack),
+            importedTracks = mediaList.allTracks(),
         )
     }
 
@@ -227,25 +227,8 @@ class PlaylistService(
     }
 }
 
-private fun DbPlaylist.toMediaList(): MediaList.PlaylistMediaList {
-    val mediaListId = MediaListId(source, MediaListType.PLAYLIST, id)
-    val domainTracks = tracks.map(DbTrack::toTrack)
-    return MediaList.PlaylistMediaList(
-        playlist = Playlist(
-            tracks = domainTracks,
-            name = name,
-            id = id,
-            creator = null,
-            image = null,
-            description = null,
-            totalTracks = domainTracks.size,
-        ),
-        source = source,
-        id = mediaListId,
-    )
-}
-
+/** 歌单里的全部曲目。 */
 private fun MediaList.allTracks(): List<Track> = when (this) {
     is MediaList.PlaylistMediaList -> playlist.tracks
-    is MediaList.AlbumMediaList -> album.tracks
+    is MediaList.AlbumMediaList -> album.tracks.orEmpty()
 }

@@ -28,7 +28,7 @@ internal class PlaybackPersistence(
     private val session: SessionRepository,
     private val scope: CoroutineScope,
 ) {
-    private val _recentTracks = MutableStateFlow(library.recentTracks().map { it.toTrack() })
+    private val _recentTracks = MutableStateFlow(library.recentTracks())
     val recentTracks: StateFlow<List<Track>> = _recentTracks.asStateFlow()
 
     fun restore() {
@@ -40,7 +40,7 @@ internal class PlaybackPersistence(
 
         val savedSession = session.load()
         if (savedSession.queue.isNotEmpty() || savedSession.currentTrackId != null) {
-            val queue = savedSession.queue.map { it.toTrack() }
+            val queue = savedSession.queue
             val currentId = savedSession.currentTrackId?.let {
                 runCatching { TrackId.parse(it) }.getOrNull()
             }
@@ -54,7 +54,7 @@ internal class PlaybackPersistence(
             state.map { it.queue to it.current?.id }
                 .distinctUntilChanged()
                 .collect { (queue, currentId) ->
-                    session.savePlayback(queue.map { it.toDbTrack() }, currentId?.toString())
+                    session.savePlayback(queue, currentId?.toString())
                 }
         }
 
@@ -79,6 +79,6 @@ internal class PlaybackPersistence(
         val updated = (listOf(track) + _recentTracks.value.filterNot { it.id == track.id }).take(12)
         if (updated == _recentTracks.value) return
         _recentTracks.value = updated
-        library.recordRecent(track.toDbTrack())
+        library.recordRecent(track)
     }
 }

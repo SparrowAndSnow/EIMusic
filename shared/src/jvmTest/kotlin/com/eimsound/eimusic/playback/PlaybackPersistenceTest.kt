@@ -1,11 +1,8 @@
 package com.eimsound.eimusic.playback
 
-import com.eimsound.eimusic.db.DbSession
-import com.eimsound.eimusic.db.DbTrack
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.db.toDbTrack
-import com.eimsound.eimusic.db.toTrack
+import com.eimsound.eimusic.db.SessionSnapshot
 import com.eimsound.eimusic.events.PlaybackEvent
 import com.eimsound.eimusic.music.PlayMode
 import com.eimsound.eimusic.music.PlayerState
@@ -42,8 +39,8 @@ class PlaybackPersistenceTest {
             save(Settings::isMuted, true)
             save(Settings::playMode, PlayMode.RepeatOne.name)
         }
-        val savedTrack = dbTrack("saved")
-        val session = MemorySession(DbSession(0, savedTrack.id, listOf(savedTrack)))
+        val savedTrack = track("saved")
+        val session = MemorySession(SessionSnapshot(0, savedTrack.id.toString(), listOf(savedTrack)))
         val controller = MemoryController()
         val persistence = PlaybackPersistence(
             controller,
@@ -57,8 +54,8 @@ class PlaybackPersistenceTest {
 
         assertEquals(0.35f to true, controller.restoredVolume)
         assertEquals(PlayMode.RepeatOne, controller.restoredPlayMode)
-        assertEquals(listOf(savedTrack.toTrack()), controller.restoredQueue)
-        assertEquals(TrackId.parse(savedTrack.id), controller.restoredCurrentId)
+        assertEquals(listOf(savedTrack), controller.restoredQueue)
+        assertEquals(savedTrack.id, controller.restoredCurrentId)
     }
 
     @Test
@@ -80,13 +77,13 @@ class PlaybackPersistenceTest {
             isMute = true,
         )
 
-        assertEquals(listOf(first.toDbTrack()), session.savedQueue)
+        assertEquals(listOf(first), session.savedQueue)
         assertEquals(first.id.toString(), session.savedCurrentTrackId)
         assertEquals(0.6f, storage.get(Settings::volume, 1f))
         assertTrue(storage.get(Settings::isMuted, false))
         assertEquals("RepeatOne", storage.get(Settings::playMode, "Loop"))
         assertEquals(listOf(first), persistence.recentTracks.value)
-        assertEquals(listOf(first.toDbTrack()), library.recordedRecent)
+        assertEquals(listOf(first), library.recordedRecent)
 
         val savedQueueCount = session.savedQueueCalls
         val savedSettings = storage.get(Settings.DEFAULT)
@@ -118,17 +115,6 @@ class PlaybackPersistenceTest {
         source = TrackSource.NETEASE,
     )
 
-    private fun dbTrack(id: String) = DbTrack(
-        id = "NETEASE:$id",
-        source = TrackSource.NETEASE,
-        externalId = id,
-        title = id,
-        artist = null,
-        album = null,
-        duration = null,
-        uri = null,
-        artUrl = null,
-    )
 
     private class MemoryStorage : IStorage {
         private val values = mutableMapOf<KClass<out Store>, ByteArray>()
@@ -139,22 +125,22 @@ class PlaybackPersistenceTest {
     }
 
     private class MemoryLibrary : LibraryRepository {
-        val recordedRecent = mutableListOf<DbTrack>()
-        override fun recentTracks(limit: Int): List<DbTrack> = emptyList()
-        override fun recordRecent(track: DbTrack) { recordedRecent += track }
+        val recordedRecent = mutableListOf<Track>()
+        override fun recentTracks(limit: Int): List<Track> = emptyList()
+        override fun recordRecent(track: Track) { recordedRecent += track }
         override fun recentSearches(limit: Int): List<String> = emptyList()
         override fun recordSearch(query: String) = Unit
     }
 
     private class MemorySession(
-        private val session: DbSession = DbSession(0, null, emptyList()),
+        private val session: SessionSnapshot = SessionSnapshot(0, null, emptyList()),
     ) : SessionRepository {
-        var savedQueue: List<DbTrack> = emptyList()
+        var savedQueue: List<Track> = emptyList()
         var savedCurrentTrackId: String? = null
         var savedQueueCalls: Int = 0
-        override fun load(): DbSession = session
+        override fun load(): SessionSnapshot = session
         override fun saveTab(lastTab: Int) = Unit
-        override fun savePlayback(queue: List<DbTrack>, currentTrackId: String?) {
+        override fun savePlayback(queue: List<Track>, currentTrackId: String?) {
             savedQueue = queue
             savedCurrentTrackId = currentTrackId
             savedQueueCalls++

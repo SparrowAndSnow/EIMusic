@@ -3,10 +3,14 @@ package com.eimsound.eimusic.db
 import com.eimsound.eimusic.music.Album
 import com.eimsound.eimusic.music.Artist
 import com.eimsound.eimusic.music.Duration
-import com.eimsound.eimusic.music.Track
+import com.eimsound.eimusic.music.MediaList
+import com.eimsound.eimusic.music.MediaListId
+import com.eimsound.eimusic.music.MediaListType
+import com.eimsound.eimusic.music.Playlist
+import com.eimsound.eimusic.music.Track as DomainTrack
 import com.eimsound.eimusic.music.TrackId
 
-fun DbTrack.toTrack(): Track = Track(
+fun DbTrack.toTrack(): DomainTrack = DomainTrack(
     album = if (album != null || artUrl != null) {
         Album(
             artists = emptyList(),
@@ -28,7 +32,7 @@ fun DbTrack.toTrack(): Track = Track(
     source = source,
 )
 
-fun Track.toDbTrack(): DbTrack = DbTrack(
+fun DomainTrack.toDbTrack(): DbTrack = DbTrack(
     id = id.toString(),
     source = id.source,
     externalId = id.id,
@@ -39,3 +43,23 @@ fun Track.toDbTrack(): DbTrack = DbTrack(
     uri = uri,
     artUrl = album?.image,
 )
+
+/** 语义化别名：db.DbTrack -> 领域 Track。 */
+fun DbTrack.toDomain(): DomainTrack = toTrack()
+
+fun DbPlaylist.toMediaList(): MediaList.PlaylistMediaList {
+    val domainTracks = tracks.map(DbTrack::toDomain)
+    return MediaList.PlaylistMediaList(
+        playlist = Playlist(
+            tracks = domainTracks,
+            name = name,
+            id = id,
+            creator = null,
+            image = null,
+            description = null,
+            totalTracks = domainTracks.size,
+        ),
+        source = source,
+        id = MediaListId(source, MediaListType.PLAYLIST, id),
+    )
+}
