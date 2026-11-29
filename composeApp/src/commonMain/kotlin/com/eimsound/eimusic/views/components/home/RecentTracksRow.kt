@@ -27,7 +27,7 @@ fun RecentTracksRow(
 ) {
     LazyRow(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 2.dp),
+        contentPadding = PaddingValues(start = 2.dp, end = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(tracks.take(8), key = { it.id.toString() }) { track ->

@@ -21,7 +21,7 @@
     <!-- Setting View -->
     <string name="setting_title">Settings</string>
     <string name="setting_account">Account</string>
-    <string name="setting_dark_mode">Dark Mode</string>
+    <string name="setting_dark_mode">Dark</string>
     <string name="setting_dark_mode_desc">Use dark theme</string>
     <string name="setting_follow_system">Follow System</string>
     <string name="setting_follow_system_desc">Automatically switch dark mode based on system settings</string>

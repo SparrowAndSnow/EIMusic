@@ -181,7 +181,7 @@ fun MyView(onBackToHome: (() -> Unit)? = null) {
         )
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         val compact = maxWidth < 600.dp
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -326,22 +326,17 @@ private fun CompactLibraryHeader(
             }
             RefreshButton(onRefresh, !isLoading)
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 4.dp)
-        ) {
-            Text(
-                text = stringResource(Res.string.my_playlist_count, playlistCount),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f),
-            )
-            LibraryActions(
-                onCreateLocal = onCreateLocal,
-                onAddPlaylist = onAddPlaylist,
-            )
-        }
+        Text(
+            text = stringResource(Res.string.my_playlist_count, playlistCount),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        LibraryActions(
+            onCreateLocal = onCreateLocal,
+            onAddPlaylist = onAddPlaylist,
+        )
     }
 }
 

@@ -70,23 +70,25 @@ fun WelcomeView() {
                     isLoading = uiState.isLoading,
                 )
 
-                if (recentTracks.isNotEmpty()) {
+                Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                    if (recentTracks.isNotEmpty()) {
+                        HomeSection(
+                            title = stringResource(Res.string.welcome_recently_played),
+                            caption = stringResource(Res.string.my_track_count, recentTracks.size),
+                        )
+                        RecentTracksRow(
+                            tracks = recentTracks,
+                            currentTrackId = playerState.current?.id,
+                            onPlay = { track -> trackListViewModel.play(recentTracks, track) },
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+
                     HomeSection(
-                        title = stringResource(Res.string.welcome_recently_played),
-                        caption = stringResource(Res.string.my_track_count, recentTracks.size),
-                    )
-                    RecentTracksRow(
-                        tracks = recentTracks,
-                        currentTrackId = playerState.current?.id,
-                        onPlay = { track -> trackListViewModel.play(recentTracks, track) },
-                        modifier = Modifier.padding(bottom = 6.dp),
+                        title = stringResource(Res.string.welcome_trending_now),
+                        caption = stringResource(Res.string.my_track_count, uiState.tracks.size),
                     )
                 }
-
-                HomeSection(
-                    title = stringResource(Res.string.welcome_trending_now),
-                    caption = stringResource(Res.string.my_track_count, uiState.tracks.size),
-                )
             }
         }
 
@@ -111,7 +113,7 @@ fun WelcomeView() {
 
             else -> {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     TrackList(

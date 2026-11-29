@@ -21,7 +21,7 @@
     <!-- Setting View -->
     <string name="setting_title">设置</string>
     <string name="setting_account">账户</string>
-    <string name="setting_dark_mode">深色模式</string>
+    <string name="setting_dark_mode">深色</string>
     <string name="setting_dark_mode_desc">使用深色主题</string>
     <string name="setting_follow_system">跟随系统</string>
     <string name="setting_follow_system_desc">根据系统设置自动切换深色模式</string>
