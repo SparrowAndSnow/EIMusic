@@ -259,10 +259,6 @@ private fun ExpressiveShell() {
             }
         }
 
-        if (queueVisible && !isFullScreen) {
-            ModalBottomSheet(onDismissRequest = { queueVisible = false }) { PlayingList() }
-        }
-
         AnimatedVisibility(
             visible = isFullScreen,
             enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
@@ -281,12 +277,14 @@ private fun ExpressiveShell() {
             ) {
                 FullScreenPlayer(
                     onDismiss = { isFullScreen = false },
-                    onOpenQueue = {
-                        isFullScreen = false
-                        queueVisible = true
-                    },
+                    onOpenQueue = { queueVisible = true },
+                    queueOpen = queueVisible,
                 )
             }
+        }
+
+        if (queueVisible) {
+            ModalBottomSheet(onDismissRequest = { queueVisible = false }) { PlayingList() }
         }
     }
 }

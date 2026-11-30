@@ -78,6 +78,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun FullScreenPlayer(
     onDismiss: () -> Unit,
     onOpenQueue: () -> Unit = {},
+    queueOpen: Boolean = false,
 ) {
     val player = koinViewModel<PlayerViewModel>()
     val state by player.state.collectAsState()
@@ -87,7 +88,7 @@ fun FullScreenPlayer(
     val playbackAction = stringResource(if (isPlaying) Res.string.action_pause else Res.string.action_play)
     val togglePlayback = { player.sendIsPlaying(!isPlaying) }
 
-    onBackHandler(isBackEnabled = true, onBackCompleted = onDismiss)
+    onBackHandler(isBackEnabled = !queueOpen, onBackCompleted = onDismiss)
 
     Surface(modifier = Modifier.fillMaxSize(), color = colors.surface) {
         Box(Modifier.background(Brush.verticalGradient(listOf(colors.surfaceContainer, colors.surface)))) {
