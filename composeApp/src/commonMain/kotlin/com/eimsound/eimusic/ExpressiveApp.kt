@@ -90,6 +90,7 @@ import eimusic.composeapp.generated.resources.person_24px
 import eimusic.composeapp.generated.resources.search
 import eimusic.composeapp.generated.resources.search_24px
 import eimusic.composeapp.generated.resources.search_results_title
+import eimusic.composeapp.generated.resources.setting_account
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -293,7 +294,6 @@ private fun DefaultAppTopBar(title: String?, onBack: () -> Unit) {
     val authViewModel = koinViewModel<AuthViewModel>()
     val authState by authViewModel.authState.collectAsState()
     val user = (authState as? AuthState.Authenticated)?.user
-    if (title == null && user == null) return
 
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
@@ -316,28 +316,29 @@ private fun DefaultAppTopBar(title: String?, onBack: () -> Unit) {
         } else {
             Spacer(Modifier.weight(1f))
         }
-        if (user != null) {
-            val colors = MaterialTheme.colorScheme
-            Box(
-                modifier = Modifier.padding(end = 8.dp).size(32.dp).clip(CircleShape)
-                    .background(colors.primaryContainer)
-                    .clearAndSetSemantics { contentDescription = user.username },
-                contentAlignment = Alignment.Center,
-            ) {
-                val initial = user.username.trim().firstOrNull()?.uppercase()
-                if (initial != null) {
-                    Text(initial, style = MaterialTheme.typography.labelLarge, color = colors.onPrimaryContainer)
-                } else {
-                    Icon(painterResource(Res.drawable.person_24px), null, tint = colors.onPrimaryContainer)
-                }
-                if (!user.avatar.isNullOrBlank()) {
-                    AsyncImage(
-                        model = user.avatar,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+        val colors = MaterialTheme.colorScheme
+        val accountLabel = user?.username?.takeIf(String::isNotBlank)
+            ?: stringResource(Res.string.setting_account)
+        Box(
+            modifier = Modifier.padding(end = 8.dp).size(32.dp).clip(CircleShape)
+                .background(colors.primaryContainer)
+                .clearAndSetSemantics { contentDescription = accountLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            val initial = user?.username?.trim()?.firstOrNull()?.uppercase()
+            if (initial != null) {
+                Text(initial, style = MaterialTheme.typography.labelLarge, color = colors.onPrimaryContainer)
+            } else {
+                Icon(painterResource(Res.drawable.person_24px), null, tint = colors.onPrimaryContainer)
+            }
+            val avatar = user?.avatar
+            if (!avatar.isNullOrBlank()) {
+                AsyncImage(
+                    model = avatar,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
     }
