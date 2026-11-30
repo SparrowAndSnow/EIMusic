@@ -67,9 +67,9 @@
   - 本地歌单 UI（创建/加曲/删除/排序）已完成（`My.kt`、`PlaylistDetailPane.kt`）
   - 仓储支持混合来源曲目
 - [x] **会话恢复与接口拆分**（2026-11-30）
-  - `PlayerViewModel`/`PlaybackStore` 保存队列和当前曲目（不记录位置）
+  - `PlaybackService` 保存队列和当前曲目（不记录位置）
   - Compose 通过 `NavigationSessionRepository.loadLastTab()` 恢复上次页面；`PlaybackService` 通过 `PlaybackSessionRepository` 恢复队列/当前曲目
-  - `DbSessionRepository` 同时实现两接口；导航读取只查 `last_tab`，两个写入保留另一侧状态，继续使用现有表和数据。终端页面仅依赖导航接口。
+  - `DbSessionRepository` 同时实现两接口；导航读取只查 `last_tab`，两个写入在事务中只更新各自列，继续使用现有表和数据。终端页面仅依赖导航接口。
   - 验证：`:shared:jvmTest`、`:composeApp:compileKotlinDesktop`、`:terminalApp:compileKotlinLinuxX64`（Gradle 9.7.0，单 worker/offline）通过。
 - [x] **旧数据迁移**
   - `Settings.playlists` 已接入一次性迁移；`Settings.recentTracks` / `recentSearches` 已从 Settings 删除，对应迁移代码移除

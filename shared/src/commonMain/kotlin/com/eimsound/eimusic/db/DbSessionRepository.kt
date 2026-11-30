@@ -17,23 +17,25 @@ class DbSessionRepository(
 
     override fun loadLastTab(): Int = session.selectLastTab().executeAsOneOrNull()?.toInt() ?: 0
 
-    override fun load(): PlaybackSessionSnapshot {
+    override fun load(): PlaybackSessionSnapshot = db.transactionWithResult {
         val row = session.selectSession().executeAsOneOrNull()
-        return PlaybackSessionSnapshot(
+        PlaybackSessionSnapshot(
             currentTrackId = row?.current_track_id,
             queue = session.selectQueue().executeAsList().map { toTrack(it).toDomain() },
         )
     }
 
     override fun saveTab(lastTab: Int) {
-        val currentTrackId = session.selectSession().executeAsOneOrNull()?.current_track_id
-        session.upsertSession(lastTab.toLong(), currentTrackId)
+        db.transaction {
+            session.initializeSession()
+            session.updateLastTab(lastTab.toLong())
+        }
     }
 
     override fun savePlayback(queue: List<DomainTrack>, currentTrackId: String?) {
         val dbQueue = queue.map { it.toDbTrack() }
-        val existingTab = session.selectSession().executeAsOneOrNull()?.last_tab?.toInt() ?: 0
         db.transaction {
+            session.initializeSession()
             dbQueue.forEach { track ->
                 tracks.upsertTrack(
                     id = track.id,
@@ -47,7 +49,7 @@ class DbSessionRepository(
                     art_url = track.artUrl,
                 )
             }
-            session.upsertSession(existingTab.toLong(), currentTrackId)
+            session.updateCurrentTrackId(currentTrackId)
             session.deleteQueueItems()
             dbQueue.forEachIndexed { index, track ->
                 session.insertQueueItem(index.toLong(), track.id)

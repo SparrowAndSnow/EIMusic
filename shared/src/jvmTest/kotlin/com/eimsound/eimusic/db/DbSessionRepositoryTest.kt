@@ -53,16 +53,40 @@ class DbSessionRepositoryTest {
 
     @Test
     fun existingSessionDataRemainsReadableAndSavingPlaybackKeepsTab() {
-        val repo = repository()
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        EIMusicDatabase.Schema.create(driver)
+        val database = EIMusicDatabase(driver)
+        val saved = track("netease:legacy", "legacy")
+        val dbTrack = saved.toDbTrack()
+        database.trackQueries.upsertTrack(
+            id = dbTrack.id,
+            source = dbTrack.source.name,
+            external_id = dbTrack.externalId,
+            title = dbTrack.title,
+            artist = dbTrack.artist,
+            album = dbTrack.album,
+            duration = dbTrack.duration,
+            uri = dbTrack.uri,
+            art_url = dbTrack.artUrl,
+        )
+        driver.execute(null, "INSERT INTO session(id, last_tab, current_track_id) VALUES (1, 2, ?)", 1) {
+            bindString(0, saved.id.toString())
+        }
+        database.sessionQueries.insertQueueItem(0, saved.id.toString())
+
+        val repo = DbSessionRepository(database)
         val navigation: NavigationSessionRepository = repo
         val playback: PlaybackSessionRepository = repo
-        val saved = track("netease:legacy", "legacy")
-        playback.savePlayback(listOf(saved), saved.id.toString())
-        navigation.saveTab(2)
-
         assertEquals(2, navigation.loadLastTab())
         assertEquals(saved.id.toString(), playback.load().currentTrackId)
         assertEquals(listOf("legacy"), playback.load().queue.map { it.name })
+
+        val replacement = track("netease:replacement", "replacement")
+        playback.savePlayback(listOf(replacement), replacement.id.toString())
+
+        assertEquals(2, navigation.loadLastTab())
+        assertEquals(replacement.id.toString(), playback.load().currentTrackId)
+        assertEquals(listOf("replacement"), playback.load().queue.map { it.name })
     }
 
     @Test
