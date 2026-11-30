@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -218,16 +219,7 @@ private fun PlayerDetails(
             )
         }
         PlayerProgress(state, player::sendSeek)
-        PlayerTransport(state, player)
-        if (showVolume) {
-            Volume(
-                volume = state.volume,
-                isMute = state.isMute,
-                onVolumeChanged = player::onVolumeChanged,
-                onIsMuteChanged = player::onIsMuteChanged,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-        }
+        PlayerTransport(state, player, showVolume, centered)
     }
 }
 
@@ -259,28 +251,65 @@ private fun PlayerProgress(state: PlayerState, onSeek: (Duration) -> Unit) {
 }
 
 @Composable
-private fun PlayerTransport(state: PlayerState, player: PlayerViewModel) {
+private fun PlayerTransport(
+    state: PlayerState,
+    player: PlayerViewModel,
+    showVolume: Boolean,
+    centered: Boolean,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val separatePlayback = showVolume && (centered || maxWidth < 360.dp)
+        Column {
+            if (separatePlayback) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    PlaybackButtons(state, player)
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PlayModeButton(playMode = state.playMode, onPlayModeChanged = player::sendPlayModeChanged)
+                    if (showVolume && !separatePlayback) {
+                        PlaybackButtons(state, player)
+                    }
+                }
+                if (showVolume) {
+                    Volume(
+                        volume = state.volume,
+                        isMute = state.isMute,
+                        onVolumeChanged = player::onVolumeChanged,
+                        onIsMuteChanged = player::onIsMuteChanged,
+                        sliderWidth = if (separatePlayback) 92.dp else 72.dp,
+                    )
+                } else {
+                    PlaybackButtons(state, player)
+                    Spacer(Modifier.width(48.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaybackButtons(state: PlayerState, player: PlayerViewModel) {
     val isPlaying = state.playState.isPlaying
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) {
-            PlayModeButton(playMode = state.playMode, onPlayModeChanged = player::sendPlayModeChanged)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = player::sendPrevious) {
+            Icon(painterResource(Res.drawable.skip_previous_fill_24px), stringResource(Res.string.player_previous))
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = player::sendPrevious) {
-                Icon(painterResource(Res.drawable.skip_previous_fill_24px), stringResource(Res.string.player_previous))
-            }
-            IconButton(modifier = Modifier.size(72.dp), onClick = { player.sendIsPlaying(!isPlaying) }) {
-                Icon(
-                    painter = painterResource(if (isPlaying) Res.drawable.pause_circle_fill_24px else Res.drawable.play_circle_fill_24px),
-                    contentDescription = stringResource(if (isPlaying) Res.string.action_pause else Res.string.action_play),
-                    modifier = Modifier.size(68.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            IconButton(onClick = player::sendNext) {
-                Icon(painterResource(Res.drawable.skip_next_fill_24px), stringResource(Res.string.player_next))
-            }
+        IconButton(modifier = Modifier.size(72.dp), onClick = { player.sendIsPlaying(!isPlaying) }) {
+            Icon(
+                painter = painterResource(if (isPlaying) Res.drawable.pause_circle_fill_24px else Res.drawable.play_circle_fill_24px),
+                contentDescription = stringResource(if (isPlaying) Res.string.action_pause else Res.string.action_play),
+                modifier = Modifier.size(68.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
-        Spacer(Modifier.weight(1f))
+        IconButton(onClick = player::sendNext) {
+            Icon(painterResource(Res.drawable.skip_next_fill_24px), stringResource(Res.string.player_next))
+        }
     }
 }
