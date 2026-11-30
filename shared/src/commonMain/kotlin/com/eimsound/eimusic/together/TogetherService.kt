@@ -7,7 +7,7 @@ import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlaybackEvent
 import com.eimsound.eimusic.events.PlayingListEvent
 import com.eimsound.eimusic.music.TrackSource
-import com.eimsound.eimusic.network.TogetherWebSocketClient
+import com.eimsound.eimusic.together.TogetherWebSocketClient
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

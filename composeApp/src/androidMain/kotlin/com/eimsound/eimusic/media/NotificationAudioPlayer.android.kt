@@ -12,11 +12,11 @@ import androidx.core.app.NotificationManagerCompat
 import com.eimsound.eimusic.AppStateProvider
 import com.eimsound.eimusic.AndroidAppContext
 import com.eimsound.eimusic.composeapp.R
-import com.eimsound.eimusic.storage.NotificationState
+import com.eimsound.eimusic.storage.Settings
 import kotlinx.coroutines.flow.StateFlow
 
 class AndroidNotificationService(
-    private val state: StateFlow<NotificationState>,
+    private val state: StateFlow<Settings>,
 ) : NotificationService {
     private fun playNotificationSound() {
         !AppStateProvider.isAppInForeground || return
@@ -68,9 +68,9 @@ class AndroidNotificationService(
     }
 
     override suspend fun notify(title: String, content: String) {
-        state.value.enabledNotification || return
+        state.value.notification.enabledNotification || return
         !AppStateProvider.isAppInForeground || return
-        backgroundNotify(title, content, state.value.enabledNotificationSound)
+        backgroundNotify(title, content, state.value.notification.enabledNotificationSound)
     }
 
     override suspend fun playSound() {

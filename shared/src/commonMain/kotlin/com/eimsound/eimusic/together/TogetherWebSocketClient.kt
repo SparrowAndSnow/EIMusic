@@ -1,6 +1,7 @@
-package com.eimsound.eimusic.network
+package com.eimsound.eimusic.together
 
 import com.eimsound.eimusic.auth.AuthState
+import com.eimsound.eimusic.network.HttpClientProvider
 import com.eimsound.eimusic.auth.AuthService
 import com.eimsound.eimusic.together.Channel
 import com.eimsound.eimusic.together.ChannelEvent

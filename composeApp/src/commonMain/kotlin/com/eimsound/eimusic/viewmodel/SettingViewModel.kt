@@ -1,8 +1,7 @@
 package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.storage.SettingsRepository
-import com.eimsound.eimusic.storage.NotificationSettingsService
-import com.eimsound.eimusic.storage.Settings
+import com.eimsound.eimusic.storage.NotificationSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,7 +31,6 @@ data class ProxyState(
 
 class SettingViewModel(
     private val settings: SettingsRepository,
-    private val notificationSettings: NotificationSettingsService,
 ) : AppViewModel() {
     private val initial = settings.current()
     private val _themeState = MutableStateFlow(
@@ -69,7 +67,8 @@ class SettingViewModel(
     )
     val proxyState: StateFlow<ProxyState> = _proxyState.asStateFlow()
 
-    val notificationState = notificationSettings.state
+    private val _notificationState = MutableStateFlow(initial.notification)
+    val notificationState: StateFlow<NotificationSettings> = _notificationState.asStateFlow()
 
     fun updateTheme(darkModeOverride: Boolean?) {
         val currentTheme = _themeState.value
@@ -132,11 +131,18 @@ class SettingViewModel(
     }
 
     fun setNotificationEnabled(enabledNotification: Boolean) {
-        viewModelScope.launch { notificationSettings.setEnabled(enabledNotification) }
+        _notificationState.value = _notificationState.value.copy(enabledNotification = enabledNotification)
+        viewModelScope.launch {
+            settings.updateNotification { it.copy(enabledNotification = enabledNotification) }
+        }
     }
 
     fun setNotificationSoundEnabled(enabledNotificationSound: Boolean) {
-        viewModelScope.launch { notificationSettings.setSoundEnabled(enabledNotificationSound) }
+        _notificationState.value =
+            _notificationState.value.copy(enabledNotificationSound = enabledNotificationSound)
+        viewModelScope.launch {
+            settings.updateNotification { it.copy(enabledNotificationSound = enabledNotificationSound) }
+        }
     }
 
     fun setLanguage(language: String) {

@@ -40,7 +40,6 @@ import com.eimsound.eimusic.components.LoadingStateView
 import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.MediaListId
-import com.eimsound.eimusic.theme.LocalMotion
 import com.eimsound.eimusic.theme.LocalRadii
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.library_music_24px
@@ -103,19 +102,18 @@ private fun PlaylistCollectionItem(
     onClick: () -> Unit,
 ) {
     val radii = LocalRadii.current
-    val motion = LocalMotion.current
 
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
 
     val hoverProgress by animateFloatAsState(
         targetValue = if (hovered) 1f else 0f,
-        animationSpec = motion.fast,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "playlist-hover"
     )
     val selectedProgress by animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
-        animationSpec = motion.medium,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "playlist-selected"
     )
 

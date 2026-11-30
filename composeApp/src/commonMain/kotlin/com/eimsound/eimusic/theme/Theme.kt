@@ -21,10 +21,7 @@ fun EIMusicTheme(content: @Composable () -> Unit) {
     val dynamicColor = LocalDynamicColor.current
     val color = (if (dynamicColor) systemColorScheme(isDark) else null)
         ?: if (isDark) DarkColorScheme else LightColorScheme
-    CompositionLocalProvider(
-        LocalMotion provides EIMusicMotion(),
-        LocalRadii provides EIMusicRadii(),
-    ) {
+    CompositionLocalProvider(LocalRadii provides EIMusicRadii()) {
         MaterialExpressiveTheme(
             colorScheme = color,
             typography = typography,

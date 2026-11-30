@@ -26,7 +26,7 @@ import com.eimsound.eimusic.network.HttpClientProvider
 import com.eimsound.eimusic.network.NeteaseApi
 import com.eimsound.eimusic.network.NeteaseApiImpl
 import com.eimsound.eimusic.network.RequestUrlProvider
-import com.eimsound.eimusic.network.TogetherWebSocketClient
+import com.eimsound.eimusic.together.TogetherWebSocketClient
 import com.eimsound.eimusic.network.UpdateApi
 import com.eimsound.eimusic.playback.PlaybackEventBridge
 import com.eimsound.eimusic.playback.PlaybackService
@@ -41,7 +41,6 @@ import com.eimsound.eimusic.resolver.track.TrackUriResolver
 import com.eimsound.eimusic.search.SearchService
 import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.SettingsRepository
-import com.eimsound.eimusic.storage.NotificationSettingsService
 import com.eimsound.eimusic.storage.ConfigRepository
 import com.eimsound.eimusic.together.TogetherService
 import com.eimsound.eimusic.together.TogetherSyncManager
@@ -77,7 +76,6 @@ val configModule = module {
     single { SettingsRepository(get()) }
     single { ConfigRepository(get()) }
     single<AppConfig> { get<ConfigRepository>().current() }
-    single { NotificationSettingsService(get()) }
 }
 
 /** 登录态。 */
@@ -155,7 +153,7 @@ val storeModule = module {
  * `AppViewModel.onCleared()` 取消其 viewModelScope。
  */
 val viewModelModule = module {
-    viewModel { SettingViewModel(get(), get()) }
+    viewModel { SettingViewModel(get()) }
     viewModel { PlayingListViewModel(get()) }
     viewModel { PlayerViewModel(get()) }
     viewModel { ConfigViewModel(get()) }

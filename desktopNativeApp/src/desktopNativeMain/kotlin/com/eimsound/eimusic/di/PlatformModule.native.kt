@@ -10,7 +10,7 @@ import com.eimsound.eimusic.storage.NativeStorage
 import com.eimsound.eimusic.nativeConfigDir
 import com.eimsound.eimusic.util.UpdateService
 import com.eimsound.eimusic.util.NativeUpdateService
-import com.eimsound.eimusic.storage.NotificationSettingsService
+import com.eimsound.eimusic.storage.SettingsRepository
 import org.koin.dsl.module
 
 fun platformModule() = module {
@@ -19,7 +19,7 @@ fun platformModule() = module {
     single<IStorage>(createdAtStart = true) { NativeStorage(nativeConfigDir()) }
     single<IMediaPlayerController>(createdAtStart = true) { NativeMediaPlayerController() }
     single<NotificationService> {
-        NativeNotificationService(get<NotificationSettingsService>().state)
+        NativeNotificationService(get<SettingsRepository>().settings)
     }
     single<UpdateService> { NativeUpdateService(get()) }
 }

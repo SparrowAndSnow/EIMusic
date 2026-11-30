@@ -21,6 +21,12 @@
 
 ## 已完成
 
+- [x] **通知设置并入 SettingsRepository，一起听文件收拢，动效改用 M3**（2026-12-03）
+  - 删除 `NotificationSettingsService` 与 `NotificationState`：它只是 `SettingsRepository` 的一份镜像缓存，还自带 `CoroutineScope`。通知相关平台服务改为直接接收 `StateFlow<Settings>`，读 `state.value.notification.*`；设置页的开关由 `SettingViewModel` 先更新本地状态再 `updateNotification`，与主题开关同一套写法。
+  - `together/` 从 9 个文件收到 7 个：`ChannelState` / `ChannelResult` 并入 `TogetherModels.kt`，`ChannelEvent` / `ChannelMessage` 合成 `TogetherChannelMessages.kt`；`TogetherWebSocketClient` 从 `network/` 移进 `together/`（它只服务一起听，顺带去掉 network 包对 together 类型的外部依赖）。
+  - 删除 `theme/Motion.kt`（`EIMusicMotion` + `LocalMotion`），`PlaylistDetailPane` / `PlaylistCollectionPane` 改用 `MaterialTheme.motionScheme` 的 `fastSpatialSpec()` / `defaultSpatialSpec()`，动效参数交回 M3 的 expressive 规范。
+  - 验证：`:shared:jvmTest`，以及 `:composeApp`(desktop / linuxX64 / wasmJs / iosSimulatorArm64 / android)、`:terminalApp` linuxX64、`:desktopApp`、`:desktopNativeApp` 全部通过。
+
 - [x] **登录状态移出 `AuthRepository`**（2026-12-03）
   - `AuthRepository` 只剩数据：`current/store/clear/getToken/setToken`，不再持 `MutableStateFlow`，也没有 `mark*` 这类状态机方法。
   - `AuthState` 单独成文件，由 `AuthService` 维护：`Loading / Error / Authenticated` 只在登录、登出、续期和 401 校验时变化。启动时若有持久化 token 直接进 `Authenticated`，避免先用未登录态渲染一遍。

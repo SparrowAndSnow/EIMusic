@@ -1,6 +1,6 @@
 package com.eimsound.eimusic.media
 
-import com.eimsound.eimusic.storage.NotificationState
+import com.eimsound.eimusic.storage.Settings
 import eimusic.composeapp.generated.resources.Res
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import javax.sound.sampled.AudioSystem
 
 class DesktopNotificationService(
-    private val state: StateFlow<NotificationState>,
+    private val state: StateFlow<Settings>,
 ) : NotificationService {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var cachedSoundBytes: ByteArray? = null
@@ -34,7 +34,7 @@ class DesktopNotificationService(
     }
 
     override suspend fun playSound() {
-        if (state.value.enabledNotification) {
+        if (state.value.notification.enabledNotification) {
             val bytes = loadSoundResource()
             if (bytes != null) {
                 playNotificationSound(bytes)
@@ -66,7 +66,7 @@ class DesktopNotificationService(
     }
 
     override suspend fun notify(title: String, content: String) {
-        if (state.value.enabledNotification && state.value.enabledNotificationSound) {
+        if (state.value.notification.enabledNotification && state.value.notification.enabledNotificationSound) {
             val bytes = loadSoundResource()
             if (bytes != null) {
                 playNotificationSound(bytes)

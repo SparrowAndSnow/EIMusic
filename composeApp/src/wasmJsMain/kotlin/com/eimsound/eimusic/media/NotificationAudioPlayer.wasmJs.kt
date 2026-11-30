@@ -1,11 +1,11 @@
 package com.eimsound.eimusic.media
 
-import com.eimsound.eimusic.storage.NotificationState
+import com.eimsound.eimusic.storage.Settings
 import kotlinx.browser.document
 import kotlinx.coroutines.flow.StateFlow
 import org.w3c.dom.HTMLAudioElement
 
-class WasmNotificationService(state: StateFlow<NotificationState>) : NotificationService {
+class WasmNotificationService(state: StateFlow<Settings>) : NotificationService {
     override suspend fun playSound() {
         val audio = document.createElement("audio") as HTMLAudioElement
         audio.src = "pop.wav"

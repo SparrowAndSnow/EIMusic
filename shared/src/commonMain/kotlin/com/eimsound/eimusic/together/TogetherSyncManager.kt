@@ -8,7 +8,7 @@ import com.eimsound.eimusic.music.AddTrackStrategy
 import com.eimsound.eimusic.music.Duration
 import com.eimsound.eimusic.music.PlayMode
 import com.eimsound.eimusic.music.Track
-import com.eimsound.eimusic.network.TogetherWebSocketClient
+import com.eimsound.eimusic.together.TogetherWebSocketClient
 import com.eimsound.eimusic.playback.IMediaPlayerController
 import com.eimsound.eimusic.playback.PlaybackOrigin
 import kotlinx.coroutines.*

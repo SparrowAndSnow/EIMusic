@@ -108,3 +108,33 @@ fun Channel.toSyncState(): SyncState {
         controlledBy = owner       // 默认记录为房主，或记录最后一次操作者
     )
 }
+
+sealed interface ChannelState {
+    data class Joined(val channel: Channel) : ChannelState
+    data class Joining(val channelId: String) : ChannelState
+    object Disconnected : ChannelState
+    data class JoiningFailed(val error: String) : ChannelState
+}
+
+sealed interface CreateChannelResult {
+    data class Success(val channel: Channel) : CreateChannelResult
+    data class Error(val message: String) : CreateChannelResult
+    data class Exists(val channel: Channel) : CreateChannelResult
+    object LimitExceeded : CreateChannelResult
+}
+
+sealed interface JoinChannelResult {
+    data class Success(val channel: Channel) : JoinChannelResult
+    data class Error(val message: String) : JoinChannelResult
+    object NotFound : JoinChannelResult
+    data class AlreadyInChannel(val channel: Channel) : JoinChannelResult
+    object ChannelFull : JoinChannelResult
+}
+
+sealed interface LeaveChannelResult {
+    data class Success(val channel: Channel) : LeaveChannelResult
+    data class Error(val message: String) : LeaveChannelResult
+    object NotFound : LeaveChannelResult
+    object NotInChannel : LeaveChannelResult
+    data class SuccessAndChannelEmpty(val channel: Channel) : LeaveChannelResult
+}

@@ -42,7 +42,7 @@ import com.eimsound.eimusic.storage.IStorage
 import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.storage.NativeStorage
 import com.eimsound.eimusic.storage.ConfigRepository
-import com.eimsound.eimusic.network.TogetherWebSocketClient
+import com.eimsound.eimusic.together.TogetherWebSocketClient
 import com.eimsound.eimusic.resolver.share.NeteaseShareLinkResolver
 import com.eimsound.eimusic.together.TogetherService
 import com.eimsound.eimusic.together.TogetherSyncManager

@@ -6,7 +6,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.eimsound.eimusic.storage.NotificationState
+import com.eimsound.eimusic.storage.NotificationSettings
 import com.eimsound.eimusic.views.SettingSection
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.setting_notification
@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingNotification(
-    notificationState: NotificationState,
+    notificationState: NotificationSettings,
     setEnabledNotification: (Boolean) -> Unit,
     setEnabledNotificationSound: (Boolean) -> Unit,
 ) {

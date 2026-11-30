@@ -35,7 +35,6 @@ import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.UniversalMediaList
-import com.eimsound.eimusic.theme.LocalMotion
 import com.eimsound.eimusic.theme.LocalRadii
 import com.eimsound.eimusic.util.onBackHandler
 import eimusic.composeapp.generated.resources.Res
@@ -177,12 +176,11 @@ private fun PlaylistHeader(
     onRemove: () -> Unit,
 ) {
     val radii = LocalRadii.current
-    val motion = LocalMotion.current
 
     val hasImage = !mediaList.image.isNullOrBlank()
     val imageReveal by animateFloatAsState(
         targetValue = if (hasImage) 1f else 0.5f,
-        animationSpec = motion.medium,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "my-header-image"
     )
 
