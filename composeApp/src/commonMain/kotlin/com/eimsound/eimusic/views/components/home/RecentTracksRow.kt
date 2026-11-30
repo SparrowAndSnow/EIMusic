@@ -36,7 +36,7 @@ fun RecentTracksRow(
             Column(
                 modifier = Modifier
                     .width(128.dp)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(MaterialTheme.shapes.small)
                     .clickable { onPlay(track) }
                     .padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
