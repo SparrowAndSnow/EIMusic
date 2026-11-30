@@ -220,6 +220,7 @@
     <string name="config_sources_empty">暂无源地址，请在下方添加</string>
     <string name="config_sources_url_hint">https://</string>
     <string name="action_play">播放</string>
+    <string name="action_pause">暂停</string>
     <string name="welcome_recently_played">最近播放</string>
     <string name="library_tab_playlists">歌单</string>
     <string name="library_tab_favorites">收藏</string>

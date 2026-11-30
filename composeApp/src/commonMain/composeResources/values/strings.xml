@@ -198,6 +198,7 @@
     <string name="update_dialog_description">View Details</string>
     <string name="update_dialog_dismiss">Dismiss</string>
     <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
     <string name="welcome_recently_played">Recently played</string>
     <string name="library_tab_playlists">Playlists</string>
     <string name="library_tab_favorites">Favorites</string>

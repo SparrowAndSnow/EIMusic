@@ -218,6 +218,9 @@
   - 随之删除不再被引用的 `theme/Type.kt`（Syne/Manrope 自定义 typography 及字体族助手）、`Shapes.kt` 里的 `appShapes`，以及三份字体资源（`manrope_variable.ttf` / `syne_variable.ttf` / `fzmwt.ttf`）。`EIMusicRadii` / `LocalRadii` 仍被播放器栏与卡片使用，保留。
   - 涉及自定义圆角的地方（`LocalRadii`，10/14/20/28dp）与 M3 默认 shapes（4/8/12/16/28dp）并存，属预期：自有组件用 LocalRadii，Material 组件走主题默认。
   - 验证：2026-11-28 `composeApp` 五个目标、`androidApp` Debug、`desktopApp`、`wasmApp`、`iosAppShared` 编译与 `desktopNativeApp` 链接通过；Xvfb 下 JVM 与 Native 首屏截图确认字体回到 M3 默认、圆角为 expressive 默认。
+- [x] **全屏播放页响应式布局**（2026-11-30）
+  - 宽窗并排显示封面和控制区，窄窗纵向排列，短窗口可滚动。进度条两侧显示时间，拖动时预览位置，音量独立成行。
+  - Native Debug 链接、JVM Desktop 编译通过。Xvfb 使用本地 WAV 验证宽窄布局切换、全屏打开和退出、播放和跳转，以及队列入口。
 - [x] **全屏播放器恢复打开动画并修复封面溢出**（2026-11-28）
   - 动画：`480c70a`（share Material 3 Expressive app shell）把全屏播放器改成 `zIndex(1f)` 遮罩时丢了 `51dd689` 引入的 `AnimatedVisibility` 过渡。现恢复 `slideInVertically(initialOffsetY = { it }) + fadeIn()` 进入、`slideOutVertically(targetOffsetY = { it }) + fadeOut()` 退出；遮罩与底层点击拦截仍包在动画内容里。
   - 封面溢出：`TrackImage(Modifier.fillMaxWidth(0.78f).widthIn(max = 320.dp).aspectRatio(1f))` 里 `fillMaxWidth` 先把宽度固定，后面的 `widthIn(max)` 无法再收窄（实测 1280 宽窗口下封面被拉到 960dp，且高度由宽度决定，超出可用高度而压到播放控制区）。改为 `BoxWithConstraints` 内按 `minOf(maxWidth * 0.78f, 320.dp, maxHeight - 96.dp)` 取正方形边长，封面不再越界，标题与艺术家两行恢复可见。
