@@ -21,6 +21,12 @@
 
 ## 已完成
 
+- [x] **登录状态移出 `AuthRepository`**（2026-12-03）
+  - `AuthRepository` 只剩数据：`current/store/clear/getToken/setToken`，不再持 `MutableStateFlow`，也没有 `mark*` 这类状态机方法。
+  - `AuthState` 单独成文件，由 `AuthService` 维护：`Loading / Error / Authenticated` 只在登录、登出、续期和 401 校验时变化。启动时若有持久化 token 直接进 `Authenticated`，避免先用未登录态渲染一遍。
+  - `TogetherWebSocketClient` 和 `TogetherService` 改为依赖 `AuthService` 读会话状态。
+  - 验证：`:shared:jvmTest`、以及 `:composeApp` 的 desktop / linuxX64 / wasmJs / iosSimulatorArm64 / android、`:terminalApp` linuxX64、`:desktopApp`、`:desktopNativeApp` 全部通过。
+
 - [x] **持久化接缝收窄，Settings 按用途分组**（2026-12-03）
   - `IStorage` 只剩 `read(StorageKey) / write(StorageKey, String)`，键的文件名收敛到 `StorageKey` 枚举（`settings.json` / `auth.json` / `eimusic.json`）。JSON 编解码回到各自仓库：`SettingsRepository`、`AuthRepository`、新的 `ConfigRepository`。删除 `Persisted`、`storeKey`、`defaultStore` 和 `StorageExt.kt`，平台实现不再需要反射和泛型。
   - `Settings` 拆成 `AppearanceSettings` / `PlaybackSettings` / `NotificationSettings` / `NetworkSettings` / `LibrarySettings` 五组，`SettingsRepository` 提供 `updateAppearance` / `updatePlayback` 等分组写入，串行化保持一次读改写。界面只读自己那一组，例如 `settings.current().playback.volume`。
