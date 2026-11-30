@@ -37,6 +37,8 @@
     <string name="setting_notification_enabled">开启通知</string>
     <string name="setting_notification_sound_enabled">通知音效</string>
     <!-- Setting View Additional -->
+    <string name="setting_preferences">偏好设置</string>
+    <string name="setting_preferences_desc">微调播放、语言和网络行为。</string>
     <string name="setting_connected">已连接</string>
     <string name="setting_tap_to_sign_in">点击登录</string>
     <string name="setting_appearance">外观</string>
