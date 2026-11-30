@@ -5,19 +5,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,7 +34,6 @@ import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -57,7 +52,6 @@ import com.eimsound.eimusic.components.CommonPlayerBar
 import com.eimsound.eimusic.components.PlayingList
 import com.eimsound.eimusic.db.NavigationSessionRepository
 import com.eimsound.eimusic.layout.ExpressiveNavigationScaffold
-import com.eimsound.eimusic.route.LocalRoute
 import com.eimsound.eimusic.route.MyRoute
 import com.eimsound.eimusic.route.Route
 import com.eimsound.eimusic.route.SearchLandingRoute
@@ -80,13 +74,8 @@ import com.eimsound.eimusic.views.SettingView
 import com.eimsound.eimusic.views.WelcomeView
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.action_back
-import eimusic.composeapp.generated.resources.app_name
 import eimusic.composeapp.generated.resources.arrow_back_24px
-import eimusic.composeapp.generated.resources.music_note_24px
-import eimusic.composeapp.generated.resources.route_local
-import eimusic.composeapp.generated.resources.route_my
 import eimusic.composeapp.generated.resources.route_setting
-import eimusic.composeapp.generated.resources.route_together
 import eimusic.composeapp.generated.resources.search
 import eimusic.composeapp.generated.resources.search_24px
 import eimusic.composeapp.generated.resources.search_results_title
@@ -201,13 +190,17 @@ private fun ExpressiveShell() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize().statusBarsPadding(),
                     topBar = {
-                        val currentRoute = backStack.lastOrNull() ?: WelcomeRoute
-                        DefaultAppTopBar(
-                            route = currentRoute,
-                            showBack = backStack.size > 1 &&
-                                (currentRoute is SearchResultRoute || currentRoute is SettingRoute),
-                            onBack = ::goBack,
-                        )
+                        if (backStack.size > 1) {
+                            when (backStack.lastOrNull()) {
+                                is SearchResultRoute -> DetailTopBar(
+                                    stringResource(Res.string.search_results_title), ::goBack,
+                                )
+                                is SettingRoute -> DetailTopBar(
+                                    stringResource(Res.string.route_setting), ::goBack,
+                                )
+                                else -> Unit
+                            }
+                        }
                     },
                 ) { padding ->
                     NavDisplay(
@@ -290,45 +283,18 @@ private fun ExpressiveShell() {
 }
 
 @Composable
-private fun DefaultAppTopBar(
-    route: Route,
-    showBack: Boolean,
-    onBack: () -> Unit,
-) {
+private fun DetailTopBar(title: String, onBack: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showBack) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(Res.drawable.arrow_back_24px),
-                    contentDescription = stringResource(Res.string.action_back),
-                )
-            }
-        } else if (route == WelcomeRoute) {
-            Box(
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.music_note_24px),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(19.dp),
-                )
-            }
+        IconButton(onClick = onBack) {
+            Icon(
+                painter = painterResource(Res.drawable.arrow_back_24px),
+                contentDescription = stringResource(Res.string.action_back),
+            )
         }
-        Text(
-            text = destinationTitle(route),
-            modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 10.dp),
-            style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
-        )
+        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
     }
 }
 
@@ -336,15 +302,4 @@ private fun DefaultAppTopBar(
 private fun routeLabel(route: Route): String = when (route) {
     SearchLandingRoute -> stringResource(Res.string.search)
     else -> (route as TopLevelRoute).localizedRouteName()
-}
-
-@Composable
-private fun destinationTitle(route: Route): String = when (route) {
-    WelcomeRoute -> stringResource(Res.string.app_name)
-    is SearchResultRoute -> stringResource(Res.string.search_results_title)
-    SearchLandingRoute -> stringResource(Res.string.search)
-    MyRoute -> stringResource(Res.string.route_my)
-    LocalRoute -> stringResource(Res.string.route_local)
-    is SettingRoute -> stringResource(Res.string.route_setting)
-    TogetherRoute -> stringResource(Res.string.route_together)
 }
