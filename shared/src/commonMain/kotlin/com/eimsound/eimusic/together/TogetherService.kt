@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.together
 
 import com.eimsound.eimusic.auth.AuthState
-import com.eimsound.eimusic.auth.AuthRepository
+import com.eimsound.eimusic.auth.AuthService
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlaybackEvent
@@ -41,7 +41,7 @@ data class TogetherState(
 class TogetherService(
     private val webSocketClient: TogetherWebSocketClient,
     private val syncManager: TogetherSyncManager,
-    private val authStore: AuthRepository,
+    private val authStore: AuthService,
     private val log: (String) -> Unit = {},
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
