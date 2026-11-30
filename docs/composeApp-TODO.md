@@ -46,9 +46,10 @@
   - 验证：`:shared:jvmTest`、`compileKotlinJvm`、`:composeApp` 的 desktop / linuxX64 / wasmJs / iosSimulatorArm64 / android、`:terminalApp` linuxX64、`:desktopApp`、`:desktopNativeApp` 全部通过。
 
 - [x] **导航侧栏支持展开和收起**
-  - 侧栏顶部依次是菜单按钮和圆角占位按钮，展开后显示带文字的导航抽屉。设置移到侧栏、抽屉和窄窗底栏。
+  - 收起态顶部居中显示菜单按钮，展开态顶部左侧显示品牌名，右侧沿用同一菜单按钮。展开的导航项显示文字，选中胶囊使用次级容器配色。设置入口在侧栏和窄窗底栏。
   - Linux Native Debug 链接、JVM Desktop 与 Android Debug 编译通过。Xvfb 验证了菜单展开、Esc 收起、窄窗从底栏进入设置和返回。
   - 展开按钮用主题的背景前景色。Linux Native Debug 和 JVM Desktop 构建通过，Xvfb 确认浅色、深色及展开时的图标均清晰可见。
+  - Native Debug 和 JVM Desktop 构建通过，Xvfb 点测展开、右侧收起，并确认品牌名与选中胶囊的位置和配色。
 
 - [x] **侧栏采用图标式导航**
   - 侧栏以图标呈现四个入口，选中项使用主题色容器。图标继续提供无障碍名称，底栏继续显示文字。

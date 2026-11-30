@@ -40,9 +40,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.route.Route
 import eimusic.composeapp.generated.resources.Res
+import eimusic.composeapp.generated.resources.app_name
 import eimusic.composeapp.generated.resources.music_note_24px
 import eimusic.composeapp.generated.resources.route_setting
 import eimusic.composeapp.generated.resources.settings_fill_24px
@@ -130,17 +132,33 @@ internal fun ExpressiveNavigationRail(
             .padding(bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        IconButton(
-            onClick = { expanded = !expanded },
-            modifier = Modifier.size(48.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                painterResource(Res.drawable.menu_24px),
-                contentDescription = stringResource(
-                    if (expanded) Res.string.navigation_close else Res.string.navigation_open
-                ),
-                tint = MaterialTheme.colorScheme.onBackground,
-            )
+            if (expanded) {
+                Text(
+                    text = stringResource(Res.string.app_name),
+                    modifier = Modifier.weight(1f).padding(start = 12.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            IconButton(
+                onClick = { expanded = !expanded },
+                modifier = Modifier.size(48.dp),
+            ) {
+                Icon(
+                    painterResource(Res.drawable.menu_24px),
+                    contentDescription = stringResource(
+                        if (expanded) Res.string.navigation_close else Res.string.navigation_open
+                    ),
+                    tint = MaterialTheme.colorScheme.onBackground,
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
         MusicButton()
@@ -210,9 +228,9 @@ private fun RailEntry(
             onClick = onClick,
             modifier = Modifier.padding(horizontal = 12.dp),
             colors = NavigationDrawerItemDefaults.colors(
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ),
         )
     } else {
