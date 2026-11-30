@@ -14,22 +14,23 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AppEnvironment(content: @Composable () -> Unit) {
     val settingViewModel = koinViewModel<SettingViewModel>()
-    val languageState by settingViewModel.languageState.collectAsState()
-    val themeState by settingViewModel.themeState.collectAsState()
-    val proxyState by settingViewModel.proxyState.collectAsState()
+    val settings by settingViewModel.settings.collectAsState()
+    val themePreview by settingViewModel.themePreview.collectAsState()
+    val appearance = themePreview ?: settings.appearance
+    val network = settings.network
     val isSystemInDarkTheme = Theme.isSystemInDarkTheme
-    val isDarkTheme = if (themeState.themeFollowSystem) {
+    val isDarkTheme = if (appearance.themeFollowSystem) {
         isSystemInDarkTheme
     } else {
-        themeState.darkMode
+        appearance.darkMode
     }
 
-    ProxyUtils.configureSystemProxy(proxyState.proxyEnabled, proxyState.proxyHost, proxyState.proxyPort)
+    ProxyUtils.configureSystemProxy(network.proxyEnabled, network.proxyHost ?: "127.0.0.1", network.proxyPort)
 
     CompositionLocalProvider(
-        Locale provides languageState.language,
+        Locale provides settings.appearance.language,
         Theme provides isDarkTheme,
-        LocalDynamicColor provides themeState.dynamicColor,
+        LocalDynamicColor provides appearance.dynamicColor,
     ) {
         content()
     }

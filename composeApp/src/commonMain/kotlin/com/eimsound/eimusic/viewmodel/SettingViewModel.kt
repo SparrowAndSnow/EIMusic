@@ -1,161 +1,90 @@
 package com.eimsound.eimusic.viewmodel
 
+import com.eimsound.eimusic.storage.AppearanceSettings
+import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.storage.SettingsRepository
-import com.eimsound.eimusic.storage.NotificationSettings
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-data class ThemeState(
-    val darkMode: Boolean = false,
-    val themeFollowSystem: Boolean = false,
-    val dynamicColor: Boolean = true,
-)
-
-data class LanguageState(
-    val language: String = "zh"
-)
-
-// 添加本地路径状态数据类
-data class LocalPathsState(
-    val paths: Set<String> = emptySet()
-)
-
-// 添加代理设置状态数据类
-data class ProxyState(
-    val proxyHost: String = "127.0.0.1",
-    val proxyPort: Int = 8080,
-    val proxyEnabled: Boolean = false
-)
-
 class SettingViewModel(
-    private val settings: SettingsRepository,
+    private val repository: SettingsRepository,
 ) : AppViewModel() {
-    private val initial = settings.current()
-    private val _themeState = MutableStateFlow(
-        ThemeState(
-            darkMode = initial.appearance.darkMode,
-            themeFollowSystem = initial.appearance.themeFollowSystem,
-            dynamicColor = initial.appearance.dynamicColor,
-        )
-    )
-    val themeState: StateFlow<ThemeState> = _themeState.asStateFlow()
+    val settings: StateFlow<Settings> = repository.settings
 
-    val languageState: StateFlow<LanguageState> = settings.settings
-        .map { LanguageState(it.appearance.language) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, LanguageState(initial.appearance.language))
-
-    // 添加本地路径状态
-    private val _localPathsState = MutableStateFlow(
-        LocalPathsState(
-            paths = initial.library.localPath
-        )
-    )
-    val localPathsState: StateFlow<LocalPathsState> = _localPathsState.asStateFlow()
-
-    // 添加代理设置状态
-    private val _proxyState = MutableStateFlow(
-        ProxyState(
-            proxyHost = initial.network.proxyHost ?: "127.0.0.1",
-            proxyPort = initial.network.proxyPort,
-            proxyEnabled = initial.network.proxyEnabled
-        )
-    )
-    val proxyState: StateFlow<ProxyState> = _proxyState.asStateFlow()
-
-    private val _notificationState = MutableStateFlow(initial.notification)
-    val notificationState: StateFlow<NotificationSettings> = _notificationState.asStateFlow()
+    private val _themePreview = MutableStateFlow<AppearanceSettings?>(null)
+    val themePreview: StateFlow<AppearanceSettings?> = _themePreview.asStateFlow()
 
     fun updateTheme(darkModeOverride: Boolean?) {
-        val currentTheme = _themeState.value
-        val theme = if (darkModeOverride == null) {
-            currentTheme.copy(themeFollowSystem = true)
-        } else {
-            ThemeState(darkMode = darkModeOverride, themeFollowSystem = false)
-        }
-        // Publish immediately so the app theme responds to the selection without
-        // waiting for disk I/O or a coroutine dispatch.
-        _themeState.value = theme
-        viewModelScope.launch {
-            // 读取最新的界面状态后再落盘，快速连点不会把旧的选择写回
-            val latestTheme = _themeState.value
-            settings.updateAppearance {
-                it.copy(
-                    darkMode = latestTheme.darkMode,
-                    themeFollowSystem = latestTheme.themeFollowSystem,
-                    dynamicColor = latestTheme.dynamicColor,
-                )
+        previewTheme { appearance ->
+            if (darkModeOverride == null) {
+                appearance.copy(themeFollowSystem = true)
+            } else {
+                appearance.copy(darkMode = darkModeOverride, themeFollowSystem = false)
             }
         }
     }
 
     fun setDynamicColor(enabled: Boolean) {
-        _themeState.value = _themeState.value.copy(dynamicColor = enabled)
+        previewTheme { it.copy(dynamicColor = enabled) }
+    }
+
+    private fun previewTheme(transform: (AppearanceSettings) -> AppearanceSettings) {
+        val current = _themePreview.value ?: settings.value.appearance
+        val preview = transform(current)
+        if (preview == current) return
+        _themePreview.value = preview
         viewModelScope.launch {
-            val latestTheme = _themeState.value
-            settings.updateAppearance {
-                it.copy(
-                    darkMode = latestTheme.darkMode,
-                    themeFollowSystem = latestTheme.themeFollowSystem,
-                    dynamicColor = latestTheme.dynamicColor,
-                )
+            try {
+                repository.updateAppearance {
+                    it.copy(
+                        darkMode = preview.darkMode,
+                        themeFollowSystem = preview.themeFollowSystem,
+                        dynamicColor = preview.dynamicColor,
+                    )
+                }
+            } finally {
+                if (_themePreview.value === preview) _themePreview.value = null
             }
         }
     }
 
     fun setLanguage(language: String) {
         viewModelScope.launch {
-            settings.updateAppearance { it.copy(language = language) }
-        }
-    }
-
-    fun updateLocalPaths(paths: Set<String>) {
-        viewModelScope.launch {
-            settings.updateLibrary { it.copy(localPath = paths) }
-            _localPathsState.value = LocalPathsState(paths)
+            repository.updateAppearance { it.copy(language = language) }
         }
     }
 
     fun updateProxy(proxyHost: String, proxyPort: Int, proxyEnabled: Boolean) {
         viewModelScope.launch {
-            settings.updateNetwork {
+            repository.updateNetwork {
                 it.copy(proxyHost = proxyHost, proxyPort = proxyPort, proxyEnabled = proxyEnabled)
             }
-            _proxyState.value = ProxyState(proxyHost, proxyPort, proxyEnabled)
         }
     }
 
     fun setNotificationEnabled(enabledNotification: Boolean) {
-        _notificationState.value = _notificationState.value.copy(enabledNotification = enabledNotification)
         viewModelScope.launch {
-            settings.updateNotification { it.copy(enabledNotification = enabledNotification) }
+            repository.updateNotification { it.copy(enabledNotification = enabledNotification) }
         }
     }
 
     fun setNotificationSoundEnabled(enabledNotificationSound: Boolean) {
-        _notificationState.value =
-            _notificationState.value.copy(enabledNotificationSound = enabledNotificationSound)
         viewModelScope.launch {
-            settings.updateNotification { it.copy(enabledNotificationSound = enabledNotificationSound) }
+            repository.updateNotification { it.copy(enabledNotificationSound = enabledNotificationSound) }
         }
     }
 
     fun addLocalPath(path: String) {
-        val currentPaths = _localPathsState.value.paths.toMutableSet()
-        if (!currentPaths.contains(path)) {
-            currentPaths.add(path)
-            updateLocalPaths(currentPaths)
+        viewModelScope.launch {
+            repository.updateLibrary { it.copy(localPath = it.localPath + path) }
         }
     }
 
     fun removeLocalPath(path: String) {
-        val currentPaths = _localPathsState.value.paths.toMutableSet()
-        currentPaths.remove(path)
-        updateLocalPaths(currentPaths)
+        viewModelScope.launch {
+            repository.updateLibrary { it.copy(localPath = it.localPath - path) }
+        }
     }
-
 }

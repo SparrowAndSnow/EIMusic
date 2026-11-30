@@ -12,7 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.eimsound.eimusic.viewmodel.ProxyState
+import com.eimsound.eimusic.storage.NetworkSettings
 import com.eimsound.eimusic.views.SettingSection
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.setting_network
@@ -21,25 +21,26 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingProxy(
-    proxyState: ProxyState,
+    network: NetworkSettings,
     updateProxy: (String, Int, Boolean) -> Unit
 ) {
-    var proxyHost by remember { mutableStateOf(proxyState.proxyHost) }
-    var proxyPort by remember { mutableStateOf(proxyState.proxyPort.toString()) }
-    var proxyEnabled by remember { mutableStateOf(proxyState.proxyEnabled) }
+    val configuredHost = network.proxyHost ?: "127.0.0.1"
+    var proxyHost by remember { mutableStateOf(configuredHost) }
+    var proxyPort by remember { mutableStateOf(network.proxyPort.toString()) }
+    var proxyEnabled by remember { mutableStateOf(network.proxyEnabled) }
     var showProxyDialog by remember { mutableStateOf(false) }
 
     SettingSection(title = stringResource(Res.string.setting_network)) {
         ListItem(
             headlineContent = { Text(stringResource(Res.string.setting_proxy)) },
             supportingContent = {
-                Text("${proxyState.proxyHost}:${proxyState.proxyPort}")
+                Text("${configuredHost}:${network.proxyPort}")
             },
             trailingContent = {
                 Switch(
-                    checked = proxyState.proxyEnabled,
+                    checked = network.proxyEnabled,
                     onCheckedChange = {
-                        updateProxy(proxyState.proxyHost, proxyState.proxyPort, it)
+                        updateProxy(configuredHost, network.proxyPort, it)
                     }
                 )
             },
@@ -47,9 +48,9 @@ fun SettingProxy(
                 containerColor = Color.Transparent,
             ),
             modifier = Modifier.clickable {
-                proxyHost = proxyState.proxyHost
-                proxyPort = proxyState.proxyPort.toString()
-                proxyEnabled = proxyState.proxyEnabled
+                proxyHost = configuredHost
+                proxyPort = network.proxyPort.toString()
+                proxyEnabled = network.proxyEnabled
                 showProxyDialog = true
             }
         )

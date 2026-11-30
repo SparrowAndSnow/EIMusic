@@ -14,7 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.theme.systemColorSupported
-import com.eimsound.eimusic.viewmodel.ThemeState
+import com.eimsound.eimusic.storage.AppearanceSettings
 import com.eimsound.eimusic.views.SettingSection
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.setting_appearance
@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingTheme(
-    themeState: ThemeState,
+    appearance: AppearanceSettings,
     onThemeSelected: (Boolean?) -> Unit,
     onDynamicColorChanged: (Boolean) -> Unit = {},
 ) {
@@ -41,17 +41,17 @@ fun SettingTheme(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
-                    selected = themeState.themeFollowSystem,
+                    selected = appearance.themeFollowSystem,
                     onClick = { onThemeSelected(null) },
                     label = { Text(stringResource(Res.string.setting_follow_system)) }
                 )
                 FilterChip(
-                    selected = !themeState.themeFollowSystem && !themeState.darkMode,
+                    selected = !appearance.themeFollowSystem && !appearance.darkMode,
                     onClick = { onThemeSelected(false) },
                     label = { Text(stringResource(Res.string.setting_light_mode)) }
                 )
                 FilterChip(
-                    selected = !themeState.themeFollowSystem && themeState.darkMode,
+                    selected = !appearance.themeFollowSystem && appearance.darkMode,
                     onClick = { onThemeSelected(true) },
                     label = { Text(stringResource(Res.string.setting_dark_mode)) }
                 )
@@ -79,7 +79,7 @@ fun SettingTheme(
                         )
                     }
                     Switch(
-                        checked = themeState.dynamicColor,
+                        checked = appearance.dynamicColor,
                         onCheckedChange = onDynamicColorChanged,
                     )
                 }

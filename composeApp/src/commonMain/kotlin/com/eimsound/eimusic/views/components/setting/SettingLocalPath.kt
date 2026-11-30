@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.TextFieldValue
-import com.eimsound.eimusic.viewmodel.LocalPathsState
 import com.eimsound.eimusic.views.SettingSection
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.add_24px
@@ -27,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingLocalPath(
-    localPathsState: LocalPathsState,
+    paths: Set<String>,
     addLocalPath: (String) -> Unit,
     removeLocalPath: (String) -> Unit
 ) {
@@ -49,7 +48,7 @@ fun SettingLocalPath(
                 }
             }
         )
-        localPathsState.paths.forEach { path ->
+        paths.forEach { path ->
             ListItem(
                 headlineContent = { Text(path) },
                 supportingContent = { Text(stringResource(Res.string.setting_tap_to_remove)) },

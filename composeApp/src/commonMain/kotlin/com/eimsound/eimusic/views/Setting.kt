@@ -55,12 +55,9 @@ fun SettingView(showLoginDialog: Boolean) {
     val updateViewModel = koinViewModel<UpdateViewModel>()
     val configViewModel = koinViewModel<ConfigViewModel>()
     val configState by configViewModel.configState.collectAsState()
-    val themeState by settingViewModel.themeState.collectAsState()
-    val languageState by settingViewModel.languageState.collectAsState()
-    val localPathsState by settingViewModel.localPathsState.collectAsState()
-    val proxyState by settingViewModel.proxyState.collectAsState()
+    val settings by settingViewModel.settings.collectAsState()
+    val themePreview by settingViewModel.themePreview.collectAsState()
     val authState by authViewModel.authState.collectAsState()
-    val notificationState by settingViewModel.notificationState.collectAsState()
     Column(modifier = Modifier.fillMaxSize()) {
         SettingContent {
             item(1) {
@@ -68,29 +65,29 @@ fun SettingView(showLoginDialog: Boolean) {
             }
             item(2) {
                 SettingTheme(
-                    themeState = themeState,
+                    appearance = themePreview ?: settings.appearance,
                     onThemeSelected = settingViewModel::updateTheme,
                     onDynamicColorChanged = settingViewModel::setDynamicColor,
                 )
             }
             item(3){
-                SettingNotification(notificationState,
+                SettingNotification(settings.notification,
                     settingViewModel::setNotificationEnabled,
                     settingViewModel::setNotificationSoundEnabled
                 )
             }
             if (advanced) item(4) {
-                SettingLanguage(languageState, settingViewModel::setLanguage)
+                SettingLanguage(settings.appearance.language, settingViewModel::setLanguage)
             }
             if (advanced) item(5) {
-                SettingProxy(proxyState, settingViewModel::updateProxy)
+                SettingProxy(settings.network, settingViewModel::updateProxy)
             }
             item(6) {
                 SettingConfig(configState, configViewModel::save)
             }
             if (advanced) item(7) {
                 SettingLocalPath(
-                    localPathsState,
+                    settings.library.localPath,
                     settingViewModel::addLocalPath,
                     settingViewModel::removeLocalPath,
                 )

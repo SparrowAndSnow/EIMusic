@@ -11,14 +11,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.eimsound.eimusic.viewmodel.LanguageState
 import com.eimsound.eimusic.views.SettingSection
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.setting_language
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun SettingLanguage(languageState: LanguageState, setLanguage: (String) -> Unit) {
+fun SettingLanguage(language: String, setLanguage: (String) -> Unit) {
     var showLanguageDialog by remember { mutableStateOf(false) }
 
     SettingSection(title = stringResource(Res.string.setting_language)) {
@@ -28,7 +27,7 @@ fun SettingLanguage(languageState: LanguageState, setLanguage: (String) -> Unit)
                 containerColor = Color.Transparent,
             ),
             supportingContent = {
-                Text(if (languageState.language == "zh") "中文" else "English")
+                Text(if (language == "zh") "中文" else "English")
             },
             modifier = Modifier.clickable { showLanguageDialog = true }
         )
@@ -38,6 +37,6 @@ fun SettingLanguage(languageState: LanguageState, setLanguage: (String) -> Unit)
         isVisible = showLanguageDialog,
         onDismiss = { showLanguageDialog = false },
         setLanguage = setLanguage,
-        currentLanguage = languageState.language
+        currentLanguage = language
     )
 }
