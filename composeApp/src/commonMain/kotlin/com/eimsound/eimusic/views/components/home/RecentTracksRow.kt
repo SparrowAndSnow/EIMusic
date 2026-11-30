@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -12,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eimsound.eimusic.components.TrackImage
@@ -33,8 +35,10 @@ fun RecentTracksRow(
         items(tracks.take(8), key = { it.id.toString() }) { track ->
             Column(
                 modifier = Modifier
-                    .width(116.dp)
-                    .clickable { onPlay(track) },
+                    .width(128.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .clickable { onPlay(track) }
+                    .padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 TrackImage(
