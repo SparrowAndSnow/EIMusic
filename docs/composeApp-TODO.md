@@ -223,6 +223,7 @@
   - Native Debug 链接、JVM Desktop 编译通过。Xvfb 使用本地 WAV 验证宽窄布局切换、全屏打开和退出、播放和跳转，以及队列入口。
   - 关闭按钮位于右上角，队列入口在下方控制区末端。Xvfb 确认右上角可退出全屏，下方按钮可打开队列。
   - 队列在全屏播放页上方弹出。Native Debug 和 JVM Desktop 构建通过，Xvfb 验证第一次 Esc 关闭队列，第二次 Esc 退出全屏。
+  - 队列标题和操作按钮左右留出 16 dp。Native Debug 窄窗截图已复核，JVM Desktop 编译通过。
 - [x] **全屏播放器恢复打开动画并修复封面溢出**（2026-11-28）
   - 动画：`480c70a`（share Material 3 Expressive app shell）把全屏播放器改成 `zIndex(1f)` 遮罩时丢了 `51dd689` 引入的 `AnimatedVisibility` 过渡。现恢复 `slideInVertically(initialOffsetY = { it }) + fadeIn()` 进入、`slideOutVertically(targetOffsetY = { it }) + fadeOut()` 退出；遮罩与底层点击拦截仍包在动画内容里。
   - 封面溢出：`TrackImage(Modifier.fillMaxWidth(0.78f).widthIn(max = 320.dp).aspectRatio(1f))` 里 `fillMaxWidth` 先把宽度固定，后面的 `widthIn(max)` 无法再收窄（实测 1280 宽窗口下封面被拉到 960dp，且高度由宽度决定，超出可用高度而压到播放控制区）。改为 `BoxWithConstraints` 内按 `minOf(maxWidth * 0.78f, 320.dp, maxHeight - 96.dp)` 取正方形边长，封面不再越界，标题与艺术家两行恢复可见。
