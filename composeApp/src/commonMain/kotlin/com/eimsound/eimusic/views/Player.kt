@@ -99,7 +99,7 @@ fun FullScreenPlayer(
                     .padding(horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                PlayerHeader(onDismiss, onOpenQueue)
+                PlayerHeader(onDismiss)
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val wide = maxWidth >= 720.dp && maxHeight >= 300.dp
                     val contentHeight = maxHeight
@@ -122,7 +122,10 @@ fun FullScreenPlayer(
                                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                                     PlayerArtwork(state.current?.album?.image, playbackAction, togglePlayback, Modifier.widthIn(max = artSize))
                                 }
-                                PlayerDetails(state, player, showVolume, centered = false, modifier = Modifier.weight(1f))
+                                PlayerDetails(
+                                    state, player, showVolume, onOpenQueue,
+                                    centered = false, modifier = Modifier.weight(1f),
+                                )
                             }
                         } else {
                             Column(
@@ -131,7 +134,10 @@ fun FullScreenPlayer(
                                 verticalArrangement = Arrangement.spacedBy(24.dp),
                             ) {
                                 PlayerArtwork(state.current?.album?.image, playbackAction, togglePlayback, Modifier.widthIn(max = artSize))
-                                PlayerDetails(state, player, showVolume, centered = true, modifier = Modifier.fillMaxWidth())
+                                PlayerDetails(
+                                    state, player, showVolume, onOpenQueue,
+                                    centered = true, modifier = Modifier.fillMaxWidth(),
+                                )
                             }
                         }
                     }
@@ -142,14 +148,12 @@ fun FullScreenPlayer(
 }
 
 @Composable
-private fun PlayerHeader(onDismiss: () -> Unit, onOpenQueue: () -> Unit) {
+private fun PlayerHeader(onDismiss: () -> Unit) {
     Row(
         modifier = Modifier.widthIn(max = 1040.dp).fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onDismiss) {
-            Icon(painterResource(Res.drawable.keyboard_arrow_down_24px), stringResource(Res.string.player_close))
-        }
+        Spacer(Modifier.width(48.dp))
         Text(
             text = stringResource(Res.string.player_now_playing),
             modifier = Modifier.weight(1f),
@@ -157,8 +161,8 @@ private fun PlayerHeader(onDismiss: () -> Unit, onOpenQueue: () -> Unit) {
             style = MaterialTheme.typography.titleSmall,
             textAlign = TextAlign.Center,
         )
-        IconButton(onClick = onOpenQueue) {
-            Icon(painterResource(Res.drawable.queue_music_24px), stringResource(Res.string.player_queue))
+        IconButton(onClick = onDismiss) {
+            Icon(painterResource(Res.drawable.keyboard_arrow_down_24px), stringResource(Res.string.player_close))
         }
     }
 }
@@ -189,6 +193,7 @@ private fun PlayerDetails(
     state: PlayerState,
     player: PlayerViewModel,
     showVolume: Boolean,
+    onOpenQueue: () -> Unit,
     centered: Boolean,
     modifier: Modifier,
 ) {
@@ -219,7 +224,7 @@ private fun PlayerDetails(
             )
         }
         PlayerProgress(state, player::sendSeek)
-        PlayerTransport(state, player, showVolume, centered)
+        PlayerTransport(state, player, showVolume, centered, onOpenQueue)
     }
 }
 
@@ -256,9 +261,11 @@ private fun PlayerTransport(
     player: PlayerViewModel,
     showVolume: Boolean,
     centered: Boolean,
+    onOpenQueue: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val separatePlayback = showVolume && (centered || maxWidth < 360.dp)
+        val separatePlayback = showVolume && (centered || maxWidth < 408.dp)
+        val volumeSliderWidth = if (separatePlayback) (maxWidth - 144.dp).coerceIn(24.dp, 92.dp) else 72.dp
         Column {
             if (separatePlayback) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -276,17 +283,22 @@ private fun PlayerTransport(
                         PlaybackButtons(state, player)
                     }
                 }
-                if (showVolume) {
-                    Volume(
-                        volume = state.volume,
-                        isMute = state.isMute,
-                        onVolumeChanged = player::onVolumeChanged,
-                        onIsMuteChanged = player::onIsMuteChanged,
-                        sliderWidth = if (separatePlayback) 92.dp else 72.dp,
-                    )
-                } else {
+                if (!showVolume) {
                     PlaybackButtons(state, player)
-                    Spacer(Modifier.width(48.dp))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (showVolume) {
+                        Volume(
+                            volume = state.volume,
+                            isMute = state.isMute,
+                            onVolumeChanged = player::onVolumeChanged,
+                            onIsMuteChanged = player::onIsMuteChanged,
+                            sliderWidth = volumeSliderWidth,
+                        )
+                    }
+                    IconButton(onClick = onOpenQueue) {
+                        Icon(painterResource(Res.drawable.queue_music_24px), stringResource(Res.string.player_queue))
+                    }
                 }
             }
         }
