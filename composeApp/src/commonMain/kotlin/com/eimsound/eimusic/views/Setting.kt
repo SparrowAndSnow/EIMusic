@@ -1,6 +1,7 @@
 package com.eimsound.eimusic.views
 
 import com.eimsound.eimusic.layout.PageHorizontalPadding
+import com.eimsound.eimusic.storage.SettingsRepository
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.animation.AnimatedVisibility
@@ -36,6 +37,7 @@ import com.eimsound.eimusic.util.rememberAutoHideHeaderState
 import com.eimsound.eimusic.viewmodel.AuthViewModel
 import com.eimsound.eimusic.viewmodel.ConfigViewModel
 import com.eimsound.eimusic.viewmodel.SettingViewModel
+import com.eimsound.eimusic.viewmodel.LanguageState
 import com.eimsound.eimusic.viewmodel.UpdateViewModel
 import com.eimsound.eimusic.views.components.setting.SettingAbout
 import com.eimsound.eimusic.views.components.setting.SettingAccount
@@ -55,9 +57,11 @@ fun SettingView(showLoginDialog: Boolean) {
     val authViewModel = koinViewModel<AuthViewModel>()
     val updateViewModel = koinViewModel<UpdateViewModel>()
     val configViewModel = koinViewModel<ConfigViewModel>()
+    val settingsRepository = koinInject<SettingsRepository>()
+    val settings by settingsRepository.settings.collectAsState()
     val configState by configViewModel.configState.collectAsState()
     val themeState by settingViewModel.themeState.collectAsState()
-    val languageState by settingViewModel.languageState.collectAsState()
+    val languageState = LanguageState(settings.appearance.language)
     val localPathsState by settingViewModel.localPathsState.collectAsState()
     val proxyState by settingViewModel.proxyState.collectAsState()
     val authState by authViewModel.authState.collectAsState()
