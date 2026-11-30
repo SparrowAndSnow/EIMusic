@@ -2,9 +2,12 @@ package com.eimsound.eimusic.viewmodel
 
 import com.eimsound.eimusic.storage.SettingsRepository
 import com.eimsound.eimusic.storage.NotificationSettings
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class ThemeState(
@@ -42,12 +45,9 @@ class SettingViewModel(
     )
     val themeState: StateFlow<ThemeState> = _themeState.asStateFlow()
 
-    private val _languageState = MutableStateFlow(
-        LanguageState(
-            language = initial.appearance.language
-        )
-    )
-    val languageState: StateFlow<LanguageState> = _languageState.asStateFlow()
+    val languageState: StateFlow<LanguageState> = settings.settings
+        .map { LanguageState(it.appearance.language) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, LanguageState(initial.appearance.language))
 
     // 添加本地路径状态
     private val _localPathsState = MutableStateFlow(
@@ -107,10 +107,9 @@ class SettingViewModel(
         }
     }
 
-    fun updateLanguage(language: String) {
+    fun setLanguage(language: String) {
         viewModelScope.launch {
             settings.updateAppearance { it.copy(language = language) }
-            _languageState.value = LanguageState(language)
         }
     }
 
@@ -143,10 +142,6 @@ class SettingViewModel(
         viewModelScope.launch {
             settings.updateNotification { it.copy(enabledNotificationSound = enabledNotificationSound) }
         }
-    }
-
-    fun setLanguage(language: String) {
-        updateLanguage(language)
     }
 
     fun addLocalPath(path: String) {

@@ -231,6 +231,9 @@
   - 每次选择立即应用完整主题状态，并一次保存深浅模式和跟随系统选项。切回跟随系统时保留最后一次手动选择。
   - JVM Desktop、Android Debug 编译和 Linux x64 Native Debug 链接通过。Xvfb 使用临时配置验证浅色、深色和跟随系统切换，快速连点后的设置保存，以及重启后恢复浅色。
   - Native 桌面 ViewModel 改用 Bitsycore 注册的 `Dispatchers.Main.immediate`。`:desktopNativeApp:linkDebugExecutableLinuxX64` 通过，Xvfb 复验启动、主题切换、快速连点和重启恢复。
+- [x] **修复 Native 桌面语言切换**（2026-11-30）
+  - `SettingViewModel` 从 `SettingsRepository` 派生语言状态，应用壳和设置页通过 ViewModel 读取。Native 入口把同一设置接到 SDL 资源语言回调，并在退出时恢复回调。
+  - `:desktopNativeApp:linkDebugExecutableLinuxX64` 和 `:composeApp:compileKotlinDesktop` 通过。Xvfb 下通过设置页即时切换中文与英文，重启后首页按保存的中文渲染。
 - [x] **修复本地音乐路径的选择与输入**（2026-11-28）
   - Native 桌面通过 FileKit 打开系统目录选择器。选中的路径回填时光标置于末尾，取消保留已有输入。输入框保存文本和选区，选择器不可用时提示手动输入。
   - JVM Desktop、Android Debug 编译及 Linux x64 Native Debug 链接通过。Xvfb 下用 GTK Portal 验证目录选择、回填保存及取消保留草稿，并在 D-Bus 不可用时验证提示、中间插入和手输保存。

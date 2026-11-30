@@ -17,6 +17,7 @@ import androidx.compose.ui.window.rememberWindowState
 import com.compose.sdl.Window
 import com.compose.sdl.nativeComposeApp
 import com.eimsound.eimusic.di.platformModule
+import com.eimsound.eimusic.storage.SettingsRepository
 import io.github.vinceglb.filekit.FileKit
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.reinterpret
@@ -33,6 +34,7 @@ fun main() {
         DisposableEffect(koinApp) {
             onDispose { koinApp.close() }
         }
+        BindNativeResourceLocale(koinApp.koin.get<SettingsRepository>())
         Window(
             onCloseRequest = ::exitApplication,
             title = desktopNativeApplicationTitle(),
