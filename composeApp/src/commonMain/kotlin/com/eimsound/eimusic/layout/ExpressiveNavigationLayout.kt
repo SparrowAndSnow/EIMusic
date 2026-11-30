@@ -139,6 +139,7 @@ internal fun ExpressiveNavigationRail(
                 contentDescription = stringResource(
                     if (expanded) Res.string.navigation_close else Res.string.navigation_open
                 ),
+                tint = MaterialTheme.colorScheme.onBackground,
             )
         }
         Spacer(Modifier.height(8.dp))
