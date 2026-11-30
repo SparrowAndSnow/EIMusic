@@ -40,7 +40,6 @@ import com.eimsound.eimusic.components.LoadingStateView
 import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.MediaListId
-import com.eimsound.eimusic.theme.LocalRadii
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.library_music_24px
 import eimusic.composeapp.generated.resources.loading_text
@@ -101,7 +100,6 @@ private fun PlaylistCollectionItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val radii = LocalRadii.current
 
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
@@ -146,9 +144,9 @@ private fun PlaylistCollectionItem(
             .fillMaxWidth()
             .height(84.dp)
             .hoverable(interactionSource)
-            .clip(radii.medium)
+            .clip(MaterialTheme.shapes.medium)
             .background(itemBackground)
-            .border(1.dp, itemBorder, radii.medium)
+            .border(1.dp, itemBorder, MaterialTheme.shapes.medium)
             .clickable(interactionSource = interactionSource, indication = null) { onClick() }
             .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

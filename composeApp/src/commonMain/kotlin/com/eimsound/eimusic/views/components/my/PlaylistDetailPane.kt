@@ -35,7 +35,6 @@ import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.music.TrackSource
 import com.eimsound.eimusic.music.UniversalMediaList
-import com.eimsound.eimusic.theme.LocalRadii
 import com.eimsound.eimusic.util.onBackHandler
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.arrow_back_24px
@@ -175,7 +174,6 @@ private fun PlaylistHeader(
     mediaList: UniversalMediaList,
     onRemove: () -> Unit,
 ) {
-    val radii = LocalRadii.current
 
     val hasImage = !mediaList.image.isNullOrBlank()
     val imageReveal by animateFloatAsState(
@@ -187,7 +185,7 @@ private fun PlaylistHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(radii.large)
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -196,7 +194,7 @@ private fun PlaylistHeader(
         Box(
             modifier = Modifier
                 .size(88.dp)
-                .clip(radii.medium)
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)),
             contentAlignment = Alignment.Center
         ) {

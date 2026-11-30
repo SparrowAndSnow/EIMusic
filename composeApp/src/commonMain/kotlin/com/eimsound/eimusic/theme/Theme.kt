@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.ui.Modifier
@@ -21,19 +20,17 @@ fun EIMusicTheme(content: @Composable () -> Unit) {
     val dynamicColor = LocalDynamicColor.current
     val color = (if (dynamicColor) systemColorScheme(isDark) else null)
         ?: if (isDark) DarkColorScheme else LightColorScheme
-    CompositionLocalProvider(LocalRadii provides EIMusicRadii()) {
-        MaterialExpressiveTheme(
-            colorScheme = color,
-            typography = typography,
-            shapes = shapes,
+    MaterialExpressiveTheme(
+        colorScheme = color,
+        typography = typography,
+        shapes = shapes,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(appBackgroundGradient())
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(appBackgroundGradient())
-            ) {
-                content()
-            }
+            content()
         }
     }
 }

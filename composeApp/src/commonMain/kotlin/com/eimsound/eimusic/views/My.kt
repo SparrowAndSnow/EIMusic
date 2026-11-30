@@ -36,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.eimsound.eimusic.theme.LocalRadii
 import com.eimsound.eimusic.Result
 import com.eimsound.eimusic.components.MessageStateView
 import com.eimsound.eimusic.music.MediaList
@@ -349,7 +348,6 @@ private fun MyHeroSection(
     onRefresh: () -> Unit,
     isLoading: Boolean = false
 ) {
-    val radii = LocalRadii.current
 
     val textBlock: @Composable () -> Unit = {
         Column {
@@ -388,7 +386,7 @@ private fun MyHeroSection(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = radii.medium,
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp

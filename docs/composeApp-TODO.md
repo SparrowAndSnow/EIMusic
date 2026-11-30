@@ -21,6 +21,11 @@
 
 ## 已完成
 
+- [x] **删除 `EIMusicRadii` / `LocalRadii`**（2026-12-03）
+  - 它和 `MaterialTheme.shapes` 是同一套数字（8 / 16 / 24 / 32），实际只用到 `medium` 和 `large`；`chip` / `small` / `hero` 一处都没用。7 处引用改为 `MaterialTheme.shapes.medium` / `.large`，`theme/Shapes.kt` 只剩 `shapes`。
+  - `EIMusicTheme` 不再 `CompositionLocalProvider` 包一层，直接给 `MaterialExpressiveTheme`。
+  - 验证：`:shared:jvmTest`，以及 `:composeApp`(desktop / linuxX64 / wasmJs / iosSimulatorArm64 / android)、`:terminalApp` linuxX64、`:desktopApp`、`:desktopNativeApp` 全部通过。
+
 - [x] **通知设置并入 SettingsRepository，一起听文件收拢，动效改用 M3**（2026-12-03）
   - 删除 `NotificationSettingsService` 与 `NotificationState`：它只是 `SettingsRepository` 的一份镜像缓存，还自带 `CoroutineScope`。通知相关平台服务改为直接接收 `StateFlow<Settings>`，读 `state.value.notification.*`；设置页的开关由 `SettingViewModel` 先更新本地状态再 `updateNotification`，与主题开关同一套写法。
   - `together/` 从 9 个文件收到 7 个：`ChannelState` / `ChannelResult` 并入 `TogetherModels.kt`，`ChannelEvent` / `ChannelMessage` 合成 `TogetherChannelMessages.kt`；`TogetherWebSocketClient` 从 `network/` 移进 `together/`（它只服务一起听，顺带去掉 network 包对 together 类型的外部依赖）。
