@@ -5,15 +5,19 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,11 +38,15 @@ import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.ViewModelStore
@@ -48,6 +56,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
+import coil3.compose.AsyncImage
+import com.eimsound.eimusic.auth.AuthState
 import com.eimsound.eimusic.components.CommonPlayerBar
 import com.eimsound.eimusic.components.PlayingList
 import com.eimsound.eimusic.db.NavigationSessionRepository
@@ -65,6 +75,7 @@ import com.eimsound.eimusic.search.SearchFilter
 import com.eimsound.eimusic.theme.EIMusicTheme
 import com.eimsound.eimusic.util.onBackHandler
 import com.eimsound.eimusic.util.platformSupportsVolumeControl
+import com.eimsound.eimusic.viewmodel.AuthViewModel
 import com.eimsound.eimusic.views.ChannelView
 import com.eimsound.eimusic.views.FullScreenPlayer
 import com.eimsound.eimusic.views.MyView
@@ -75,6 +86,7 @@ import com.eimsound.eimusic.views.WelcomeView
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.action_back
 import eimusic.composeapp.generated.resources.arrow_back_24px
+import eimusic.composeapp.generated.resources.person_24px
 import eimusic.composeapp.generated.resources.search
 import eimusic.composeapp.generated.resources.search_24px
 import eimusic.composeapp.generated.resources.search_results_title
@@ -191,9 +203,10 @@ private fun ExpressiveShell() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize().statusBarsPadding(),
                     topBar = {
-                        if (backStack.size > 1 && backStack.lastOrNull() is SearchResultRoute) {
-                            DetailTopBar(stringResource(Res.string.search_results_title), ::goBack)
-                        }
+                        val title = if (backStack.size > 1 && backStack.lastOrNull() is SearchResultRoute) {
+                            stringResource(Res.string.search_results_title)
+                        } else null
+                        DefaultAppTopBar(title = title, onBack = ::goBack)
                     },
                 ) { padding ->
                     NavDisplay(
@@ -276,18 +289,57 @@ private fun ExpressiveShell() {
 }
 
 @Composable
-private fun DetailTopBar(title: String, onBack: () -> Unit) {
+private fun DefaultAppTopBar(title: String?, onBack: () -> Unit) {
+    val authViewModel = koinViewModel<AuthViewModel>()
+    val authState by authViewModel.authState.collectAsState()
+    val user = (authState as? AuthState.Authenticated)?.user
+    if (title == null && user == null) return
+
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                painter = painterResource(Res.drawable.arrow_back_24px),
-                contentDescription = stringResource(Res.string.action_back),
+        if (title != null) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    painter = painterResource(Res.drawable.arrow_back_24px),
+                    contentDescription = stringResource(Res.string.action_back),
+                )
+            }
+            Text(
+                title,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+        } else {
+            Spacer(Modifier.weight(1f))
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+        if (user != null) {
+            val colors = MaterialTheme.colorScheme
+            Box(
+                modifier = Modifier.padding(end = 8.dp).size(32.dp).clip(CircleShape)
+                    .background(colors.primaryContainer)
+                    .clearAndSetSemantics { contentDescription = user.username },
+                contentAlignment = Alignment.Center,
+            ) {
+                val initial = user.username.trim().firstOrNull()?.uppercase()
+                if (initial != null) {
+                    Text(initial, style = MaterialTheme.typography.labelLarge, color = colors.onPrimaryContainer)
+                } else {
+                    Icon(painterResource(Res.drawable.person_24px), null, tint = colors.onPrimaryContainer)
+                }
+                if (!user.avatar.isNullOrBlank()) {
+                    AsyncImage(
+                        model = user.avatar,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        }
     }
 }
 
