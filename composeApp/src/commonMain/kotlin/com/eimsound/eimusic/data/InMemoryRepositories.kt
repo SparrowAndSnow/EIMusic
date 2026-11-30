@@ -2,8 +2,9 @@ package com.eimsound.eimusic.data
 
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
-import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.db.SessionSnapshot
+import com.eimsound.eimusic.db.NavigationSessionRepository
+import com.eimsound.eimusic.db.PlaybackSessionRepository
+import com.eimsound.eimusic.db.PlaybackSessionSnapshot
 import com.eimsound.eimusic.music.MediaList
 import com.eimsound.eimusic.music.MediaListId
 import com.eimsound.eimusic.music.MediaListType
@@ -16,7 +17,9 @@ import kotlin.time.Clock
 internal object InMemoryRepositories {
     val playlist: PlaylistRepository = MemoryPlaylists()
     val library: LibraryRepository = MemoryLibrary()
-    val session: SessionRepository = MemorySession()
+    private val session = MemorySession()
+    val navigationSession: NavigationSessionRepository = session
+    val playbackSession: PlaybackSessionRepository = session
 }
 
 /** 内存实现直接用领域模型，和 SQLDelight 实现暴露同一种类型。 */
@@ -128,12 +131,13 @@ private class MemoryLibrary : LibraryRepository {
     }
 }
 
-private class MemorySession : SessionRepository {
+private class MemorySession : NavigationSessionRepository, PlaybackSessionRepository {
     private var lastTab = 0
     private var currentTrackId: String? = null
     private var queue = emptyList<Track>()
 
-    override fun load() = SessionSnapshot(lastTab, currentTrackId, queue.toList())
+    override fun loadLastTab() = lastTab
+    override fun load() = PlaybackSessionSnapshot(currentTrackId, queue.toList())
     override fun saveTab(lastTab: Int) { this.lastTab = lastTab }
     override fun savePlayback(queue: List<Track>, currentTrackId: String?) {
         this.queue = queue.toList()

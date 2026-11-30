@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.playback
 
 import com.eimsound.eimusic.db.LibraryRepository
-import com.eimsound.eimusic.db.SessionRepository
+import com.eimsound.eimusic.db.PlaybackSessionRepository
 import com.eimsound.eimusic.events.EventBus
 import com.eimsound.eimusic.events.EventSource
 import com.eimsound.eimusic.events.PlayingListEvent
@@ -41,7 +41,7 @@ class PlaybackService(
     private val controller: IMediaPlayerController,
     private val settings: SettingsRepository,
     private val library: LibraryRepository,
-    private val session: SessionRepository,
+    private val session: PlaybackSessionRepository,
     private val togetherStore: TogetherService,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {

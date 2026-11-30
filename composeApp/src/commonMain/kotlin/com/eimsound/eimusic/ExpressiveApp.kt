@@ -55,7 +55,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
 import com.eimsound.eimusic.components.CommonPlayerBar
 import com.eimsound.eimusic.components.PlayingList
-import com.eimsound.eimusic.db.SessionRepository
+import com.eimsound.eimusic.db.NavigationSessionRepository
 import com.eimsound.eimusic.layout.ExpressiveNavigationScaffold
 import com.eimsound.eimusic.route.LocalRoute
 import com.eimsound.eimusic.route.MyRoute
@@ -128,11 +128,11 @@ fun ExpressiveApp(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ExpressiveShell() {
-    val sessionRepository = koinInject<SessionRepository>()
+    val sessionRepository = koinInject<NavigationSessionRepository>()
     val settingsRoute = SettingRoute()
     val primaryRoutes = listOf(WelcomeRoute, SearchLandingRoute, MyRoute, TogetherRoute)
     val backStack: MutableList<Route> = rememberSerializable(serializer = SnapshotStateListSerializer()) {
-        val root = when (sessionRepository.load().lastTab) {
+        val root = when (sessionRepository.loadLastTab()) {
             1, 2 -> MyRoute
             3 -> TogetherRoute
             else -> WelcomeRoute

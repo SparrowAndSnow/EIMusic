@@ -1,7 +1,7 @@
 package com.eimsound.eimusic.playback
 
 import com.eimsound.eimusic.db.LibraryRepository
-import com.eimsound.eimusic.db.SessionRepository
+import com.eimsound.eimusic.db.PlaybackSessionRepository
 import com.eimsound.eimusic.db.toDbTrack
 import com.eimsound.eimusic.db.toTrack
 import com.eimsound.eimusic.music.PlayMode
@@ -22,7 +22,7 @@ internal class PlaybackPersistence(
     private val controller: IMediaPlayerController,
     private val settings: SettingsRepository,
     private val library: LibraryRepository,
-    private val session: SessionRepository,
+    private val session: PlaybackSessionRepository,
     private val scope: CoroutineScope,
 ) {
     private val _recentTracks = MutableStateFlow(library.recentTracks())

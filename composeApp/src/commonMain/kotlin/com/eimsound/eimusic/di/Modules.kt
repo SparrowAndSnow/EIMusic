@@ -11,7 +11,8 @@ import com.eimsound.eimusic.db.DbSessionRepository
 import com.eimsound.eimusic.db.EIMusicDatabase
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
-import com.eimsound.eimusic.db.SessionRepository
+import com.eimsound.eimusic.db.NavigationSessionRepository
+import com.eimsound.eimusic.db.PlaybackSessionRepository
 import com.eimsound.eimusic.resolver.share.ShareLinkResolverFactory
 import com.eimsound.eimusic.repository.TrackRepositoryFactory
 import com.eimsound.eimusic.resolver.track.TrackUriResolverFactory
@@ -98,14 +99,16 @@ fun databaseModule(createDatabase: () -> EIMusicDatabase) = module {
     single { DbSessionRepository(get()) }
     single<PlaylistRepository> { get<DbPlaylistRepository>() }
     single<LibraryRepository> { get<DbLibraryRepository>() }
-    single<SessionRepository> { get<DbSessionRepository>() }
+    single<NavigationSessionRepository> { get<DbSessionRepository>() }
+    single<PlaybackSessionRepository> { get<DbSessionRepository>() }
 }
 
 /** 浏览器会话内的内存仓储。 */
 val inMemoryModule = module {
     single<PlaylistRepository> { InMemoryRepositories.playlist }
     single<LibraryRepository> { InMemoryRepositories.library }
-    single<SessionRepository> { InMemoryRepositories.session }
+    single<NavigationSessionRepository> { InMemoryRepositories.navigationSession }
+    single<PlaybackSessionRepository> { InMemoryRepositories.playbackSession }
 }
 
 /** HTTP / WebSocket 客户端与后端接口。 */

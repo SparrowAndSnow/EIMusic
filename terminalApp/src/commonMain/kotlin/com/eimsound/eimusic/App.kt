@@ -7,7 +7,7 @@ import com.eimsound.eimusic.keyboard.dispatchGlobalKey
 import com.eimsound.eimusic.navigation.Route
 import com.eimsound.eimusic.storage.ConfigRepository
 import com.eimsound.eimusic.storage.SettingsRepository
-import com.eimsound.eimusic.db.DbSessionRepository
+import com.eimsound.eimusic.db.NavigationSessionRepository
 import com.eimsound.eimusic.music.Track
 import com.eimsound.eimusic.storage.Settings
 import com.eimsound.eimusic.ui.LocalUiInputEnabled
@@ -56,7 +56,7 @@ fun App(
     configRepository: ConfigRepository,
     updateApi: UpdateApi,
     initialTab: Int,
-    sessionRepository: DbSessionRepository,
+    sessionRepository: NavigationSessionRepository,
     playerViewModel: PlayerViewModel,
     searchViewModel: SearchViewModel,
     authViewModel: AuthViewModel,

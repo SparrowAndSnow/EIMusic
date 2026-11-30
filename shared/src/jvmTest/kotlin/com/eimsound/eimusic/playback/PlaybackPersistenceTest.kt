@@ -1,8 +1,8 @@
 package com.eimsound.eimusic.playback
 
 import com.eimsound.eimusic.db.LibraryRepository
-import com.eimsound.eimusic.db.SessionRepository
-import com.eimsound.eimusic.db.SessionSnapshot
+import com.eimsound.eimusic.db.PlaybackSessionRepository
+import com.eimsound.eimusic.db.PlaybackSessionSnapshot
 import com.eimsound.eimusic.events.PlaybackEvent
 import com.eimsound.eimusic.music.PlayMode
 import com.eimsound.eimusic.music.PlayerState
@@ -51,7 +51,7 @@ class PlaybackPersistenceTest {
             )
         }
         val savedTrack = track("saved")
-        val session = MemorySession(SessionSnapshot(0, savedTrack.id.toString(), listOf(savedTrack)))
+        val session = MemorySession(PlaybackSessionSnapshot(savedTrack.id.toString(), listOf(savedTrack)))
         val controller = MemoryController()
         val persistence = PlaybackPersistence(
             controller,
@@ -145,13 +145,12 @@ class PlaybackPersistenceTest {
     }
 
     private class MemorySession(
-        private val session: SessionSnapshot = SessionSnapshot(0, null, emptyList()),
-    ) : SessionRepository {
+        private val session: PlaybackSessionSnapshot = PlaybackSessionSnapshot(null, emptyList()),
+    ) : PlaybackSessionRepository {
         var savedQueue: List<Track> = emptyList()
         var savedCurrentTrackId: String? = null
         var savedQueueCalls: Int = 0
-        override fun load(): SessionSnapshot = session
-        override fun saveTab(lastTab: Int) = Unit
+        override fun load(): PlaybackSessionSnapshot = session
         override fun savePlayback(queue: List<Track>, currentTrackId: String?) {
             savedQueue = queue
             savedCurrentTrackId = currentTrackId

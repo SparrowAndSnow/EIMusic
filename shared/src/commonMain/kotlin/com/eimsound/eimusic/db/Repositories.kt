@@ -32,15 +32,18 @@ interface LibraryRepository {
     fun recordSearch(query: String)
 }
 
-interface SessionRepository {
-    fun load(): SessionSnapshot
+interface NavigationSessionRepository {
+    fun loadLastTab(): Int
     fun saveTab(lastTab: Int)
+}
+
+interface PlaybackSessionRepository {
+    fun load(): PlaybackSessionSnapshot
     fun savePlayback(queue: List<DomainTrack>, currentTrackId: String?)
 }
 
-/** 会话快照：上次标签、当前曲目与播放队列（领域模型，不含数据库行类型）。 */
-data class SessionSnapshot(
-    val lastTab: Int,
+/** 当前曲目与播放队列（领域模型，不含数据库行类型）。 */
+data class PlaybackSessionSnapshot(
     val currentTrackId: String?,
     val queue: List<DomainTrack>,
 )

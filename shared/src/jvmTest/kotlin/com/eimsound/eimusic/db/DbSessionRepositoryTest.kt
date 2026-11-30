@@ -28,13 +28,15 @@ class DbSessionRepositoryTest {
     fun savesAndRestoresQueueAndCurrent() {
         val repo = repository()
         val queue = listOf(track("netease:1", "one"), track("netease:2", "two"))
-        repo.saveTab(3)
-        repo.savePlayback(queue, queue.last().id.toString())
+        val navigation: NavigationSessionRepository = repo
+        val playback: PlaybackSessionRepository = repo
+        navigation.saveTab(3)
+        playback.savePlayback(queue, queue.last().id.toString())
 
-        val session = repo.load()
-        assertEquals(3, session.lastTab)
-        assertEquals(queue.last().id.toString(), session.currentTrackId)
-        assertEquals(listOf("one", "two"), session.queue.map { it.name })
+        assertEquals(3, navigation.loadLastTab())
+        val savedPlayback = playback.load()
+        assertEquals(queue.last().id.toString(), savedPlayback.currentTrackId)
+        assertEquals(listOf("one", "two"), savedPlayback.queue.map { it.name })
     }
 
     @Test
@@ -42,8 +44,30 @@ class DbSessionRepositoryTest {
         val repo = repository()
         val single = track("netease:1", "one")
         repo.savePlayback(listOf(single), single.id.toString())
-        repo.saveTab(4)
-        assertEquals(single.id.toString(), repo.load().currentTrackId)
-        assertEquals(4, repo.load().lastTab)
+        val navigation: NavigationSessionRepository = repo
+        val playback: PlaybackSessionRepository = repo
+        navigation.saveTab(4)
+        assertEquals(single.id.toString(), playback.load().currentTrackId)
+        assertEquals(4, navigation.loadLastTab())
+    }
+
+    @Test
+    fun existingSessionDataRemainsReadableAndSavingPlaybackKeepsTab() {
+        val repo = repository()
+        val navigation: NavigationSessionRepository = repo
+        val playback: PlaybackSessionRepository = repo
+        val saved = track("netease:legacy", "legacy")
+        playback.savePlayback(listOf(saved), saved.id.toString())
+        navigation.saveTab(2)
+
+        assertEquals(2, navigation.loadLastTab())
+        assertEquals(saved.id.toString(), playback.load().currentTrackId)
+        assertEquals(listOf("legacy"), playback.load().queue.map { it.name })
+    }
+
+    @Test
+    fun navigationLoadDefaultsWithoutSessionRow() {
+        val repo = repository()
+        assertEquals(0, (repo as NavigationSessionRepository).loadLastTab())
     }
 }

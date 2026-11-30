@@ -12,7 +12,8 @@ import com.eimsound.eimusic.db.DbPlaylistRepository
 import com.eimsound.eimusic.db.DbSessionRepository
 import com.eimsound.eimusic.db.LibraryRepository
 import com.eimsound.eimusic.db.PlaylistRepository
-import com.eimsound.eimusic.db.SessionRepository
+import com.eimsound.eimusic.db.NavigationSessionRepository
+import com.eimsound.eimusic.db.PlaybackSessionRepository
 import com.eimsound.eimusic.db.createNativeEIMusicDatabase
 import com.eimsound.eimusic.nativeConfigDir
 import com.eimsound.eimusic.resolver.share.ShareLinkResolverFactory
@@ -74,7 +75,8 @@ fun systemModule() = module {
     single { DbSessionRepository(get()) }
     single<PlaylistRepository> { get<DbPlaylistRepository>() }
     single<LibraryRepository> { get<DbLibraryRepository>() }
-    single<SessionRepository> { get<DbSessionRepository>() }
+    single<NavigationSessionRepository> { get<DbSessionRepository>() }
+    single<PlaybackSessionRepository> { get<DbSessionRepository>() }
     single { SettingsRepository(get()) }
     single { ConfigRepository(get()) }
     single<AppConfig> { get<ConfigRepository>().current() }

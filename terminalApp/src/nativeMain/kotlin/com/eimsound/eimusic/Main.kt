@@ -1,6 +1,6 @@
 package com.eimsound.eimusic
 
-import com.eimsound.eimusic.db.DbSessionRepository
+import com.eimsound.eimusic.db.NavigationSessionRepository
 import com.eimsound.eimusic.di.initKoin
 import com.eimsound.eimusic.i18n.I18n
 import com.eimsound.eimusic.mpris.createMprisManager
@@ -61,8 +61,8 @@ fun main() {
     val settingsRepository = koin.get<SettingsRepository>()
     val updateApi = koin.get<com.eimsound.eimusic.network.UpdateApi>()
     I18n.setLanguage(settingsRepository.current().appearance.language)
-    val sessionRepository = koin.get<DbSessionRepository>()
-    val initialTab = sessionRepository.load().lastTab
+    val sessionRepository = koin.get<NavigationSessionRepository>()
+    val initialTab = sessionRepository.loadLastTab()
     // Install CJK→ASCII transliteration for terminal display
 //    Renderer.install(AnyAsciiProcessor())
 

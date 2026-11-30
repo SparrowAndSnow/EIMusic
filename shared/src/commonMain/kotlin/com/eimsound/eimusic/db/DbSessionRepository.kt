@@ -11,14 +11,15 @@ data class DbSession(
 
 class DbSessionRepository(
     private val db: EIMusicDatabase,
-) : SessionRepository {
+) : NavigationSessionRepository, PlaybackSessionRepository {
     private val session get() = db.sessionQueries
     private val tracks get() = db.trackQueries
 
-    override fun load(): SessionSnapshot {
+    override fun loadLastTab(): Int = session.selectLastTab().executeAsOneOrNull()?.toInt() ?: 0
+
+    override fun load(): PlaybackSessionSnapshot {
         val row = session.selectSession().executeAsOneOrNull()
-        return SessionSnapshot(
-            lastTab = row?.last_tab?.toInt() ?: 0,
+        return PlaybackSessionSnapshot(
             currentTrackId = row?.current_track_id,
             queue = session.selectQueue().executeAsList().map { toTrack(it).toDomain() },
         )
