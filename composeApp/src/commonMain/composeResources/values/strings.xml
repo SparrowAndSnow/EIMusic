@@ -37,8 +37,6 @@
     <string name="setting_notification_enabled">Notification enabled</string>
     <string name="setting_notification_sound_enabled">Notification sound enabled</string>
     <!-- Setting View Additional -->
-    <string name="setting_preferences">Preferences</string>
-    <string name="setting_preferences_desc">Fine-tune playback, language and network behavior.</string>
     <string name="setting_connected">Connected</string>
     <string name="setting_tap_to_sign_in">Tap to sign in</string>
     <string name="setting_appearance">Appearance</string>

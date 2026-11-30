@@ -63,8 +63,8 @@
   - 圆角搜索框是搜索正文第一项，随筛选、推荐和近期搜索一起滚动。搜索结果页继续提供返回按钮。
   - Linux Native Debug 链接通过，Xvfb 验证了宽窄窗口、搜索提交和返回。
 - [x] **去掉一级页面的共享顶栏**（2026-11-30）
-  - 首页、搜索、我的、一起听直接显示正文。首页首块内容距顶部 16 dp，搜索结果及设置页保留返回栏。
-  - Native Debug 链接与 JVM Desktop 编译通过。Xvfb 截图复核首页和搜索顶端，点测设置返回搜索。
+  - 首页、搜索、我的、一起听和设置直接显示正文。首页首块内容距顶部 16 dp，设置从账户分组开始，搜索结果页保留返回栏。
+  - Native Debug 链接与 JVM Desktop 编译通过。Xvfb 截图复核首页、搜索和设置顶端，点测设置按 Esc 返回搜索。
 
 - [x] **Playlist 迁移**
   - `MyViewModel` → `PlaylistStore` → `DbPlaylistRepository`，旧 `Settings.playlists` 一次性导入

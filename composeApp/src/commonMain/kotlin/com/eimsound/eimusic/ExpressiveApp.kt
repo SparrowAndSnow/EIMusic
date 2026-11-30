@@ -75,7 +75,6 @@ import com.eimsound.eimusic.views.WelcomeView
 import eimusic.composeapp.generated.resources.Res
 import eimusic.composeapp.generated.resources.action_back
 import eimusic.composeapp.generated.resources.arrow_back_24px
-import eimusic.composeapp.generated.resources.route_setting
 import eimusic.composeapp.generated.resources.search
 import eimusic.composeapp.generated.resources.search_24px
 import eimusic.composeapp.generated.resources.search_results_title
@@ -128,6 +127,7 @@ private fun ExpressiveShell() {
         }
         mutableStateListOf(root)
     }
+    val settingsSelected = backStack.lastOrNull() is SettingRoute
     val selectedRoot = backStack.lastOrNull { it in primaryRoutes } ?: WelcomeRoute
     var queueVisible by remember { mutableStateOf(false) }
     var isFullScreen by remember { mutableStateOf(false) }
@@ -162,15 +162,16 @@ private fun ExpressiveShell() {
     }
 
     onBackHandler(
-        isBackEnabled = !isFullScreen && !queueVisible && backStack.size == 1 && selectedRoot != WelcomeRoute,
-        onBackCompleted = { openRoot(WelcomeRoute) },
+        isBackEnabled = !isFullScreen && !queueVisible &&
+            (settingsSelected || (backStack.size == 1 && selectedRoot != WelcomeRoute)),
+        onBackCompleted = ::goBack,
     )
     Box(Modifier.fillMaxSize()) {
         ExpressiveNavigationScaffold(
             modifier = if (isFullScreen) Modifier.clearAndSetSemantics {} else Modifier,
             routes = primaryRoutes,
             selectedRoute = selectedRoot,
-            settingsSelected = backStack.lastOrNull() is SettingRoute,
+            settingsSelected = settingsSelected,
             onSettings = ::openSettings,
             onSelect = ::openRoot,
             icon = { route ->
@@ -190,16 +191,8 @@ private fun ExpressiveShell() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize().statusBarsPadding(),
                     topBar = {
-                        if (backStack.size > 1) {
-                            when (backStack.lastOrNull()) {
-                                is SearchResultRoute -> DetailTopBar(
-                                    stringResource(Res.string.search_results_title), ::goBack,
-                                )
-                                is SettingRoute -> DetailTopBar(
-                                    stringResource(Res.string.route_setting), ::goBack,
-                                )
-                                else -> Unit
-                            }
+                        if (backStack.size > 1 && backStack.lastOrNull() is SearchResultRoute) {
+                            DetailTopBar(stringResource(Res.string.search_results_title), ::goBack)
                         }
                     },
                 ) { padding ->
